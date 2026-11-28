@@ -2,8 +2,10 @@
 export type {
   Backend,
   DataChange,
+  FeedbackResult,
   HomeTable,
   HouseholdPatch,
+  NewFeedback,
   NewProduct,
   NewSection,
   NewShoppingItem,

@@ -7,6 +7,7 @@ import { Hint, openSheet, SettingRow, SettingsGroup } from '@/shared/ui'
 import { AccountGroup } from './AccountGroup'
 import { AppGroup } from './AppGroup'
 import { CoachGroup } from './CoachGroup'
+import { FeedbackGroup } from './FeedbackGroup'
 import { HomeGroup } from './HomeGroup'
 import { MembersGroup } from './MembersGroup'
 
@@ -41,6 +42,7 @@ export function SettingsPage() {
         <HomeGroup />
         <AppGroup />
         <CoachGroup />
+        <FeedbackGroup />
         <SettingsGroup label={t('settings.groupData')}>
           <SettingRow
             danger
@@ -60,6 +62,7 @@ export function SettingsPage() {
       <AccountGroup />
       <AppGroup />
       <CoachGroup />
+      <FeedbackGroup />
       {!user.isAnonymous && (
         <button className="btn subtle sign-out" type="button" onClick={confirmSignOut}>
           <LogOut size={16} aria-hidden="true" /> {t('settings.signOut')}

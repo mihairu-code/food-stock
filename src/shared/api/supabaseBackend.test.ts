@@ -1,4 +1,4 @@
-import { beforeEach, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 /*
  * Что Supabase-хранилище отправляет в базу. Сам Supabase здесь подменён: запись в таблицу
@@ -7,6 +7,8 @@ import { beforeEach, expect, it, vi } from 'vitest'
 
 const inserted: { table: string; row: Record<string, unknown> }[] = []
 const called: { fn: string; args: Record<string, unknown> }[] = []
+/** Ошибка, которую вернёт следующий вызов функции базы. */
+let rpcError: { code: string; message: string } | null = null
 
 vi.mock('@supabase/supabase-js', () => ({
   createClient: () => ({
@@ -18,7 +20,9 @@ vi.mock('@supabase/supabase-js', () => ({
     }),
     rpc: async (fn: string, args: Record<string, unknown>) => {
       called.push({ fn, args })
-      return { data: null, error: null }
+      const error = rpcError
+      rpcError = null
+      return { data: null, error }
     },
   }),
 }))
@@ -50,4 +54,27 @@ it('«Покинуть дом» вызывает leave_household только с
   const backend = createSupabaseBackend('https://example.test', 'public-key')
   await backend.leaveHousehold('h1')
   expect(called).toEqual([{ fn: 'leave_household', args: { p_household_id: 'h1' } }])
+})
+
+describe('отзыв', () => {
+  const feedback = { kind: 'bug', message: 'Не сохраняется', contact: null, context: { version: '1.5.0' } } as const
+
+  it('уходит в send_feedback со снимком как есть', async () => {
+    const backend = createSupabaseBackend('https://example.test', 'public-key')
+    expect(await backend.sendFeedback(feedback)).toBe('sent')
+    expect(called).toEqual([
+      {
+        fn: 'send_feedback',
+        args: { p_kind: 'bug', p_message: 'Не сохраняется', p_contact: null, p_context: { version: '1.5.0' } },
+      },
+    ])
+  })
+
+  it('лимит на сутки — отдельный ответ, а не ошибка; другие ошибки пробрасываются', async () => {
+    const backend = createSupabaseBackend('https://example.test', 'public-key')
+    rpcError = { code: 'FB429', message: 'Не больше пяти отзывов в сутки' }
+    expect(await backend.sendFeedback(feedback)).toBe('too-many')
+    rpcError = { code: '23514', message: 'check violation' }
+    await expect(backend.sendFeedback(feedback)).rejects.toThrow('check violation')
+  })
 })

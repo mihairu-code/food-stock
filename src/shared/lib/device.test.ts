@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest'
 import { format } from '@/shared/i18n'
-import { describeDevice, localizeDevice } from './device'
+import { describeDevice, describeSystem, localizeDevice } from './device'
 
 const IPHONE_SAFARI =
   'Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.5 Mobile/15E148 Safari/604.1'
@@ -44,4 +44,13 @@ it('подпись переводится на язык участника, в �
   expect(localizeDevice('Browser · device', ru)).toBe('Браузер · устройство')
   expect(localizeDevice('Safari · Mac', ja)).toBe('Safari · Mac')
   expect(localizeDevice('', ru)).toBe('')
+})
+
+it('система для отзыва: версия iOS — по Safari, если она есть; на компьютере версии нет', () => {
+  const iphoneSafari26 = IPHONE_SAFARI.replace('OS 18_5', 'OS 18_6').replace('Version/18.5', 'Version/26.1')
+  expect(describeSystem(iphoneSafari26)).toBe('iOS 26')
+  expect(describeSystem(IPHONE_CHROME)).toBe('iOS 18')
+  expect(describeSystem(ANDROID_CHROME)).toBe('Android 15')
+  expect(describeSystem(MAC_CHROME)).toBeNull()
+  expect(describeSystem(WINDOWS_EDGE)).toBeNull()
 })

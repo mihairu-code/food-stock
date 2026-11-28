@@ -200,6 +200,19 @@ export function createSupabaseBackend(url: string, publicKey: string): Backend {
       throwIfFailed(await supabase.rpc('leave_household', { p_household_id: householdId }))
     },
 
+    sendFeedback: async ({ kind, message, contact, context }) => {
+      const result = await supabase.rpc('send_feedback', {
+        p_kind: kind,
+        p_message: message,
+        p_contact: contact,
+        p_context: context,
+      })
+      // FB429 — лимит отзывов на сутки (миграция 0014).
+      if (result.error?.code === 'FB429') return 'too-many'
+      throwIfFailed(result)
+      return 'sent'
+    },
+
     listInvites: async (householdId) =>
       dataOrThrow(
         await supabase
