@@ -282,17 +282,10 @@ export const ru = {
   'settings.demoText':
     'Данные хранятся только в этом браузере. Общий доступ и синхронизация между устройствами включаются после подключения Supabase — шаги описаны в README.',
   'settings.groupHome': 'Дом',
+  'settings.groupHomeMembers': 'Дом и участники',
   'settings.homeName': 'Название дома',
-  'settings.sections': 'Разделы дома',
-  'settings.sectionsMeta': {
-    one: '{count} раздел · переименовать или удалить',
-    few: '{count} раздела · переименовать или удалить',
-    many: '{count} разделов · переименовать или удалить',
-    other: '{count} раздела · переименовать или удалить',
-  },
   'settings.currentHome': 'Текущий дом',
   'settings.manyHomes': 'У вас несколько домов',
-  'settings.groupMembers': 'Участники',
   'settings.you': '(вы)',
   'settings.removeMemberAria': 'Удалить участника: {name}',
   'settings.leaveHome': 'Покинуть дом',

@@ -1,4 +1,4 @@
-/* Экран настроек: выбор акцента и иконки, выход. */
+/* Экран настроек: выбор акцента и иконки, номер версии, выход. */
 
 /* Выбор акцентного цвета: строка настроек с рядом кружков под подписью. */
 .setting-row.accent-row {
@@ -31,6 +31,14 @@
   flex-direction: column;
   align-items: stretch;
   gap: var(--space-3);
+}
+
+/* Номер версии — без карточки, прямо на фоне с точками, по центру под всеми настройками. */
+.app-version {
+  margin-top: var(--space-6);
+  color: var(--muted);
+  font-size: var(--text-xs);
+  text-align: center;
 }
 
 .btn.sign-out {

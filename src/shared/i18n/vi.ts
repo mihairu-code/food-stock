@@ -213,12 +213,10 @@ export const vi: Messages = {
   'settings.demoText':
     'Dữ liệu chỉ được lưu trong trình duyệt này. Chia sẻ và đồng bộ giữa các thiết bị sẽ hoạt động sau khi kết nối Supabase — các bước có trong README.',
   'settings.groupHome': 'Nhà',
+  'settings.groupHomeMembers': 'Nhà và thành viên',
   'settings.homeName': 'Tên nhà',
-  'settings.sections': 'Khu vực trong nhà',
-  'settings.sectionsMeta': { other: '{count} khu vực · đổi tên hoặc xóa' },
   'settings.currentHome': 'Nhà hiện tại',
   'settings.manyHomes': 'Bạn có nhiều nhà',
-  'settings.groupMembers': 'Thành viên',
   'settings.you': '(bạn)',
   'settings.removeMemberAria': 'Xóa thành viên: {name}',
   'settings.leaveHome': 'Rời khỏi nhà',

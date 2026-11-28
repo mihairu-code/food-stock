@@ -20,7 +20,7 @@ export function useNameWithIcon(savedName = '', savedIcon: string | null = null)
   return {
     name,
     icon,
-    /** Показать ошибку под названием и встряхнуть поле. */
+    /** Показать ошибку под названием, вернуть в него фокус и встряхнуть. */
     rejectName: nameError.reject,
     fields: {
       name,
@@ -29,7 +29,7 @@ export function useNameWithIcon(savedName = '', savedIcon: string | null = null)
       onIconChange: setIcon,
       icons: options,
       nameError: nameError.error,
-      nameShakeCount: nameError.shakeCount,
+      nameInput: nameError.input,
     },
   }
 }

@@ -2,6 +2,7 @@ import { LogOut } from 'lucide-react'
 import { useResetLocalData, useSignOut } from '@/features/account'
 import { backend } from '@/shared/api'
 import { useT } from '@/shared/i18n'
+import { APP_VERSION } from '@/shared/lib/appVersion'
 import { useSession } from '@/shared/session'
 import { Hint, openSheet, SettingRow, SettingsGroup } from '@/shared/ui'
 import { AccountGroup } from './AccountGroup'
@@ -9,7 +10,6 @@ import { AppGroup } from './AppGroup'
 import { CoachGroup } from './CoachGroup'
 import { FeedbackGroup } from './FeedbackGroup'
 import { HomeGroup } from './HomeGroup'
-import { MembersGroup } from './MembersGroup'
 
 export function SettingsPage() {
   const t = useT()
@@ -35,6 +35,9 @@ export function SettingsPage() {
       onConfirm: () => signOut.mutate(),
     })
 
+  // Номер версии — под всеми настройками, прямо на фоне: по нему разбирают отзывы.
+  const version = <p className="app-version">{t('settings.version', { version: APP_VERSION })}</p>
+
   if (backend.mode === 'local') {
     return (
       <>
@@ -51,6 +54,7 @@ export function SettingsPage() {
             onClick={confirmReset}
           />
         </SettingsGroup>
+        {version}
       </>
     )
   }
@@ -58,11 +62,11 @@ export function SettingsPage() {
   return (
     <>
       <HomeGroup />
-      <MembersGroup />
       <AccountGroup />
       <AppGroup />
       <CoachGroup />
       <FeedbackGroup />
+      {version}
       {!user.isAnonymous && (
         <button className="btn subtle sign-out" type="button" onClick={confirmSignOut}>
           <LogOut size={16} aria-hidden="true" /> {t('settings.signOut')}

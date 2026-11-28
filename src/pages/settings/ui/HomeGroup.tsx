@@ -1,30 +1,27 @@
-import { backend, useHomeData } from '@/shared/api'
+import { backend } from '@/shared/api'
 import { useT } from '@/shared/i18n'
 import { useSession } from '@/shared/session'
 import { openSheet, SettingRow, SettingSelect, SettingsGroup } from '@/shared/ui'
 import { LeaveHomeRow } from './LeaveHomeRow'
+import { MemberRows } from './MemberRows'
 
 /**
- * Дом: название и аватарка (меняет владелец), разделы, переключатель, если домов несколько,
- * и выход из дома. В демо-режиме дом один и участник один — выходить некуда.
+ * Дом и участники: название и аватарка (меняет владелец), переключатель, если домов
+ * несколько, участники с приглашениями и последним — выход из дома. В демо-режиме дом
+ * один и участник один: ни участников, ни выхода нет, и блок называется просто «Дом».
  */
 export function HomeGroup() {
   const t = useT()
   const { household, role, memberships, selectHousehold } = useSession()
-  const { sections } = useHomeData()
+  const shared = backend.mode === 'supabase'
 
   return (
-    <SettingsGroup label={t('settings.groupHome')}>
+    <SettingsGroup label={t(shared ? 'settings.groupHomeMembers' : 'settings.groupHome')}>
       <SettingRow
         leading={<span className="emoji" aria-hidden="true">{household.icon || '🏠'}</span>}
         title={household.name}
         meta={t(role === 'owner' ? 'settings.homeMeta' : 'settings.homeName')}
         onClick={role === 'owner' ? () => openSheet({ type: 'edit-home' }) : undefined}
-      />
-      <SettingRow
-        to="/settings/sections"
-        title={t('settings.sections')}
-        meta={t('settings.sectionsMeta', { count: sections.length })}
       />
       {memberships.length > 1 && (
         <SettingSelect
@@ -41,7 +38,12 @@ export function HomeGroup() {
           ))}
         </SettingSelect>
       )}
-      {backend.mode === 'supabase' && <LeaveHomeRow />}
+      {shared && (
+        <>
+          <MemberRows />
+          <LeaveHomeRow />
+        </>
+      )}
     </SettingsGroup>
   )
 }

@@ -79,7 +79,7 @@ export function SectionSheet({ section, onRequestDelete, pick }: SectionSheetPro
         name={name}
         onNameChange={changeName}
         nameError={nameError.error}
-        nameShakeCount={nameError.shakeCount}
+        nameInput={nameError.input}
         icon={icon}
         onIconChange={setIcon}
         icons={SECTION_EMOJIS}

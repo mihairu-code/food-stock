@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.5.1 — unreleased
+
+- A field error focuses the field at once in the tap handler (the iPhone keyboard opens),
+  cursor at the end; the invite link is selected whole (`useFieldError`, `fieldFocus`).
+- The orange focus outline shows only after Tab on a computer (`data-input="keyboard"`,
+  `inputModality`); fields show focus with a thicker accent border instead.
+- Swipe buttons no longer vanish when a row is swiped again during the bounce
+  (`swipeReveal`, fake-clock test).
+- Settings: the "Sections" row and its page are gone (sections are managed on Home);
+  Home and Members are one "Home & members" block; the version is centred on the
+  background below all the settings.
+- The root font is capped so 16rem always fit across the screen: a large browser font
+  no longer pushes the header and sheet buttons past the edge on narrow phones.
+
 ## 1.5.0 — unreleased
 
 - Feedback in the settings: "Report a problem" opens `FeedbackSheet` — bug (default) or

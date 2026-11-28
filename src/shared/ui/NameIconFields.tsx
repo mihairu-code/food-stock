@@ -1,4 +1,4 @@
-import type { InputHTMLAttributes } from 'react'
+import type { InputHTMLAttributes, Ref } from 'react'
 import { EmojiField } from './EmojiField'
 import { TextField } from './TextField'
 
@@ -15,9 +15,9 @@ interface NameIconFieldsProps {
   icons: string[]
   iconHint?: string
   enterKeyHint?: InputHTMLAttributes<HTMLInputElement>['enterKeyHint']
-  /** Ошибка в названии (например, такое уже есть) и счётчик встряски поля — см. TextField. */
+  /** Ошибка в названии (например, такое уже есть) и ссылка на поле из useFieldError — см. TextField. */
   nameError?: string | null
-  nameShakeCount?: number
+  nameInput?: Ref<HTMLInputElement>
 }
 
 /**
@@ -25,7 +25,7 @@ interface NameIconFieldsProps {
  * изменить»: продукт, покупка, раздел, дом. Один компонент, чтобы везде они выглядели
  * и вели себя одинаково.
  */
-export function NameIconFields(props: NameIconFieldsProps) {
+export function NameIconFields({ nameInput, ...props }: NameIconFieldsProps) {
   return (
     <>
       <TextField
@@ -38,7 +38,7 @@ export function NameIconFields(props: NameIconFieldsProps) {
         enterKeyHint={props.enterKeyHint ?? 'done'}
         autoFocus
         error={props.nameError}
-        shakeCount={props.nameShakeCount}
+        ref={nameInput}
       />
       <EmojiField value={props.icon} onChange={props.onIconChange} options={props.icons} hint={props.iconHint} />
     </>

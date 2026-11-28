@@ -12,7 +12,8 @@ export function JoinHouseholdSheet() {
   const { selectHousehold } = useSession()
   const join = useJoinHousehold()
   const [text, setText] = useState('')
-  const linkError = useFieldError()
+  // Ссылку целиком заменяют, а не правят: при ошибке она выделяется вся.
+  const { input: linkInput, ...linkError } = useFieldError('all')
 
   function changeText(next: string) {
     setText(next)
@@ -54,7 +55,7 @@ export function JoinHouseholdSheet() {
         autoCapitalize="none"
         spellCheck={false}
         error={linkError.error}
-        shakeCount={linkError.shakeCount}
+        ref={linkInput}
       />
     </FormSheet>
   )

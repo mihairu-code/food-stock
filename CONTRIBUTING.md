@@ -37,6 +37,9 @@ in the app opened from the Home Screen — see [iPhone notes](docs/en/ios-notes.
   the tests (`src/app/homeFlows.test.ts`).
 - **Styles** — a file next to its layer, imported in `app/styles/index.css`. Sizes in
   `rem` from the scales in `tokens.css`; `px` only for borders, shadows and outlines.
+  The layout must fit 16rem: the root font is capped so that at least 16rem fit across
+  the screen (`tokens.css`), so a screen that fits at 320 with a 125% font fits every
+  screen and font size. Check new screens and sheets there.
 - **Texts** — a key in `ru.ts` and the same keys in the other three dictionaries,
   otherwise `i18n.test.ts` fails.
 - **Colors** — only through variables (`--accent`, `--paper`, `--ink`…); theme and

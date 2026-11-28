@@ -32,7 +32,7 @@ body {
 /* Нажатие: кнопка чуть сжимается под пальцем и возвращается. Широкие строки-кнопки
    не сжимаются, а приглушаются — сжатие во всю ширину экрана выглядит как дрожание.
    :where — чтобы правило не перебивало переходы, заданные у конкретных кнопок. */
-:where(button, a.tab, a.avatar, a.setting-row, a.back-link) {
+:where(button, a.tab, a.avatar) {
   transition: scale 0.12s ease,
     opacity 0.12s ease;
 }
@@ -43,7 +43,7 @@ body {
 
 /* Только сами строки-кнопки и ссылки: у строки-div (тогл, выбор цвета) :active всплывает
    от вложенного контрола, и иначе приглушалась бы вся строка целиком. */
-:is(a.setting-row, button.setting-row, .add-row, .row-main, .section-toggle, .back-link):active:not(:disabled) {
+:is(button.setting-row, .add-row, .row-main, .section-toggle):active:not(:disabled) {
   scale: 1;
   opacity: 0.55;
 }
@@ -80,9 +80,23 @@ a {
   text-decoration: none;
 }
 
-:focus-visible {
+/* Обводка фокуса — только когда по приложению ходят клавишей Tab: data-input на <html>
+   ставит shared/lib/inputModality.ts. На телефоне и под мышью её нет нигде. :where держит
+   специфичность низкой, чтобы правило слоя выше могло обводку убрать (.sheet:focus).
+   Поля ввода обводку не получают: фокус у них — рамка цвета акцента (fields.css). */
+:focus {
+  outline: none;
+}
+
+:where(:root[data-input='keyboard']) :focus-visible {
   outline: 3px solid var(--orange);
   outline-offset: 2px;
+}
+
+/* Строки во всю ширину карточки: рамка внутри, наружную обрезал бы overflow карточки. */
+:where(:root[data-input='keyboard']) :is(.row-main, .sortable-row, .section-head):focus-visible {
+  outline-offset: -3px;
+  border-radius: var(--radius-xl);
 }
 
 @media (prefers-reduced-motion: reduce) {
