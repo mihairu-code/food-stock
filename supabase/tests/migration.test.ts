@@ -1378,3 +1378,64 @@ describe('«Покинуть дом»', () => {
     expect(await as(SECOND, () => rows(`select id from public.households where id = $1`, [home]))).toEqual([])
   })
 })
+
+describe('отзывы', () => {
+  const id = (n: number) => `00000000-0000-0000-0000-0000000014${String(n).padStart(2, '0')}`
+  const WRITER = { id: id(1) }
+  const BUSY = { id: id(2) }
+  const GONE = { id: id(3) }
+
+  const send = (user: TestUser | null, message: string, contact: string | null = null, kind = 'bug', context = {}) =>
+    as(user, () =>
+      rows(`select public.send_feedback($1, $2, $3, $4)`, [kind, message, contact, JSON.stringify(context)]),
+    )
+  const feedbackOf = (user: TestUser) =>
+    rows<{ kind: string; message: string; contact: string | null; context: unknown }>(
+      `select kind, message, contact, context from private.feedback where user_id = $1 order by created_at`,
+      [user.id],
+    )
+
+  beforeAll(async () => {
+    for (const user of [WRITER, BUSY, GONE]) await db.query(`insert into auth.users (id) values ($1)`, [user.id])
+  })
+
+  it('отзыв записывается от имени отправителя: текст без пробелов по краям, пустой контакт — null', async () => {
+    await send(WRITER, '  Точка не меняет цвет  ', '   ', 'bug', { version: '1.5.0', products: 12 })
+    await send(WRITER, 'Хочу единицы измерения', ' t.me/someone ', 'idea')
+    expect(await feedbackOf(WRITER)).toEqual([
+      { kind: 'bug', message: 'Точка не меняет цвет', contact: null, context: { version: '1.5.0', products: 12 } },
+      { kind: 'idea', message: 'Хочу единицы измерения', contact: 't.me/someone', context: {} },
+    ])
+  })
+
+  it('прочитать отзывы из приложения нельзя никому, отправить без входа — тоже', async () => {
+    await expect(as(WRITER, () => rows(`select * from private.feedback`))).rejects.toThrow()
+    await expect(send(null, 'Аноним без сессии')).rejects.toThrow(/permission denied/)
+  })
+
+  it('пустой, слишком длинный текст, чужой вид и не объект в снимке не проходят', async () => {
+    await expect(send(WRITER, '   ')).rejects.toThrow()
+    await expect(send(WRITER, 'я'.repeat(1001))).rejects.toThrow()
+    await expect(send(WRITER, 'Текст', 'я'.repeat(101))).rejects.toThrow()
+    await expect(send(WRITER, 'Текст', null, 'spam')).rejects.toThrow()
+    await expect(as(WRITER, () => rows(`select public.send_feedback('bug', 'Текст', null, '[1, 2]')`))).rejects.toThrow()
+    await expect(send(WRITER, 'Текст', null, 'bug', { huge: 'я'.repeat(4000) })).rejects.toThrow()
+    expect(await feedbackOf(WRITER)).toHaveLength(2)
+  })
+
+  it('не больше пяти отзывов в сутки: шестой отказ с кодом FB429, через сутки — снова можно', async () => {
+    for (let n = 1; n <= 5; n++) await send(BUSY, `Отзыв ${n}`)
+    await expect(send(BUSY, 'Шестой')).rejects.toMatchObject({ code: 'FB429' })
+    await db.query(`update private.feedback set created_at = now() - interval '25 hours' where user_id = $1`, [BUSY.id])
+    await send(BUSY, 'Назавтра')
+    expect(await feedbackOf(BUSY)).toHaveLength(6)
+  })
+
+  it('удалённый пользователь (слияние, забытый анонимный) не уносит отзыв с собой', async () => {
+    await send(GONE, 'Отзыв до слияния с Google')
+    await db.query(`delete from auth.users where id = $1`, [GONE.id])
+    expect(
+      await rows(`select user_id, message from private.feedback where message = 'Отзыв до слияния с Google'`),
+    ).toEqual([{ user_id: null, message: 'Отзыв до слияния с Google' }])
+  })
+})
