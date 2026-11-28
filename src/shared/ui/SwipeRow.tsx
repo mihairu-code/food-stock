@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type PointerEvent, type ReactNode } from '
 import { isDragActive } from '@/shared/lib/drag/dragState'
 import { haptic } from '@/shared/lib/haptics'
 import { openSwipeRow } from './openSwipeRow'
+import { createSwipeReveal } from './swipeReveal'
 
 export interface SwipeAction {
   /** Название действия: кнопка показывает только иконку, название читает скринридер. */
@@ -95,11 +96,15 @@ export function SwipeRow({ actions, disabled = false, coach, children }: SwipeRo
   const content = useRef<HTMLDivElement>(null)
   const tray = useRef<HTMLDivElement>(null)
   const [revealed, setRevealed] = useState(false)
+  // Кнопки прячутся по таймеру после отскока; новый свайп этот таймер отменяет.
+  const [reveal] = useState(() => createSwipeReveal(setRevealed, BOUNCE_MS))
   const gesture = useRef<Gesture | null>(null)
   const openOffset = useRef(0)
   /** Ширина открытых кнопок; меряется в начале жеста, пока кнопка удаления ещё не растянута. */
   const openWidth = useRef(0)
   const suppressClick = useRef(false)
+  /** Строка уезжает удаляться: новые жесты и кнопки на ней не работают, пока она не вернётся. */
+  const deleting = useRef(false)
   const timers = useRef<number[]>([])
   // Постоянный маркер этой строки — по нему узнаём, она ли сейчас открыта.
   const [owner] = useState(() => ({}))
@@ -109,9 +114,10 @@ export function SwipeRow({ actions, disabled = false, coach, children }: SwipeRo
     const pending = timers.current
     return () => {
       pending.forEach((timer) => window.clearTimeout(timer))
+      reveal.dispose()
       openSwipeRow.release(owner)
     }
-  }, [owner])
+  }, [owner, reveal])
 
   // Пока кнопки открыты, касание в любом другом месте их закрывает.
   useEffect(() => {
@@ -162,7 +168,7 @@ export function SwipeRow({ actions, disabled = false, coach, children }: SwipeRo
     openSwipeRow.claim(owner, snapClosed)
     openOffset.current = openWidth.current
     moveRow(openOffset.current, 'snap')
-    setRevealed(true)
+    reveal.show()
   }
 
   function snapClosed() {
@@ -170,9 +176,7 @@ export function SwipeRow({ actions, disabled = false, coach, children }: SwipeRo
     openOffset.current = 0
     setArmed(false)
     moveRow(0, 'bounce')
-    scheduleTimer(() => {
-      if (openOffset.current === 0) setRevealed(false)
-    }, BOUNCE_MS)
+    reveal.hideAfterSettle()
   }
 
   /** Возвращает строке обычный вид — если она пережила удаление. */
@@ -183,13 +187,15 @@ export function SwipeRow({ actions, disabled = false, coach, children }: SwipeRo
     element.style.height = ''
     element.style.opacity = ''
     openOffset.current = 0
+    deleting.current = false
     setArmed(false)
     moveRow(0, 'follow')
-    setRevealed(false)
+    reveal.hide()
   }
 
   /** Строка уезжает влево целиком, её место схлопывается, и только потом она удаляется. */
   function slideAwayAndDelete(onDelete: () => void) {
+    deleting.current = true
     openSwipeRow.release(owner)
     const width = root.current?.offsetWidth ?? 0
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || width === 0) {
@@ -216,13 +222,14 @@ export function SwipeRow({ actions, disabled = false, coach, children }: SwipeRo
   }
 
   function runAction(action: SwipeAction) {
+    if (deleting.current) return
     if (action.tone === 'danger') return slideAwayAndDelete(action.onSelect)
     snapClosed()
     action.onSelect()
   }
 
   function handlePointerDown(event: PointerEvent<HTMLDivElement>) {
-    if (disabled || (event.pointerType === 'mouse' && event.button !== 0)) return
+    if (disabled || deleting.current || (event.pointerType === 'mouse' && event.button !== 0)) return
     gesture.current = {
       x: event.clientX,
       y: event.clientY,
@@ -268,7 +275,7 @@ export function SwipeRow({ actions, disabled = false, coach, children }: SwipeRo
       } catch {
         // указатель уже отпущен — жест просто закончится без захвата
       }
-      setRevealed(true)
+      reveal.show()
     }
 
     const elapsed = event.timeStamp - start.lastAt
