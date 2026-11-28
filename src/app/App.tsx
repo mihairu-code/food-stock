@@ -1,6 +1,5 @@
 import { QueryClientProvider } from '@tanstack/react-query'
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router'
-import { SectionsPage } from '@/pages/sections'
 import { SettingsPage } from '@/pages/settings'
 import { queryClient } from '@/shared/api'
 import { ToastRegion } from '@/shared/ui'
@@ -23,7 +22,6 @@ export default function App() {
                     <Route index element={null} />
                     <Route path="shopping" element={null} />
                     <Route path="settings" element={<SettingsPage />} />
-                    <Route path="settings/sections" element={<SectionsPage />} />
                     <Route path="*" element={<Navigate to="/" replace />} />
                   </Route>
                 </Routes>

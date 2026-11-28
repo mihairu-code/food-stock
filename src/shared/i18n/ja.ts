@@ -214,8 +214,6 @@ export const ja: Messages = {
     'データはこのブラウザにだけ保存されます。共有と端末間の同期は、Supabaseを接続すると使えます。手順はREADMEにあります。',
   'settings.groupHome': '家',
   'settings.homeName': '家の名前',
-  'settings.sections': '置き場所',
-  'settings.sectionsMeta': { other: '{count}か所 · 名前の変更・削除' },
   'settings.currentHome': '現在の家',
   'settings.manyHomes': '複数の家に参加しています',
   'settings.groupMembers': 'メンバー',

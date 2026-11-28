@@ -1,6 +1,5 @@
 import { ChevronRight } from 'lucide-react'
 import type { ReactNode } from 'react'
-import { Link } from 'react-router'
 import { RowText } from './RowText'
 
 interface SettingRowProps {
@@ -10,8 +9,6 @@ interface SettingRowProps {
   leading?: ReactNode
   /** Справа от текста. У строки-действия по умолчанию стоит шеврон. */
   trailing?: ReactNode
-  /** Строка-ссылка на другой экран. */
-  to?: string
   /** Строка-кнопка. */
   onClick?: () => void
   disabled?: boolean
@@ -19,25 +16,17 @@ interface SettingRowProps {
   danger?: boolean
 }
 
-/** Строка настроек: ссылка, кнопка или просто сведения — смотря что передали. */
-export function SettingRow({ title, meta, leading, trailing, to, onClick, disabled, danger }: SettingRowProps) {
-  const isAction = Boolean(to || onClick)
+/** Строка настроек: кнопка или просто сведения — смотря что передали. */
+export function SettingRow({ title, meta, leading, trailing, onClick, disabled, danger }: SettingRowProps) {
   const className = danger ? 'setting-row danger' : 'setting-row'
   const body = (
     <>
       {leading}
       <RowText title={title} meta={meta} />
-      {trailing ?? (isAction && !danger && <ChevronRight className="chevron" size={18} aria-hidden="true" />)}
+      {trailing ?? (onClick && !danger && <ChevronRight className="chevron" size={18} aria-hidden="true" />)}
     </>
   )
 
-  if (to) {
-    return (
-      <Link className={className} to={to}>
-        {body}
-      </Link>
-    )
-  }
   if (onClick) {
     return (
       <button className={className} type="button" disabled={disabled} onClick={onClick}>

@@ -222,11 +222,6 @@ export const en: Messages = {
     'Data is kept only in this browser. Sharing and syncing between devices turn on once Supabase is connected — the steps are in the README.',
   'settings.groupHome': 'Home',
   'settings.homeName': 'Home name',
-  'settings.sections': 'Sections',
-  'settings.sectionsMeta': {
-    one: '{count} section · rename or delete',
-    other: '{count} sections · rename or delete',
-  },
   'settings.currentHome': 'Current home',
   'settings.manyHomes': 'You have several homes',
   'settings.groupMembers': 'Members',
