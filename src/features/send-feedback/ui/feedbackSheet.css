@@ -1,0 +1,42 @@
+/* Шторка отзыва: что уйдёт вместе с текстом. */
+
+.feedback-context {
+  margin-bottom: var(--space-4);
+  color: var(--muted);
+  font-size: var(--text-sm);
+}
+
+.feedback-context summary {
+  /* Блок, а не flex: иначе браузер прячет треугольник раскрытия. */
+  padding-block: var(--space-3);
+  color: var(--ink);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.feedback-context p {
+  margin: 0 0 var(--space-2);
+}
+
+.feedback-context dl {
+  display: grid;
+  gap: var(--space-0-5);
+  margin: 0;
+}
+
+.feedback-context dl div {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.feedback-context dt {
+  flex: 0 0 7.5rem;
+  font-family: ui-monospace, monospace;
+}
+
+.feedback-context dd {
+  min-width: 0;
+  margin: 0;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}

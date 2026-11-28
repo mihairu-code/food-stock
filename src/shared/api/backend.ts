@@ -64,6 +64,19 @@ export type DataChange =
   /** Неизвестно, что изменилось (соединение восстановилось, правка в другой вкладке демо-режима). */
   | { kind: 'everything' }
 
+/** Отзыв из настроек (решение 0024). */
+export interface NewFeedback {
+  kind: 'bug' | 'idea'
+  message: string
+  /** Как ответить — по желанию человека. */
+  contact: string | null
+  /** Снимок служебных сведений на момент отправки: без названий, имён и почты. */
+  context: Record<string, string | number | boolean | null>
+}
+
+/** 'too-many' — сегодня этот пользователь уже отправил пять отзывов. */
+export type FeedbackResult = 'sent' | 'too-many'
+
 export interface NewShoppingItem {
   id: string
   name: string
@@ -117,6 +130,9 @@ export interface Backend {
    * всех. Последнему участнику уйти нельзя (решение 0022).
    */
   leaveHousehold(householdId: string): Promise<void>
+
+  /** Отзыв автору приложения. Прочитать отзывы из приложения нельзя. */
+  sendFeedback(feedback: NewFeedback): Promise<FeedbackResult>
 
   listInvites(householdId: string): Promise<Invite[]>
   /** Создаёт одноразовую ссылку и возвращает её токен — больше его получить нельзя. */

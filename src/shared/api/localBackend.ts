@@ -183,6 +183,9 @@ export function createLocalBackend(store: KeyValueStore = globalThis.localStorag
     removeMember: notSupported,
     leaveHousehold: notSupported,
 
+    // В демо-режиме сервера нет: отзыв никуда не уходит, форма об этом предупреждает.
+    sendFeedback: async () => 'sent',
+
     listInvites: async () => [],
     createInvite: notSupported,
     deleteInvite: notSupported,

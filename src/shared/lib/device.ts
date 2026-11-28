@@ -69,3 +69,17 @@ export function localizeDevice(device: string, t: Translate): string {
     })
     .join(' · ')
 }
+
+/**
+ * Система и её основная версия — «iOS 18», «Android 15»; на компьютерах версии в строке
+ * браузера нет или она неправдивая, поэтому там null. Нужна, чтобы разбирать отзывы.
+ * Safari с iOS 26 пишет в строке «18_6», поэтому для iOS сначала берётся версия Safari.
+ */
+export function describeSystem(userAgent: string): string | null {
+  if (/iPhone|iPad/.test(userAgent)) {
+    const version = userAgent.match(/Version\/(\d+)/)?.[1] ?? userAgent.match(/OS (\d+)_/)?.[1]
+    return version ? `iOS ${version}` : 'iOS'
+  }
+  const android = userAgent.match(/Android (\d+)/)?.[1]
+  return android ? `Android ${android}` : null
+}

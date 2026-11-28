@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.5.0 — unreleased
+
+- Feedback in the settings: "Report a problem" opens `FeedbackSheet` — bug (default) or
+  idea, a message, an optional contact, and the snapshot that goes with it shown before
+  sending (version, language, display settings, device, screen, counts; no names).
+  Migration `0014` (`private.feedback`, `public.send_feedback`, five a day) — decision 0024.
+- "Version 1.5.0" in the settings: `package.json` carries the version, `APP_VERSION`
+  comes from it at build time, a test keeps it equal to the top of this changelog.
+
 ## 1.4.2 — unreleased
 
 - The tip about dragging items comes from seven items instead of three.

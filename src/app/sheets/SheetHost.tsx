@@ -7,6 +7,7 @@ import { JoinHouseholdSheet } from '@/features/join-household'
 import { ProductSheet } from '@/features/product-form'
 import { PurchaseSheet } from '@/features/purchase-shopping-item'
 import { SectionManagerSheet, SectionSheet } from '@/features/section-form'
+import { FeedbackSheet } from '@/features/send-feedback'
 import { ShoppingItemSheet } from '@/features/shopping-item-form'
 import { lockPageScroll } from '@/shared/lib/scrollLock'
 import { closeSheet, ConfirmSheet, useActiveSheet } from '@/shared/ui'
@@ -49,6 +50,8 @@ export function SheetHost() {
       return <DisplayNameSheet current={sheet.current} />
     case 'edit-home':
       return <HouseholdSheet />
+    case 'feedback':
+      return <FeedbackSheet />
     case 'confirm':
       return (
         <ConfirmSheet
