@@ -6,12 +6,6 @@
   font-size: var(--text-sm);
 }
 
-/* Ошибка в поле: красная рамка, текст ошибки — под полем, внутри того же блока. */
-.field[data-invalid='true'] input {
-  border-color: var(--red);
-  box-shadow: 0 0 0 1px var(--red);
-}
-
 .field {
   display: grid;
   /* minmax(0, …) не даёт широкому содержимому растянуть шторку за край экрана */
@@ -53,4 +47,20 @@
   padding: var(--space-3);
   line-height: 1.4;
   resize: vertical;
+}
+
+/* Фокус в поле — рамка цвета акцента вдвое толще. Вторая линия — тень, поэтому вёрстка
+   не сдвигается. Так и на телефоне, и с клавиатуры; оранжевой обводки у полей нет. */
+.field :is(input, select, textarea):focus,
+.inline-select:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+
+/* Ошибка в поле: красная рамка, текст ошибки — под полем, внутри того же блока.
+   Правило ниже фокуса: ошибка важнее, и в фокусе рамка остаётся красной. */
+.field[data-invalid='true'] :is(input, select, textarea) {
+  border-color: var(--red);
+  box-shadow: 0 0 0 1px var(--red);
 }

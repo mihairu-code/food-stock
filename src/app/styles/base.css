@@ -80,9 +80,23 @@ a {
   text-decoration: none;
 }
 
-:focus-visible {
+/* Обводка фокуса — только когда по приложению ходят клавишей Tab: data-input на <html>
+   ставит shared/lib/inputModality.ts. На телефоне и под мышью её нет нигде. :where держит
+   специфичность низкой, чтобы правило слоя выше могло обводку убрать (.sheet:focus).
+   Поля ввода обводку не получают: фокус у них — рамка цвета акцента (fields.css). */
+:focus {
+  outline: none;
+}
+
+:where(:root[data-input='keyboard']) :focus-visible {
   outline: 3px solid var(--orange);
   outline-offset: 2px;
+}
+
+/* Строки во всю ширину карточки: рамка внутри, наружную обрезал бы overflow карточки. */
+:where(:root[data-input='keyboard']) :is(.row-main, .sortable-row, .section-head):focus-visible {
+  outline-offset: -3px;
+  border-radius: var(--radius-xl);
 }
 
 @media (prefers-reduced-motion: reduce) {

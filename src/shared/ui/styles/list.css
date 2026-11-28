@@ -197,9 +197,3 @@
       opacity: 1;
     }
 }
-
-/* Рамка фокуса внутри карточки: наружную обрезал бы её overflow. */
-.row-main:focus-visible {
-  outline-offset: -3px;
-  border-radius: var(--radius-xl);
-}
