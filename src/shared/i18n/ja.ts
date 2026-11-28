@@ -213,10 +213,10 @@ export const ja: Messages = {
   'settings.demoText':
     'データはこのブラウザにだけ保存されます。共有と端末間の同期は、Supabaseを接続すると使えます。手順はREADMEにあります。',
   'settings.groupHome': '家',
+  'settings.groupHomeMembers': '家とメンバー',
   'settings.homeName': '家の名前',
   'settings.currentHome': '現在の家',
   'settings.manyHomes': '複数の家に参加しています',
-  'settings.groupMembers': 'メンバー',
   'settings.you': '（自分）',
   'settings.removeMemberAria': 'メンバーを削除：{name}',
   'settings.leaveHome': 'この家から抜ける',

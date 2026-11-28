@@ -2,12 +2,15 @@ import { inviteLink, useCreateInvite, useInvites } from '@/entities/invite'
 import { useMembers } from '@/entities/member'
 import { useT } from '@/shared/i18n'
 import { useSession } from '@/shared/session'
-import { openSheet, SettingRow, SettingsGroup } from '@/shared/ui'
+import { openSheet, SettingRow } from '@/shared/ui'
 import { InviteRow } from './InviteRow'
 import { MemberRow } from './MemberRow'
 
-/** Участники дома и действующие ссылки-приглашения; приглашает и удаляет владелец. */
-export function MembersGroup() {
+/**
+ * Участники дома и действующие ссылки-приглашения — строки блока «Дом и участники»;
+ * приглашает и удаляет владелец.
+ */
+export function MemberRows() {
   const t = useT()
   const { role } = useSession()
   const members = useMembers().data ?? []
@@ -16,7 +19,7 @@ export function MembersGroup() {
   const isOwner = role === 'owner'
 
   return (
-    <SettingsGroup label={t('settings.groupMembers')}>
+    <>
       {members.map((member) => (
         <MemberRow key={member.user_id} member={member} removable={isOwner && member.role !== 'owner'} />
       ))}
@@ -35,6 +38,6 @@ export function MembersGroup() {
           }
         />
       )}
-    </SettingsGroup>
+    </>
   )
 }

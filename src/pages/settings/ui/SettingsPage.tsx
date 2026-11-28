@@ -9,7 +9,6 @@ import { AppGroup } from './AppGroup'
 import { CoachGroup } from './CoachGroup'
 import { FeedbackGroup } from './FeedbackGroup'
 import { HomeGroup } from './HomeGroup'
-import { MembersGroup } from './MembersGroup'
 
 export function SettingsPage() {
   const t = useT()
@@ -58,7 +57,6 @@ export function SettingsPage() {
   return (
     <>
       <HomeGroup />
-      <MembersGroup />
       <AccountGroup />
       <AppGroup />
       <CoachGroup />
