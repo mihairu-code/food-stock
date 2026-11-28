@@ -8,6 +8,9 @@
   `inputModality`); fields show focus with a thicker accent border instead.
 - Swipe buttons no longer vanish when a row is swiped again during the bounce
   (`swipeReveal`, fake-clock test).
+- Settings: the "Sections" row and its page are gone (sections are managed on Home);
+  Home and Members are one "Home & members" block; the version is centred on the
+  background below all the settings.
 
 ## 1.5.0 — unreleased
 
