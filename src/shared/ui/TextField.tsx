@@ -1,4 +1,4 @@
-import { useEffect, useRef, type InputHTMLAttributes } from 'react'
+import type { InputHTMLAttributes, Ref } from 'react'
 
 interface TextFieldProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 'id' | 'value' | 'onChange'> {
   id: string
@@ -8,31 +8,19 @@ interface TextFieldProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 'id
   onChange?: (value: string) => void
   /** Что не так с введённым: поле обводится красным, текст стоит под ним. */
   error?: string | null
-  /**
-   * Счётчик попыток отправить форму с ошибкой: каждое новое значение встряхивает поле,
-   * чтобы взгляд сразу нашёл, что исправить.
-   */
-  shakeCount?: number
+  /** Ссылка из useFieldError: через неё ошибка возвращает фокус в поле и встряхивает его. */
+  ref?: Ref<HTMLInputElement>
 }
 
-const SHAKE: Keyframe[] = [0, -7, 6, -4, 3, 0].map((x) => ({ transform: `translateX(${x}px)` }))
-const SHAKE_MS = 320
-
 /** Подписанное текстовое поле формы. Остальные атрибуты уходят в <input> как есть. */
-export function TextField({ id, label, value, onChange, error, shakeCount = 0, ...input }: TextFieldProps) {
-  const field = useRef<HTMLInputElement>(null)
+export function TextField({ id, label, value, onChange, error, ref, ...input }: TextFieldProps) {
   const errorId = `${id}-error`
-
-  useEffect(() => {
-    if (shakeCount === 0 || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
-    field.current?.animate(SHAKE, { duration: SHAKE_MS, easing: 'ease-out' })
-  }, [shakeCount])
 
   return (
     <div className="field" data-invalid={Boolean(error)}>
       <label htmlFor={id}>{label}</label>
       <input
-        ref={field}
+        ref={ref}
         id={id}
         type="text"
         autoComplete="off"
