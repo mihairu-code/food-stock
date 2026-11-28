@@ -11,6 +11,8 @@
 - Settings: the "Sections" row and its page are gone (sections are managed on Home);
   Home and Members are one "Home & members" block; the version is centred on the
   background below all the settings.
+- The root font is capped so 16rem always fit across the screen: a large browser font
+  no longer pushes the header and sheet buttons past the edge on narrow phones.
 
 ## 1.5.0 — unreleased
 
