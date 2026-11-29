@@ -55,17 +55,21 @@ Requirements:
 - **Saving the battery.** 30 frames a second; if a frame takes longer than 3 ms on
   average, 20. No frames on a hidden tab; with "Reduce motion", one still frame. With
   another background there is no canvas at all.
-- **A low battery stills the koi.** In the installed app (Home Screen, own window) the
-  pond stops on a still frame when the battery is at 20 % or less and not charging, or
-  when power saving is on; the background choice is not changed, and the koi swim again
-  once the battery is back. Only Chrome reports the battery (`navigator.getBattery`),
+- **A low battery sends the koi away.** In the installed app (Home Screen, own window)
+  there is no pond at all when the battery is at 20 % or less and not charging, or when
+  power saving is on: the background is plain, as with "Plain", and no frames are
+  computed. The background choice is not changed, and the koi come back once the
+  battery does. A still frame was rejected: a frozen pond looks like a hung app. Only Chrome reports the battery (`navigator.getBattery`),
   Safari doesn't. But iPhone Low Power Mode and Chrome's Energy Saver cut browser frames
-  to 30 a second: every half minute the pond measures 30 frames without painting, and a
+  to 30 a second: every half minute 30 frames are measured without painting (also while
+  there is no pond), and a
   median of 26 ms or more means "saving power". The median, not the mean, so that a
   couple of long frames during loading don't stop the koi. In a browser tab the battery
   isn't checked: the author's call.
 - **Swipe and drag stay glass too.** The swipe buttons fill exactly the space the row
-  moved out of and never slide under it, so the row needs no solid background. The drag
+  moved out of and never slide under it, so the row needs no solid background. The
+  strip's side spacing sits on the outer buttons, so the strip shrinks to zero with the
+  row and no button edge sticks out during the bounce. The drag
   ghost is the same glass with a halo over the blurred rows.
 
 ## Consequences

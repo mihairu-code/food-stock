@@ -6,11 +6,11 @@
   content on every screen — `shared/lib/pond` (flock, raster, painting, frame loop),
   one `KoiPond` canvas in `App`, palette in `--koi-*` tokens at 65 % of the demo. 30 fps,
   20 when a frame takes over 3 ms, paused on a hidden tab, one still frame with
-  "Reduce motion"; the flock's seed is kept on the device. In the installed app the koi
-  stand still on a low battery (20 %, not charging; Chrome) or in power saving (browser
-  frames cut to 30 a second, as on iPhone) — `lowPower.ts`.
+  "Reduce motion"; the flock's seed is kept on the device. In the installed app the pond
+  goes away (plain background) on a low battery (20 %, not charging; Chrome) or in power
+  saving (browser frames cut to 30 a second, as on iPhone) — `lowPower.ts`, `useLowPower`.
 - Glass cards: 50 % `--paper` with a blur underneath, transparent rows that stay glass
-  while swiped, a glass drag ghost; a solid-rim halo keeps 4.5:1 for text on the
+  while swiped (the button strip shrinks to zero, no edge under a bouncing row), a glass drag ghost; a solid-rim halo keeps 4.5:1 for text on the
   background and in cards. The light-theme "in stock" dot is gone entirely.
 - "Background" setting next to "Theme": koi (default), dots as in v1.5.1, or plain —
   `data-background` set by `appearance.ts` and before launch by `index.html`
