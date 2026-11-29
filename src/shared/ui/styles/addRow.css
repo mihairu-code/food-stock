@@ -14,3 +14,8 @@
   font-weight: 600;
   text-align: left;
 }
+
+/* Строка прямо на фоне («Новый раздел»), а не в карточке. */
+.add-row:not(.card .add-row) {
+  text-shadow: var(--halo);
+}

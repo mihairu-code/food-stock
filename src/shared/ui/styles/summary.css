@@ -11,6 +11,7 @@
 .summary p {
   color: var(--muted);
   font-size: var(--text-md);
+  text-shadow: var(--halo);
 }
 
 .summary strong {

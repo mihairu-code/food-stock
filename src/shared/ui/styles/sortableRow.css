@@ -20,12 +20,15 @@
   visibility: hidden;
 }
 
-/* Копия строки под пальцем: та же строка, только приподнятая. */
+/* Копия строки под пальцем: та же строка, только приподнятая. Фон сплошной, не стекло:
+   копия едет над другими строками. */
 .drag-ghost {
   overflow: hidden;
   border: 0;
   border-radius: var(--radius-xl);
   background: var(--paper);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
   box-shadow: var(--float-shadow);
   cursor: grabbing;
 }

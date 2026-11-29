@@ -42,6 +42,7 @@
   font-weight: 600;
   letter-spacing: 0.08em;
   text-transform: uppercase;
+  text-shadow: var(--halo);
 }
 
 .group-label:first-child {

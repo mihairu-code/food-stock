@@ -39,6 +39,7 @@
   color: var(--muted);
   font-size: var(--text-xs);
   text-align: center;
+  text-shadow: var(--halo);
 }
 
 .btn.sign-out {

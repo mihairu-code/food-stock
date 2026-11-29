@@ -9,6 +9,7 @@
   color: var(--muted);
   text-align: center;
   font-size: var(--text-md);
+  text-shadow: var(--halo);
 }
 
 .status-note p {

@@ -28,6 +28,12 @@
     box-shadow 0.18s ease;
 }
 
+/* В светлой теме у «есть» точки нет совсем: кольцо цвета --paper на стеклянной строке
+   проступало бы светлым кружком. */
+[data-theme='light'] [data-stock='in'] .stock-dot {
+  border-color: transparent;
+}
+
 [data-stock='low'] .stock-dot {
   background: var(--stock-low);
 }

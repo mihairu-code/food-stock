@@ -8,6 +8,11 @@
   text-align: center;
 }
 
+.empty h2,
+.empty p {
+  text-shadow: var(--halo);
+}
+
 .empty-emoji {
   font-size: 2.5rem;
 }
