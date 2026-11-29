@@ -343,12 +343,19 @@ export function SwipeRow({ actions, disabled = false, coach, children }: SwipeRo
         onPointerUp={() => finishGesture(false)}
         onPointerCancel={() => finishGesture(true)}
         onClickCapture={(event) => {
-          // Нажатие на открытую строку только закрывает кнопки, а не срабатывает.
-          if (suppressClick.current || openOffset.current > 0) {
+          // Щелчок, которым закончился свайп (мышь шлёт его и после перетаскивания), —
+          // часть жеста: он не срабатывает и не закрывает только что открытые кнопки.
+          if (suppressClick.current) {
             suppressClick.current = false
             event.preventDefault()
             event.stopPropagation()
-            if (openOffset.current > 0) snapClosed()
+            return
+          }
+          // Нажатие на открытую строку только закрывает кнопки, а не срабатывает.
+          if (openOffset.current > 0) {
+            event.preventDefault()
+            event.stopPropagation()
+            snapClosed()
           }
         }}
       >

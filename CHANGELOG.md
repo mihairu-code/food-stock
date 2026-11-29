@@ -15,6 +15,8 @@
 - "Background" setting next to "Theme": koi (default), dots as in v1.5.1, or plain —
   `data-background` set by `appearance.ts` and before launch by `index.html`
   (CSP hash updated). Decision 0025.
+- Swiping a row with a mouse leaves its buttons open again: the click a mouse sends after
+  the drag no longer closes the row it just opened (`SwipeRow`, `onClickCapture`).
 
 ## 1.5.1 — unreleased
 
