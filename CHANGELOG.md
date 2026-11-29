@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.6.0 — unreleased
+
+- The koi pond: five pixel koi (kohaku, tancho, sanke, showa, ogon) swim under the
+  content on every screen — `shared/lib/pond` (flock, raster, painting, frame loop),
+  one `KoiPond` canvas in `App`, palette in `--koi-*` tokens at 65 % of the demo. 30 fps,
+  20 when a frame takes over 3 ms, paused on a hidden tab, one still frame with
+  "Reduce motion"; the flock's seed is kept on the device.
+- Glass cards: 50 % `--paper` with a blur underneath, transparent rows, solid while
+  swiped or dragged; a solid-rim halo keeps 4.5:1 for text on the background and in
+  cards. The light-theme "in stock" dot is gone entirely.
+- "Background" setting next to "Theme": koi (default), dots as in v1.5.1, or plain —
+  `data-background` set by `appearance.ts` and before launch by `index.html`
+  (CSP hash updated). Decision 0025.
+
 ## 1.5.1 — unreleased
 
 - A field error focuses the field at once in the tap handler (the iPhone keyboard opens),
