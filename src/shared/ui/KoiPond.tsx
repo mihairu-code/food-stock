@@ -3,8 +3,9 @@ import { readKoiSeed } from '@/shared/lib/pond/koiSeed'
 import { runKoiPond } from '@/shared/lib/pond/runKoiPond'
 
 /* Ссылка на холст одна на всё время работы: React 19 вызывает возвращённую остановку,
-   когда холст убирают, и не перезапускает пруд при каждой перерисовке. */
-const startPond = (canvas: HTMLCanvasElement) => runKoiPond(canvas, readKoiSeed())
+   когда холст убирают, и не перезапускает пруд при каждой перерисовке. null React
+   передаёт, только если остановки не получил. */
+const startPond = (canvas: HTMLCanvasElement | null) => (canvas ? runKoiPond(canvas, readKoiSeed()) : undefined)
 
 /**
  * Пруд с карпами позади всего приложения: один холст, закреплённый на экране, как точки

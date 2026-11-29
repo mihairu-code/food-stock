@@ -51,6 +51,8 @@ export function runKoiPond(canvas: HTMLCanvasElement, seed: number): () => void 
   function paint() {
     raster = rasterizeKoiFlock(flock, raster)
     const { width, height } = raster
+    // Окно ещё без размера (свёрнуто, вкладка в фоне) — рисовать некуда; нарисуем после resize.
+    if (!width || !height) return
     if (canvas.width !== width || canvas.height !== height) {
       canvas.width = width
       canvas.height = height

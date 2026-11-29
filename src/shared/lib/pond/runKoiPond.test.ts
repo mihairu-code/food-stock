@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { runKoiPond } from './runKoiPond'
 
 /** Окружение браузера, в котором пруд рисует на поддельный холст и считает кадры. */
-function fakeBrowser({ reduced = false, installed = false, battery = 1 } = {}) {
+function fakeBrowser({ reduced = false, installed = false, battery = 1, width = 390, height = 844 } = {}) {
   const frames = new Map<number, (now: number) => void>()
   let nextFrame = 1
   let paints = 0
@@ -14,7 +14,7 @@ function fakeBrowser({ reduced = false, installed = false, battery = 1 } = {}) {
     width: 0,
     height: 0,
     getContext: () => context,
-    getBoundingClientRect: () => ({ width: 390, height: 844 }),
+    getBoundingClientRect: () => ({ width, height }),
   } as unknown as HTMLCanvasElement
   const listeners = () => ({ addEventListener: vi.fn(), removeEventListener: vi.fn() })
   const page = { documentElement: {}, hidden: false, ...listeners() }
@@ -23,7 +23,7 @@ function fakeBrowser({ reduced = false, installed = false, battery = 1 } = {}) {
     matches: query.includes('reduced-motion') ? reduced : query.includes('standalone') && installed,
     ...listeners(),
   })
-  vi.stubGlobal('window', { innerWidth: 390, innerHeight: 844, matchMedia, setTimeout, clearTimeout, ...listeners() })
+  vi.stubGlobal('window', { innerWidth: width, innerHeight: height, matchMedia, setTimeout, clearTimeout, ...listeners() })
   vi.stubGlobal('navigator', {
     getBattery: () => Promise.resolve({ level: battery, charging: false, ...listeners() }),
   })
@@ -114,6 +114,12 @@ describe('кадры пруда', () => {
     browser.playSecond()
     expect(browser.paints()).toBeGreaterThan(25)
     stop()
+  })
+
+  it('окно без размера не роняет пруд и приложение', () => {
+    const browser = fakeBrowser({ width: 0, height: 0 })
+    expect(() => runKoiPond(browser.canvas, 1)).not.toThrow()
+    expect(browser.paints()).toBe(0)
   })
 
   it('остановленный пруд кадров больше не считает', () => {
