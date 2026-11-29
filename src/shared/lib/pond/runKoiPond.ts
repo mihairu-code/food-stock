@@ -1,7 +1,5 @@
-import { isStandalone } from '../device'
 import { readKoiPalette } from './koiPalette'
 import { createKoiFlock, paintKoiRaster, rasterizeKoiFlock, resizeKoiFlock, stepKoiFlock, type KoiRaster } from './koiPond'
-import { watchLowPower } from './lowPower'
 
 /** Карпы медленные: 30 кадров в секунду хватает, а батарея целее. */
 const FRAME_SECONDS = 1 / 30
@@ -15,9 +13,7 @@ const FRAME_SLACK = 0.004
 
 /**
  * Запускает пруд на холсте: стая плывёт, кадр рисуется 30 раз в секунду. На скрытой
- * вкладке кадры не считаются, при «Уменьшить движение» — один неподвижный кадр. В
- * установленном приложении карпы замирают и при низком заряде или энергосбережении
- * (lowPower.ts). Холст
+ * вкладке кадры не считаются, при «Уменьшить движение» — один неподвижный кадр. Холст
  * следует размеру окна и теме (data-theme на <html>). Возвращает остановку — её вызывает
  * компонент, когда холст убирают.
  */
@@ -46,7 +42,6 @@ export function runKoiPond(canvas: HTMLCanvasElement, seed: number): () => void 
   let interval = FRAME_SECONDS
   let budgetSpent = 0
   let budgetFrames = 0
-  let lowPower = false
 
   function paint() {
     raster = rasterizeKoiFlock(flock, raster)
@@ -84,9 +79,9 @@ export function runKoiPond(canvas: HTMLCanvasElement, seed: number): () => void 
     watchBudget(performance.now() - started)
   }
 
-  /** Плывём, только когда вкладку видно, движение не уменьшено и телефону хватает заряда. */
+  /** Плывём, только когда вкладку видно и движение не уменьшено. */
   function syncMotion() {
-    const animate = !reducedMotion.matches && !document.hidden && !lowPower
+    const animate = !reducedMotion.matches && !document.hidden
     if (animate && !frame) {
       lastTime = 0
       pending = 0
@@ -109,13 +104,6 @@ export function runKoiPond(canvas: HTMLCanvasElement, seed: number): () => void 
 
   paint()
   syncMotion()
-  // Только в установленном приложении: его держат открытым дольше, чем вкладку.
-  const stopPowerWatch = isStandalone()
-    ? watchLowPower((low) => {
-        lowPower = low
-        syncMotion()
-      })
-    : () => {}
   themeWatch.observe(root, { attributes: true, attributeFilter: ['data-theme'] })
   window.addEventListener('resize', resize)
   document.addEventListener('visibilitychange', syncMotion)
@@ -128,6 +116,5 @@ export function runKoiPond(canvas: HTMLCanvasElement, seed: number): () => void 
     window.removeEventListener('resize', resize)
     document.removeEventListener('visibilitychange', syncMotion)
     reducedMotion.removeEventListener('change', syncMotion)
-    stopPowerWatch()
   }
 }

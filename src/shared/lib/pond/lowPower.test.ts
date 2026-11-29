@@ -31,7 +31,7 @@ afterEach(() => {
   vi.unstubAllGlobals()
 })
 
-describe('когда карпам замереть', () => {
+describe('когда карпам уйти', () => {
   it('заряд 20 % и меньше без зарядки — низкий', () => {
     expect(isBatteryLow({ level: 0.2, charging: false })).toBe(true)
     expect(isBatteryLow({ level: 0.2, charging: true })).toBe(false)
@@ -44,7 +44,7 @@ describe('когда карпам замереть', () => {
     expect(isFrameRateThrottled([...Array(25).fill(1000 / 60), ...Array(5).fill(200)])).toBe(false)
   })
 
-  it('низкий заряд замораживает пруд, зарядка возвращает', async () => {
+  it('низкий заряд убирает пруд, зарядка возвращает', async () => {
     const device = fakeDevice({ level: 0.15 })
     const changes: boolean[] = []
     const stop = watchLowPower((low) => changes.push(low))
@@ -55,7 +55,7 @@ describe('когда карпам замереть', () => {
     stop()
   })
 
-  it('режим энергосбережения замораживает пруд, выключенный — возвращает', async () => {
+  it('режим энергосбережения убирает пруд, выключенный — возвращает', async () => {
     const device = fakeDevice({ frameMs: 1000 / 30 })
     const changes: boolean[] = []
     const stop = watchLowPower((low) => changes.push(low))

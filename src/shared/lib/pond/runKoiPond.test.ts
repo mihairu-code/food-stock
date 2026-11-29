@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { runKoiPond } from './runKoiPond'
 
 /** Окружение браузера, в котором пруд рисует на поддельный холст и считает кадры. */
-function fakeBrowser({ reduced = false, installed = false, battery = 1, width = 390, height = 844 } = {}) {
+function fakeBrowser({ reduced = false, width = 390, height = 844 } = {}) {
   const frames = new Map<number, (now: number) => void>()
   let nextFrame = 1
   let paints = 0
@@ -19,14 +19,8 @@ function fakeBrowser({ reduced = false, installed = false, battery = 1, width = 
   const listeners = () => ({ addEventListener: vi.fn(), removeEventListener: vi.fn() })
   const page = { documentElement: {}, hidden: false, ...listeners() }
 
-  const matchMedia = (query: string) => ({
-    matches: query.includes('reduced-motion') ? reduced : query.includes('standalone') && installed,
-    ...listeners(),
-  })
-  vi.stubGlobal('window', { innerWidth: width, innerHeight: height, matchMedia, setTimeout, clearTimeout, ...listeners() })
-  vi.stubGlobal('navigator', {
-    getBattery: () => Promise.resolve({ level: battery, charging: false, ...listeners() }),
-  })
+  const matchMedia = () => ({ matches: reduced, ...listeners() })
+  vi.stubGlobal('window', { innerWidth: width, innerHeight: height, matchMedia, ...listeners() })
   vi.stubGlobal('document', page)
   vi.stubGlobal('getComputedStyle', () => ({ getPropertyValue: () => '' }))
   vi.stubGlobal('MutationObserver', class {
@@ -92,27 +86,6 @@ describe('кадры пруда', () => {
     browser.setHidden(false)
     browser.playSecond()
     expect(browser.paints()).toBeGreaterThan(painted + 25)
-    stop()
-  })
-
-  it('в установленном приложении при низком заряде карпы замирают', async () => {
-    const browser = fakeBrowser({ installed: true, battery: 0.1 })
-    const stop = runKoiPond(browser.canvas, 1)
-    await Promise.resolve()
-    await Promise.resolve()
-    const painted = browser.paints()
-    browser.playSecond()
-    expect(browser.paints()).toBe(painted)
-    stop()
-  })
-
-  it('во вкладке браузера заряд не проверяется: карпы плывут', async () => {
-    const browser = fakeBrowser({ battery: 0.1 })
-    const stop = runKoiPond(browser.canvas, 1)
-    await Promise.resolve()
-    await Promise.resolve()
-    browser.playSecond()
-    expect(browser.paints()).toBeGreaterThan(25)
     stop()
   })
 
