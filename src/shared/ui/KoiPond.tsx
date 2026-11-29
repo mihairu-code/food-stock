@@ -1,3 +1,4 @@
+import { useAppearance } from '@/shared/lib/appearance'
 import { readKoiSeed } from '@/shared/lib/pond/koiSeed'
 import { runKoiPond } from '@/shared/lib/pond/runKoiPond'
 
@@ -7,8 +8,11 @@ const startPond = (canvas: HTMLCanvasElement) => runKoiPond(canvas, readKoiSeed(
 
 /**
  * Пруд с карпами позади всего приложения: один холст, закреплённый на экране, как точки
- * фона. Касаниям, прокрутке и скринридеру он не мешает.
+ * фона. Касаниям, прокрутке и скринридеру он не мешает. При другом фоне холста нет и кадры
+ * не считаются; возврат к карпам запускает ту же стаю — зерно хранится на устройстве.
  */
 export function KoiPond() {
+  const { background } = useAppearance()
+  if (background !== 'koi') return null
   return <canvas ref={startPond} className="koi-pond" aria-hidden="true" />
 }
