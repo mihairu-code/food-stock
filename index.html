@@ -18,8 +18,8 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <title>Домашние запасы</title>
     <script>
-      // Тема, акцент и режим «не только цветом» выставляются до первой отрисовки, чтобы
-      // экран не мигал чужими цветами, а точки наличия не перерисовывались.
+      // Тема, акцент, режим «не только цветом» и фон выставляются до первой отрисовки, чтобы
+      // экран не мигал чужими цветами и точками перед карпами, а точки наличия не перерисовывались.
       // Те же ключи и правила — в src/shared/lib/appearance.ts.
       try {
         var theme = localStorage.getItem('home-stock:theme')
@@ -28,6 +28,8 @@
         var accent = localStorage.getItem('home-stock:accent')
         if (accent) document.documentElement.dataset.accent = accent
         if (localStorage.getItem('home-stock:color-safe') === 'on') document.documentElement.dataset.colorSafe = ''
+        var background = localStorage.getItem('home-stock:background')
+        document.documentElement.dataset.background = background === 'dots' || background === 'plain' ? background : 'koi'
       } catch (error) {}
       // Картинка заставки — случайная из трёх; React продолжает ту же (src/shared/lib/loadingKind.ts).
       var pictures = ['fridge', 'shelves', 'list']
@@ -49,6 +51,7 @@
     </style>
   </head>
   <body>
+    <!-- Точки фона — при выборе «Точки» (data-background, base.css); карпов рисует KoiPond. -->
     <div class="dots" aria-hidden="true"></div>
     <!-- Заставка до запуска React: те же три картинки, что LoadingPicture (проверяет
          bootSplash.test.ts); видна одна, выбранная скриптом выше. React заменит заставку

@@ -12,6 +12,8 @@
   color: var(--accent);
   font-size: var(--text-sm);
   font-weight: 600;
+  /* Буквы стоят на своём фоне аватарки: ореол карточки ей не нужен. */
+  text-shadow: none;
 }
 
 .avatar.small {

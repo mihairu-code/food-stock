@@ -13,6 +13,10 @@ export type Accent = (typeof ACCENTS)[number]
 export const DOT_PLACES = ['icon-right', 'icon-left', 'after-name'] as const
 export type DotPlace = (typeof DOT_PLACES)[number]
 
+/** Фон под содержимым: пруд с карпами, точки как на листе в точку или однотонный. */
+export const BACKGROUNDS = ['koi', 'dots', 'plain'] as const
+export type Background = (typeof BACKGROUNDS)[number]
+
 interface Appearance {
   theme: ThemeSetting
   accent: Accent
@@ -22,6 +26,7 @@ interface Appearance {
   dotPlace: DotPlace
   /** Минималистичный вид: без подписей под названиями, строки ниже. */
   minimal: boolean
+  background: Background
 }
 
 /* Те же ключи читает скрипт в index.html: он выставляет тему до первой отрисовки,
@@ -36,6 +41,9 @@ const COLOR_SAFE_KEY = 'home-stock:color-safe'
 const DOT_PLACE_KEY = 'home-stock:dot-place'
 /* Включено — 'on', выключено — ключа нет. */
 const MINIMAL_KEY = 'home-stock:minimal'
+/* По умолчанию — карпы, тогда ключа нет. Ключ читает и скрипт в index.html: фон не мигает
+   точками перед карпами. */
+const BACKGROUND_KEY = 'home-stock:background'
 
 const systemDark = window.matchMedia('(prefers-color-scheme: dark)')
 
@@ -46,6 +54,7 @@ function read(): Appearance {
   let colorSafe: string | null = null
   let dotPlace: string | null = null
   let minimal: string | null = null
+  let background: string | null = null
   try {
     theme = localStorage.getItem(THEME_KEY)
     accent = localStorage.getItem(ACCENT_KEY)
@@ -53,6 +62,7 @@ function read(): Appearance {
     colorSafe = localStorage.getItem(COLOR_SAFE_KEY)
     dotPlace = localStorage.getItem(DOT_PLACE_KEY)
     minimal = localStorage.getItem(MINIMAL_KEY)
+    background = localStorage.getItem(BACKGROUND_KEY)
   } catch {
     // хранилище недоступно — оформление по умолчанию
   }
@@ -63,6 +73,7 @@ function read(): Appearance {
     colorSafe: colorSafe === 'on',
     dotPlace: DOT_PLACES.includes(dotPlace as DotPlace) ? (dotPlace as DotPlace) : 'icon-right',
     minimal: minimal === 'on',
+    background: BACKGROUNDS.includes(background as Background) ? (background as Background) : 'koi',
   }
 }
 
@@ -98,18 +109,19 @@ function applyIcon(icon: AppIcon): void {
 
 /** Переносит выбор на страницу: атрибуты для стилей и цвет системной панели вокруг приложения. */
 function apply(): void {
-  const { theme, accent, icon, colorSafe, dotPlace, minimal } = store.get()
+  const { theme, accent, icon, colorSafe, dotPlace, minimal, background } = store.get()
   const root = document.documentElement
   root.dataset.theme = theme === 'auto' ? (systemDark.matches ? 'dark' : 'light') : theme
   root.dataset.accent = accent
   root.toggleAttribute('data-color-safe', colorSafe)
   root.dataset.dotPlace = dotPlace
   root.toggleAttribute('data-minimal', minimal)
+  root.dataset.background = background
 
-  const background = getComputedStyle(root).getPropertyValue('--bg').trim()
+  const panelColor = getComputedStyle(root).getPropertyValue('--bg').trim()
   for (const meta of document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]')) {
     meta.removeAttribute('media')
-    meta.content = background
+    meta.content = panelColor
   }
   applyIcon(icon)
 }
@@ -153,6 +165,13 @@ export function setDotPlace(dotPlace: DotPlace): void {
 export function setMinimal(minimal: boolean): void {
   save(MINIMAL_KEY, minimal ? 'on' : null)
   store.set({ ...store.get(), minimal })
+  apply()
+}
+
+/** Действует сразу: точки показывает CSS, пруд — KoiPond, который появляется только при карпах. */
+export function setBackground(background: Background): void {
+  save(BACKGROUND_KEY, background === 'koi' ? null : background)
+  store.set({ ...store.get(), background })
   apply()
 }
 

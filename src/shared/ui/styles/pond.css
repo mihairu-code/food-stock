@@ -1,0 +1,13 @@
+/* KoiPond: пруд с карпами позади всего. Холст закреплён на экране и с прокруткой не связан:
+   содержимое едет поверх неподвижного пруда, как раньше поверх точек. Холст считается
+   в клетках по 3px (KOI_PIXEL) и растягивается без сглаживания — пиксели остаются чёткими. */
+.koi-pond {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  image-rendering: crisp-edges;
+  image-rendering: pixelated;
+}

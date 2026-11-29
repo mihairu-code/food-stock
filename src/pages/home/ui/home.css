@@ -43,7 +43,7 @@
   min-width: 1.4375rem;
   padding: var(--space-1) var(--space-2);
   border-radius: var(--radius-md);
-  background: var(--bg);
+  background: var(--tile-glass);
   color: var(--muted);
   text-align: center;
   font-size: var(--text-2xs);
@@ -98,6 +98,8 @@
 .section[data-dragging='true'] {
   border-color: transparent;
   background: transparent;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
 }
 
 .section[data-dragging='true'] .section-head {

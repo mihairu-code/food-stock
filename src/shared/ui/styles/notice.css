@@ -18,12 +18,14 @@
   font-size: var(--text-4xl);
   font-weight: 600;
   letter-spacing: -0.03em;
+  text-shadow: var(--halo);
 }
 
 .auth-lead {
   margin-bottom: var(--space-3-5);
   color: var(--muted);
   font-size: var(--text-md);
+  text-shadow: var(--halo);
 }
 
 .notice-detail {

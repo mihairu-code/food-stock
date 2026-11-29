@@ -18,15 +18,20 @@ body {
   overscroll-behavior-y: none;
 }
 
-/* Ровная сетка точек позади всего. Слой закреплён на экране и с прокруткой не связан:
-   содержимое едет поверх неподвижных точек. */
+/* Ровная сетка точек позади всего — при фоне «Точки» (data-background на <html>). Слой
+   закреплён на экране и с прокруткой не связан: содержимое едет поверх неподвижных точек. */
 .dots {
+  display: none;
   position: fixed;
   inset: 0;
   z-index: -1;
   background-image: radial-gradient(circle, var(--dot) 1px, transparent 1.4px);
   background-size: var(--dot-step) var(--dot-step);
   pointer-events: none;
+}
+
+[data-background='dots'] .dots {
+  display: block;
 }
 
 /* Нажатие: кнопка чуть сжимается под пальцем и возвращается. Широкие строки-кнопки

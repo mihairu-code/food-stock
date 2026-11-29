@@ -12,8 +12,11 @@
   visibility: hidden;
 }
 
-/* Кнопки под строкой: ширину задаёт SwipeRow — ровно на сколько сдвинута строка.
-   Тянут дальше — растягивается кнопка удаления. */
+/* Кнопки на месте, откуда уехала строка: ширину задаёт SwipeRow — ровно на сколько
+   сдвинута строка, поэтому под строку кнопки не заходят, и она остаётся стеклянной.
+   Тянут дальше — растягивается кнопка удаления. Фона у полосы нет: между кнопками
+   видно то же стекло карточки. Поля по бокам — у крайних кнопок, а не у полосы: с полями
+   полоса не сжималась бы уже них, и край кнопки торчал бы из-под отпружинившей строки. */
 .swipe-actions {
   position: absolute;
   top: 0;
@@ -22,10 +25,17 @@
   display: flex;
   width: 0;
   gap: var(--swipe-gap);
-  padding: var(--swipe-gap);
+  padding: var(--swipe-gap) 0;
   overflow: hidden;
-  background: var(--paper);
   transition: width 0.17s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.swipe-action:first-child {
+  margin-left: var(--swipe-gap);
+}
+
+.swipe-action:last-child {
+  margin-right: var(--swipe-gap);
 }
 
 /* Только иконка: название кнопки читает скринридер. */
@@ -79,10 +89,11 @@
 }
 
 /* Окно подсказки про свайп: строка несколько раз дёргается влево и отпружинивает,
-   из-под неё выглядывает край кнопок — так и хочется потянуть. */
+   на её месте выглядывает край кнопок — так и хочется потянуть. Полоса кнопок
+   раскрывается в такт строке, как при настоящем свайпе. */
 .swipe[data-coach-motion='jiggle'] .swipe-actions {
-  width: var(--space-8);
   visibility: visible;
+  animation: swipe-jiggle-actions 3.4s 0.3s ease-out infinite;
 }
 
 .swipe[data-coach-motion='jiggle'] .swipe-content {
@@ -120,6 +131,27 @@
   }
 }
 
+@keyframes swipe-jiggle-actions {
+  0%,
+  10%,
+  17%,
+  30%,
+  40%,
+  47%,
+  60%,
+  70%,
+  77%,
+  100% {
+    width: 0;
+  }
+
+  5%,
+  35%,
+  65% {
+    width: var(--space-8);
+  }
+}
+
 @keyframes row-lift {
   0%,
   100% {
@@ -139,6 +171,11 @@
   .swipe[data-coach-motion='jiggle'] .swipe-content {
     animation: none;
     transform: translateX(calc(var(--space-8) * -1));
+  }
+
+  .swipe[data-coach-motion='jiggle'] .swipe-actions {
+    animation: none;
+    width: var(--space-8);
   }
 
   .swipe[data-coach-motion='lift'] {

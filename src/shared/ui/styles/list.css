@@ -1,10 +1,15 @@
 /* Карточка и строки списков: иконка, название, подпись, кнопки справа. */
 
+/* Карточка — полупрозрачное стекло: фон под ней виден размытым. Строки внутри прозрачные.
+   Текст карточки наследует ореол: карп под стеклом не съедает контраст. */
 .card {
   overflow: hidden;
   border: 1px solid var(--line);
   border-radius: var(--radius-2xl);
-  background: var(--paper);
+  background: var(--card-glass);
+  -webkit-backdrop-filter: var(--card-blur);
+  backdrop-filter: var(--card-blur);
+  text-shadow: var(--card-halo);
 }
 
 .row {
@@ -13,7 +18,6 @@
   align-items: center;
   gap: var(--space-2-5);
   padding: 0 var(--space-2) 0 var(--space-3-5);
-  background: var(--paper);
 }
 
 .list > .row:first-child,
@@ -41,8 +45,10 @@
   height: 2.125rem;
   place-items: center;
   border-radius: var(--radius-md);
-  background: var(--bg);
+  background: var(--tile-glass);
   font-size: var(--text-xl);
+  /* Цветному эмодзи ореол не нужен: он обвёл бы его контуром. */
+  text-shadow: none;
 }
 
 /* Текст строки — span: он стоит и внутри кнопок и подписей, где блочные теги недопустимы. */
@@ -129,6 +135,8 @@
   border-radius: var(--radius-xs);
   background: color-mix(in srgb, var(--accent) 30%, transparent);
   color: inherit;
+  /* Подложка сплошная — ореол пятнал бы её вокруг букв. */
+  text-shadow: none;
 }
 
 .emoji,

@@ -1,8 +1,8 @@
 /* Токены: цвета, тема, акцент и шкала размеров.
    Домашние запасы — мобильный интерфейс: тёплый нейтральный фон и один акцентный цвет для действий.
    Тему (data-theme), акцент (data-accent), режим «не только цветом» (data-color-safe),
-   место точки (data-dot-place) и минималистичный вид (data-minimal) на <html>
-   выставляет shared/lib/appearance.ts.
+   место точки (data-dot-place), минималистичный вид (data-minimal) и фон (data-background)
+   на <html> выставляет shared/lib/appearance.ts.
 
    Размеры — в rem от корневого шрифта: если в браузере выбран крупный шрифт, растёт весь
    интерфейс — но не больше, чем помещается на экране (правило font-size ниже). В px остаются только рамки, тени и обводки — волосяные линии, которые
@@ -85,6 +85,49 @@
   /* Точки фона: еле заметная сетка, как на листе в точку. */
   --dot: rgb(37 39 32 / 11%);
   --dot-step: 1.25rem;
+  /* Стекло карточек: доля --paper в фоне карточки, остальное — размытый фон под ней
+     (пруд, точки или однотонный). Вид карточек один при любом фоне. */
+  --glass: 0.5;
+  --card-glass: color-mix(in srgb, var(--paper) calc(var(--glass) * 100%), transparent);
+  --card-blur: blur(14px) saturate(1.25);
+  /* Цвет пустой карточки — стекло над однотонным фоном, без карпа под ним. */
+  --card-solid: color-mix(in srgb, var(--paper) calc(var(--glass) * 100%), var(--bg));
+  /* Плитка иконки и счётчик раздела на стекле: фон экрана, чуть прозрачнее. */
+  --tile-glass: color-mix(in srgb, var(--bg) 85%, transparent);
+  /* Ореол вокруг текста, под которым может плыть карп. Восемь теней без размытия со
+     сдвигом в 1px — сплошная кромка под буквами, дальше мягкое свечение. Под самым
+     тёмным и самым светлым карпом бледный текст (--muted) и акценты держат контраст
+     4,5:1: буквы стоят на кромке, а не на карпе. Мягкого свечения без кромки для этого
+     мало — оно пропускает карпа сквозь себя (2–3,5:1). --halo — для текста прямо на фоне,
+     --card-halo — для текста в карточке: та же кромка цвета пустой карточки. */
+  --halo: 1px 0 0 var(--bg), -1px 0 0 var(--bg), 0 1px 0 var(--bg), 0 -1px 0 var(--bg),
+    1px 1px 0 var(--bg), -1px 1px 0 var(--bg), 1px -1px 0 var(--bg), -1px -1px 0 var(--bg),
+    0 0 2px var(--bg), 0 0 6px var(--bg);
+  --card-halo: 1px 0 0 var(--card-solid), -1px 0 0 var(--card-solid), 0 1px 0 var(--card-solid),
+    0 -1px 0 var(--card-solid), 1px 1px 0 var(--card-solid), -1px 1px 0 var(--card-solid),
+    1px -1px 0 var(--card-solid), -1px -1px 0 var(--card-solid), 0 0 2px var(--card-solid);
+  /* Пруд с карпами (shared/ui/KoiPond.tsx, shared/lib/pond). Цвета тела, плавников, глаз,
+     тени на дне и кругов на воде. Непрозрачность тела — 65 % от демо: 0,66 × 0,65.
+     Тона — доли затемнения базового цвета (меньше нуля — осветление): блик, тень,
+     линия жабр и спинного плавника, луч плавника, кромка тела и отдельно белого тела. */
+  --koi-alpha: 0.429;
+  --koi-white: #fbfaf4;
+  --koi-red: #e04b2b;
+  --koi-black: #2a2b27;
+  --koi-gold: #e9b033;
+  --koi-fin-white: #ddd5c5;
+  --koi-fin-gold: #efcb79;
+  --koi-fin-base: #3b3b36;
+  --koi-eye: #141512;
+  --koi-eye-shine: #ffffff;
+  --koi-shadow: rgb(38 52 46 / 12%);
+  --koi-ripple: #a6b9b2;
+  --koi-tone-shine: -0.35;
+  --koi-tone-shadow: 0.13;
+  --koi-tone-line: 0.3;
+  --koi-tone-ray: 0.16;
+  --koi-tone-edge: 0.22;
+  --koi-tone-edge-white: 0.24;
   /* Блик и кромка «стеклянных» кнопок в шторках. */
   --glass-shine: rgb(255 255 255 / 55%);
   --glass-edge: rgb(255 255 255 / 34%);
@@ -148,6 +191,25 @@
   --dot: rgb(241 240 233 / 9%);
   --glass-shine: rgb(255 255 255 / 14%);
   --glass-edge: rgb(255 255 255 / 12%);
+  /* Карпы в тёмной теме: 0,56 × 0,65. Свет мягче, кромка светлее тела. */
+  --koi-alpha: 0.364;
+  --koi-white: #dedace;
+  --koi-red: #ff6a43;
+  --koi-black: #101110;
+  --koi-gold: #f2bd48;
+  --koi-fin-white: #a9a598;
+  --koi-fin-gold: #c9a04a;
+  --koi-fin-base: #1d1d1a;
+  --koi-eye: #050505;
+  --koi-eye-shine: #f4f1e8;
+  --koi-shadow: rgb(0 0 0 / 38%);
+  --koi-ripple: #4c5d56;
+  --koi-tone-shine: -0.16;
+  --koi-tone-shadow: 0.28;
+  --koi-tone-line: 0.42;
+  --koi-tone-ray: 0.3;
+  --koi-tone-edge: -0.1;
+  --koi-tone-edge-white: -0.1;
 
   color-scheme: dark;
 }
