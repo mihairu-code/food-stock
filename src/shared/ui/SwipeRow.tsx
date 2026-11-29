@@ -161,7 +161,10 @@ export function SwipeRow({ actions, disabled = false, coach, children }: SwipeRo
     const count = buttons.children.length
     const spacing =
       parseFloat(style.paddingLeft) + parseFloat(style.paddingRight) + parseFloat(style.columnGap || '0') * (count - 1)
-    return [...buttons.children].reduce((sum, button) => sum + parseFloat(getComputedStyle(button).flexBasis), spacing)
+    return [...buttons.children].reduce((sum, button) => {
+      const { flexBasis, marginLeft, marginRight } = getComputedStyle(button)
+      return sum + parseFloat(flexBasis) + parseFloat(marginLeft) + parseFloat(marginRight)
+    }, spacing)
   }
 
   function snapOpen() {
