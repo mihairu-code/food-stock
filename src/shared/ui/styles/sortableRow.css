@@ -20,16 +20,17 @@
   visibility: hidden;
 }
 
-/* Копия строки под пальцем: та же строка, только приподнятая. Фон сплошной, не стекло:
-   копия едет над другими строками. */
+/* Копия строки под пальцем: та же стеклянная строка, только приподнятая. Строки под ней
+   размыты, а текст стоит на ореоле — читается, как в карточке. */
 .drag-ghost {
   overflow: hidden;
   border: 0;
   border-radius: var(--radius-xl);
-  background: var(--paper);
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
+  background: var(--card-glass);
+  -webkit-backdrop-filter: var(--card-blur);
+  backdrop-filter: var(--card-blur);
   box-shadow: var(--float-shadow);
+  text-shadow: var(--card-halo);
   cursor: grabbing;
 }
 
