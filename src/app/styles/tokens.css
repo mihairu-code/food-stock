@@ -85,6 +85,28 @@
   /* Точки фона: еле заметная сетка, как на листе в точку. */
   --dot: rgb(37 39 32 / 11%);
   --dot-step: 1.25rem;
+  /* Пруд с карпами (shared/ui/KoiPond.tsx, shared/lib/pond). Цвета тела, плавников, глаз,
+     тени на дне и кругов на воде. Непрозрачность тела — 65 % от демо: 0,66 × 0,65.
+     Тона — доли затемнения базового цвета (меньше нуля — осветление): блик, тень,
+     линия жабр и спинного плавника, луч плавника, кромка тела и отдельно белого тела. */
+  --koi-alpha: 0.429;
+  --koi-white: #fbfaf4;
+  --koi-red: #e04b2b;
+  --koi-black: #2a2b27;
+  --koi-gold: #e9b033;
+  --koi-fin-white: #ddd5c5;
+  --koi-fin-gold: #efcb79;
+  --koi-fin-base: #3b3b36;
+  --koi-eye: #141512;
+  --koi-eye-shine: #ffffff;
+  --koi-shadow: rgb(38 52 46 / 12%);
+  --koi-ripple: #a6b9b2;
+  --koi-tone-shine: -0.35;
+  --koi-tone-shadow: 0.13;
+  --koi-tone-line: 0.3;
+  --koi-tone-ray: 0.16;
+  --koi-tone-edge: 0.22;
+  --koi-tone-edge-white: 0.24;
   /* Блик и кромка «стеклянных» кнопок в шторках. */
   --glass-shine: rgb(255 255 255 / 55%);
   --glass-edge: rgb(255 255 255 / 34%);
@@ -148,6 +170,25 @@
   --dot: rgb(241 240 233 / 9%);
   --glass-shine: rgb(255 255 255 / 14%);
   --glass-edge: rgb(255 255 255 / 12%);
+  /* Карпы в тёмной теме: 0,56 × 0,65. Свет мягче, кромка светлее тела. */
+  --koi-alpha: 0.364;
+  --koi-white: #dedace;
+  --koi-red: #ff6a43;
+  --koi-black: #101110;
+  --koi-gold: #f2bd48;
+  --koi-fin-white: #a9a598;
+  --koi-fin-gold: #c9a04a;
+  --koi-fin-base: #1d1d1a;
+  --koi-eye: #050505;
+  --koi-eye-shine: #f4f1e8;
+  --koi-shadow: rgb(0 0 0 / 38%);
+  --koi-ripple: #4c5d56;
+  --koi-tone-shine: -0.16;
+  --koi-tone-shadow: 0.28;
+  --koi-tone-line: 0.42;
+  --koi-tone-ray: 0.3;
+  --koi-tone-edge: -0.1;
+  --koi-tone-edge-white: -0.1;
 
   color-scheme: dark;
 }

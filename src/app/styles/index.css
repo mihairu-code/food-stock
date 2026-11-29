@@ -21,6 +21,7 @@
 @import '../../shared/ui/styles/emojiField.css';
 @import '../../shared/ui/styles/toast.css';
 @import '../../shared/ui/styles/notice.css';
+@import '../../shared/ui/styles/pond.css';
 @import '../../entities/product/ui/productStockIcon.css';
 @import '../../entities/section/ui/sectionPicker.css';
 @import '../../features/choose-app-icon/ui/appIconTiles.css';
