@@ -55,6 +55,18 @@ Requirements:
 - **Saving the battery.** 30 frames a second; if a frame takes longer than 3 ms on
   average, 20. No frames on a hidden tab; with "Reduce motion", one still frame. With
   another background there is no canvas at all.
+- **A low battery stills the koi.** In the installed app (Home Screen, own window) the
+  pond stops on a still frame when the battery is at 20 % or less and not charging, or
+  when power saving is on; the background choice is not changed, and the koi swim again
+  once the battery is back. Only Chrome reports the battery (`navigator.getBattery`),
+  Safari doesn't. But iPhone Low Power Mode and Chrome's Energy Saver cut browser frames
+  to 30 a second: every half minute the pond measures 30 frames without painting, and a
+  median of 26 ms or more means "saving power". The median, not the mean, so that a
+  couple of long frames during loading don't stop the koi. In a browser tab the battery
+  isn't checked: the author's call.
+- **Swipe and drag stay glass too.** The swipe buttons fill exactly the space the row
+  moved out of and never slide under it, so the row needs no solid background. The drag
+  ghost is the same glass with a halo over the blurred rows.
 
 ## Consequences
 
