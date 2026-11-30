@@ -1,34 +1,32 @@
 import { useLeaveHousehold } from '@/entities/household'
-import { memberLabel, nextOwner, useMembers } from '@/entities/member'
+import { useMembers } from '@/entities/member'
 import { useT } from '@/shared/i18n'
 import { useSession } from '@/shared/session'
 import { openSheet, SettingRow } from '@/shared/ui'
 
 /**
- * «Покинуть дом» (решение 0022). Единственному участнику строка не видна: уходить ему
- * некуда, дом бы просто удалился вместе с продуктами.
+ * «Покинуть дом» (решения 0022 и 0027). Единственному участнику строка не видна: уходить ему
+ * некуда, вместо неё — «Удалить дом» или «Очистить дом». Владелец, уходя, выбирает наследника.
  */
 export function LeaveHomeRow() {
   const t = useT()
-  const { user, household } = useSession()
+  const { household, role } = useSession()
   const members = useMembers().data ?? []
   const leave = useLeaveHousehold()
 
   if (members.length < 2) return null
 
   function confirmLeave() {
-    const heir = nextOwner(members, user.id)
+    if (role === 'owner') {
+      openSheet({ type: 'leave-home' })
+      return
+    }
     openSheet({
       type: 'confirm',
       title: t('confirm.leaveTitle', { home: household.name }),
-      description: [
-        t('confirm.leaveText'),
-        heir ? t('confirm.leaveOwner', { name: memberLabel(heir, t) }) : '',
-      ]
-        .filter(Boolean)
-        .join(' '),
+      description: t('confirm.leaveText'),
       confirmLabel: t('confirm.leave'),
-      onConfirm: () => leave.mutate(),
+      onConfirm: () => leave.mutate(undefined),
     })
   }
 

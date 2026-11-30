@@ -1,6 +1,10 @@
 # 0022. A member can leave a home
 
-**Status:** accepted · November 2026
+**Status:** accepted · November 2026 · extended by [decision 0027](0027-remove-home-and-home-menu.md)
+
+> Since 0027 the owner of a shared home picks the heir when leaving (`leave_household(home, heir)`),
+> and `nextOwner` only preselects the person. A home can now be deleted: “Delete home”, “Clear
+> home”, “Delete home for everyone”.
 
 ## Context
 
@@ -40,6 +44,6 @@ Option three.
 ## Consequences
 
 - Deleting a whole home still isn't possible from the app: a lone owner has nowhere to
-  leave to.
+  leave to. *Solved in 0027.*
 - Rollout order: migration 0013 first, then the merge into `main`. Without the migration
   the row is shown but leaving ends with an error toast.

@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.8.0 — unreleased
+
+- Removing an extra home and a homes menu — decision 0027. Migration `0022`:
+  `delete_household` (owner only; the audit log records it through the 0016 triggers) and
+  `leave_household(home, heir)`, where the owner picks the heir.
+- Settings → Home & members: "Delete home for everyone", "Delete home" (alone, with
+  another home) and "Clear home" (alone, last home); the owner picks the heir when leaving.
+- A homes menu from the header avatar: other homes slide out to the right, "+" drops down
+  (or right when there are no others) and opens a "New home" sheet; three own homes give
+  the limit toast without a request. The home switch in Settings is gone.
+- Header: "Name · N members" on top and the avatar under it; the "At home" heading is for
+  screen readers only.
+- A neutral toast when a home leaves the list; a `tip-homes` tip on the avatar.
+
 ## 1.7.0 — unreleased
 
 - Hardening before the launch — decision 0026. Migrations `0015`–`0021`: nightly cleanup of

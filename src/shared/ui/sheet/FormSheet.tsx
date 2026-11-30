@@ -6,6 +6,8 @@ interface FormSheetProps {
   title: string
   description?: ReactNode
   submitLabel: string
+  /** Основная кнопка необратимая — красная, как в подтверждении. */
+  danger?: boolean
   /** Отправить пока нельзя: не хватает данных. */
   disabled?: boolean
   onSubmit: () => void
@@ -19,7 +21,7 @@ interface FormSheetProps {
  * Шторка с формой: заголовок, поля, «Отмена» и основная кнопка. Каркас один на все
  * формы приложения, поэтому они устроены и выглядят одинаково.
  */
-export function FormSheet({ title, description, submitLabel, disabled, onSubmit, children, footer }: FormSheetProps) {
+export function FormSheet({ title, description, submitLabel, danger, disabled, onSubmit, children, footer }: FormSheetProps) {
   return (
     <Sheet title={title} description={description}>
       <form
@@ -30,7 +32,7 @@ export function FormSheet({ title, description, submitLabel, disabled, onSubmit,
       >
         {children}
         <SheetActions>
-          <button className="btn" type="submit" disabled={disabled}>
+          <button className={danger ? 'btn danger' : 'btn'} type="submit" disabled={disabled}>
             {submitLabel}
           </button>
         </SheetActions>

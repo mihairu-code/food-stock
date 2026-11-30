@@ -1,0 +1,87 @@
+# 0027. An extra home can be removed; homes switch from the avatar
+
+**Status:** accepted · December 2026
+
+## Context
+
+There was no way to get rid of an extra home. A person joined someone else's home by link,
+or merged with a Google account, and their own home, where they were the only member and
+already had products, stayed in the list forever. An empty home disappears on its own when
+joining by link (0003), but a lived-in one stays. The last member may not "Leave home"
+(0022), and nobody had the right to delete a home. There was also no way to create another
+home: `create_household` was called only on first launch. Homes were switched with a
+dropdown in Settings.
+
+Three roles were discussed: a member, the owner of a shared home, and the only member, who
+is always the owner. Options for the only member:
+
+1. Let them "Leave home" if they have another home.
+2. A separate delete-home function for the owner.
+3. Nothing for the last home: leaving for good is what "Delete account" is for.
+
+For the last home, deleting is the same as clearing: the app doesn't work without a home
+and would create a new one right away. So the action is called "Clear home" there.
+
+## Decision
+
+**Database** (migration 0022):
+
+- `public.delete_household(p_household_id)`: owner only, otherwise `42501`. It cascades
+  through sections, products, shopping items, links and member rows. The 0016 triggers
+  write `household_deleted` with the owner as actor and a `member_deleted` for every member
+  to `private.audit_log`.
+- `public.leave_household(p_household_id, p_heir default null)` replaces the 0013
+  function. A leaving owner names the heir. Without one, as before, the member who has
+  been in the home longest becomes the owner. Only the owner can name an heir, and the heir
+  must be another member of the same home. The three-own-homes limit doesn't apply to the
+  heir: it limits creation only.
+- Granted to `authenticated` only, `security definer` with an empty `search_path`.
+
+**App:**
+
+- In Settings → "Home & members", the owner sees one of three rows:
+  - "Delete home for everyone" in a shared home. The confirmation names the home and the
+    number of members and products.
+  - "Delete home" when they're alone but have another home. The other home opens next.
+  - "Clear home" when they're alone and it's their last home. After the delete, the app
+    creates a new empty home with the ready-made sections screen. Old invite links stop
+    working.
+- "Leave home" for the owner of a shared home opens a sheet to pick the heir. The member
+  who has been there longest is preselected.
+- The "You were removed from…" toast is replaced with a neutral "“…” is no longer in your
+  homes". The app can't tell a removed member from a deleted home.
+- A homes menu from the avatar in the header. The avatar sits on the left under the
+  "Name · N members" line. Other homes' bubbles slide out to the right with a spring,
+  labels under them. The "+" bubble drops below the avatar, or slides right if there are no
+  other homes. Tapping a home opens it on this device only. Tapping the avatar again,
+  tapping outside or pressing Escape closes the menu. With "Reduce motion" the bubbles only
+  fade in.
+- "+" opens the same sheet as "Home name and avatar" and creates the home. With three own
+  homes, the app shows the limit toast right away without asking the database.
+- The "At home" heading on the home screen is now for screen readers only. On Shopping and
+  Settings the heading sits next to the avatar.
+- The home switch in Settings is gone, so there is one way to switch.
+- A new "Homes menu" tip highlights the avatar. It shows as soon as there are two homes,
+  or from day 14 with 15 products. It is the last tip in the queue (`homesTipDue`, order
+  109).
+- In demo mode there is one home: the avatar still leads to Settings, and there are no
+  delete rows.
+
+**Tests** in `supabase/tests/security.test.ts`:
+
+- the new functions are in the catalog;
+- a stranger or a member can't delete the home, and a member can't name an heir;
+- a solo home and a shared home are deleted, with the audit log;
+- the heir is chosen, and a foreign heir is refused;
+- the three-own-homes limit doesn't block the heir.
+
+## Consequences
+
+- Rollout order: migration 0022 first, then the app. The previous app version keeps
+  working after 0022, because `leave_household` with one argument behaves as before.
+- An owner can delete a shared home without the members' consent, and it can't be undone.
+  The only safeguard is a confirmation that names the home, the members and the products.
+- A change of owner isn't written to the audit log, the same as the automatic hand-over
+  (0018).
+- If creating the new home after "Clear home" fails, the usual "Couldn’t create the home"
+  screen with "Retry" appears.

@@ -5,6 +5,7 @@ import { useHomeSearch } from '@/features/home-search'
 import {
   accountTipDue,
   crowdedSection,
+  homesTipDue,
   MINIMAL_AT,
   oneOffDue,
   QUICK_BUYS_FOR_TIP,
@@ -12,7 +13,7 @@ import {
   TIPS_FROM_DAY,
   weeksSince,
 } from '@/features/tips'
-import type { Product, Section } from '@/shared/api'
+import { backend, type Product, type Section } from '@/shared/api'
 import { useT } from '@/shared/i18n'
 import { setMinimal, useAppearance } from '@/shared/lib/appearance'
 import { markCoachSeen, type CoachRequest } from '@/shared/lib/coach/coach'
@@ -35,9 +36,10 @@ interface HomeTipsInput {
 }
 
 /**
- * Советы на «Доме» (раздел «Советы» в ТЗ обучения: 1, 2, 3+4, 6, 7, 8). Тем же окном, что
- * и подсказки, но не раньше третьего дня, не чаще раза в сутки (решает очередь) и только
- * если советы не выключены в настройках. Подсказки идут первыми: у них номера меньше.
+ * Советы на «Доме» (раздел «Советы» в ТЗ обучения: 1, 2, 3+4, 6, 7, 8, а последним —
+ * «Меню домов» из решения 0027). Тем же окном, что и подсказки, но не раньше третьего дня,
+ * не чаще раза в сутки (решает очередь) и только если советы не выключены в настройках.
+ * Подсказки идут первыми: у них номера меньше.
  */
 export function useHomeTips({ sections, products, loaded }: HomeTipsInput): void {
   const t = useT()
@@ -47,7 +49,7 @@ export function useHomeTips({ sections, products, loaded }: HomeTipsInput): void
   const days = useDaysSinceStart()
   const events = useTipEvents()
   const { minimal } = useAppearance()
-  const { user } = useSession()
+  const { user, memberships } = useSession()
   const googleAvailable = useGoogleAvailable()
   const { mutate: signIn } = useGoogleSignIn()
   const actions = useProductActions()
@@ -194,10 +196,28 @@ export function useHomeTips({ sections, products, loaded }: HomeTipsInput): void
     [ready, events.quickBuys, t],
   )
 
+  // Меню домов есть только с общим домом: в демо-режиме аватарка ведёт в настройки.
+  const homesDue =
+    ready && backend.mode === 'supabase' && homesTipDue({ homes: memberships.length, days, products: count })
+  const homesTip = useMemo<CoachRequest | null>(
+    () =>
+      homesDue
+        ? {
+            id: 'tip-homes',
+            order: 109,
+            kind: 'tip',
+            tap: 'press',
+            steps: [{ target: 'home-avatar', title: t('tip.title'), text: t('tip.homes') }],
+          }
+        : null,
+    [homesDue, t],
+  )
+
   useCoach('tip-one-off', oneOff)
   useCoach(staleTip?.id ?? 'tip-stale', staleTip)
   useCoach('tip-account', account)
   useCoach('tip-crowded', crowdedTip)
   useCoach('tip-minimal', minimalTip)
   useCoach('tip-mark-early', markEarly)
+  useCoach('tip-homes', homesTip)
 }

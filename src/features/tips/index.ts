@@ -1,6 +1,7 @@
 export {
   accountTipDue,
   crowdedSection,
+  homesTipDue,
   MINIMAL_AT,
   oneOffDue,
   QUICK_BUYS_FOR_TIP,

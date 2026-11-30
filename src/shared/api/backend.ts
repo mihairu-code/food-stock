@@ -127,10 +127,12 @@ export interface Backend {
   setDisplayName(householdId: string, displayName: string): Promise<void>
   removeMember(householdId: string, userId: string): Promise<void>
   /**
-   * Самому покинуть дом. Уходит владелец — владельцем становится тот, кто в доме дольше
-   * всех. Последнему участнику уйти нельзя (решение 0022).
+   * Самому покинуть дом. Уходит владелец — владельцем становится `heirId`, а без него тот,
+   * кто в доме дольше всех (решения 0022 и 0027). Последнему участнику уйти нельзя.
    */
-  leaveHousehold(householdId: string): Promise<void>
+  leaveHousehold(householdId: string, heirId?: string): Promise<void>
+  /** Владелец удаляет дом со всеми данными — у всех участников (решение 0027). */
+  deleteHousehold(householdId: string): Promise<void>
   /** Удаляет пользователя: он уходит из всех домов, дома, где он один, удаляются (0018). */
   deleteMyAccount(): Promise<void>
 

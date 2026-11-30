@@ -22,6 +22,9 @@ export const ACCOUNT_DAYS = 7
 export const ACCOUNT_PRODUCTS = 15
 /** Совет 3+4 на iPhone в Safari — с этого захода: человек вернулся и, похоже, остаётся. */
 export const ACCOUNT_OPENS = 3
+/** Совет «Меню домов» без второго дома: дом обжит — столько дней и столько продуктов. */
+export const HOMES_TIP_DAYS = 14
+export const HOMES_TIP_PRODUCTS = 15
 
 /** Совет 1: продукт, добавленный меньше недели назад, удалили недавно. */
 export const oneOffDue = (deletedAt: number, now: number): boolean =>
@@ -70,4 +73,13 @@ export function accountTipDue({ anonymous, googleAvailable, appleBrowser, opens,
   if (!anonymous || !googleAvailable) return false
   if (appleBrowser) return products > 0 && opens >= ACCOUNT_OPENS
   return days >= ACCOUNT_DAYS || products >= ACCOUNT_PRODUCTS
+}
+
+/**
+ * Совет «Меню домов» (решение 0027): сразу, как домов стало два (вступили по ссылке, слили
+ * аккаунты), — переключаться теперь есть между чем. Иначе — когда дом обжит: с 14-го дня
+ * и при 15 продуктах, чтобы узнать, что можно завести ещё один.
+ */
+export function homesTipDue({ homes, days, products }: { homes: number; days: number; products: number }): boolean {
+  return homes >= 2 || (days >= HOMES_TIP_DAYS && products >= HOMES_TIP_PRODUCTS)
 }
