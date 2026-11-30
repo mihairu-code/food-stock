@@ -37,6 +37,17 @@ export function useSignOut() {
   })
 }
 
+/** Удаление аккаунта и данных (решение 0025): на устройстве после него тоже ничего не остаётся. */
+export function useDeleteAccount() {
+  return useAction(
+    async () => {
+      await backend.deleteMyAccount()
+      forgetPersonOnDevice()
+    },
+    { done: 'toast.accountDeleted' },
+  )
+}
+
 /** Только демо-режим: вернуть данные к исходным. */
 export function useResetLocalData() {
   return useAction(async () => backend.resetLocalData?.(), {

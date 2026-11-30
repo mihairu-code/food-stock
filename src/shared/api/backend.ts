@@ -131,6 +131,8 @@ export interface Backend {
    * всех. Последнему участнику уйти нельзя (решение 0022).
    */
   leaveHousehold(householdId: string): Promise<void>
+  /** Удаляет пользователя: он уходит из всех домов, дома, где он один, удаляются (0018). */
+  deleteMyAccount(): Promise<void>
 
   /** Отзыв автору приложения. Прочитать отзывы из приложения нельзя. */
   sendFeedback(feedback: NewFeedback): Promise<FeedbackResult>

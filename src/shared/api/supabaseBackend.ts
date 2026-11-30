@@ -204,6 +204,12 @@ export function createSupabaseBackend(url: string, publicKey: string): Backend {
     leaveHousehold: async (householdId) => {
       throwIfFailed(await supabase.rpc('leave_household', { p_household_id: householdId }))
     },
+    deleteMyAccount: async () => {
+      throwIfFailed(await supabase.rpc('delete_my_account'))
+      // Пользователя уже нет, сервер может ответить на выход ошибкой — сессию на устройстве
+      // это всё равно стирает.
+      await supabase.auth.signOut({ scope: 'local' }).catch(() => undefined)
+    },
 
     sendFeedback: async ({ kind, message, contact, context }) => {
       const result = await supabase.rpc('send_feedback', {

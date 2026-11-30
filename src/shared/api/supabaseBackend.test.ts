@@ -35,6 +35,13 @@ vi.mock('@supabase/supabase-js', () => ({
       return channel
     },
     removeChannel: async () => {},
+    auth: {
+      signOut: async (options: unknown) => {
+        called.push({ fn: 'auth.signOut', args: { options } })
+        // Пользователь уже удалён — сервер отвечает на выход ошибкой.
+        throw new Error('user not found')
+      },
+    },
     rpc: async (fn: string, args: Record<string, unknown>) => {
       called.push({ fn, args })
       const error = rpcError
@@ -73,6 +80,15 @@ it('«Покинуть дом» вызывает leave_household только с
   const backend = createSupabaseBackend('https://example.test', 'public-key')
   await backend.leaveHousehold('h1')
   expect(called).toEqual([{ fn: 'leave_household', args: { p_household_id: 'h1' } }])
+})
+
+it('удаление аккаунта: delete_my_account, затем выход на этом устройстве, даже если сервер ответит ошибкой', async () => {
+  const backend = createSupabaseBackend('https://example.test', 'public-key')
+  await backend.deleteMyAccount()
+  expect(called).toEqual([
+    { fn: 'delete_my_account', args: undefined },
+    { fn: 'auth.signOut', args: { options: { scope: 'local' } } },
+  ])
 })
 
 describe('отзыв', () => {
