@@ -1,5 +1,21 @@
 # Changelog
 
+## 1.7.0 — unreleased
+
+- Hardening before the launch — decision 0026. Migrations `0015`–`0021`: nightly cleanup of
+  expired merge tickets and links, `private.audit_log` (ids and times, 90 days), limits
+  per home (30 sections, 300 products, 30 manual items, 20 live links; 3 own homes) with
+  code `LM429`, `delete_my_account` and a trigger that tidies a home after any member
+  leaves, member emails no longer stored, `created_by` set by the database, new functions
+  and tables closed by default.
+- "Delete account and data" in Settings → Account; a "Data and privacy" page at
+  `/privacy` in four languages (`public/privacy.html`).
+- An error boundary over the app and around each tab instead of a white screen.
+- Realtime listens only to the user's homes; foreign deletes are dropped by key.
+- Signing out erases the person's keys from `localStorage` (`personOnDevice.ts`).
+- Limit toasts instead of "couldn't save" (`BackendError`, `limitMessage`).
+- CSP `connect-src` narrowed to the app's Supabase project; patch updates of packages.
+
 ## 1.6.0 — unreleased
 
 - The koi pond: five pixel koi (kohaku, tancho, sanke, showa, ogon) swim under the

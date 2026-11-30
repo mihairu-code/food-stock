@@ -9,7 +9,7 @@ export const memberLabel = (member: Member, t: Translate) => member.display_name
 
 /**
  * Что отличает участника от остальных: у себя — почта аккаунта (её видит только сам
- * человек, решение 0025), у остальных — устройство.
+ * человек, решение 0026), у остальных — устройство.
  */
 export const memberIdentity = (member: Member, t: Translate, ownEmail: string | null) =>
   [roleLabel(member, t), ownEmail ?? localizeDevice(member.device, t)].filter(Boolean).join(' · ')
