@@ -201,8 +201,13 @@ export function createSupabaseBackend(url: string, publicKey: string): Backend {
           .eq('user_id', userId),
       )
     },
-    leaveHousehold: async (householdId) => {
-      throwIfFailed(await supabase.rpc('leave_household', { p_household_id: householdId }))
+    leaveHousehold: async (householdId, heirId) => {
+      throwIfFailed(
+        await supabase.rpc('leave_household', { p_household_id: householdId, ...(heirId ? { p_heir: heirId } : {}) }),
+      )
+    },
+    deleteHousehold: async (householdId) => {
+      throwIfFailed(await supabase.rpc('delete_household', { p_household_id: householdId }))
     },
     deleteMyAccount: async () => {
       throwIfFailed(await supabase.rpc('delete_my_account'))

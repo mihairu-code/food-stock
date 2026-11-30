@@ -82,6 +82,16 @@ it('«Покинуть дом» вызывает leave_household только с
   expect(called).toEqual([{ fn: 'leave_household', args: { p_household_id: 'h1' } }])
 })
 
+it('владелец уходит с наследником, а удаление дома — delete_household', async () => {
+  const backend = createSupabaseBackend('https://example.test', 'public-key')
+  await backend.leaveHousehold('h1', 'u2')
+  await backend.deleteHousehold('h1')
+  expect(called).toEqual([
+    { fn: 'leave_household', args: { p_household_id: 'h1', p_heir: 'u2' } },
+    { fn: 'delete_household', args: { p_household_id: 'h1' } },
+  ])
+})
+
 it('удаление аккаунта: delete_my_account, затем выход на этом устройстве, даже если сервер ответит ошибкой', async () => {
   const backend = createSupabaseBackend('https://example.test', 'public-key')
   await backend.deleteMyAccount()
