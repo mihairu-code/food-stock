@@ -377,6 +377,11 @@ async function inviteTo(owner: TestUser, home: string, guest: TestUser): Promise
   await as(guest, () => rows(`select public.join_household($1, 'Гость')`, [token]))
 }
 
+/** Ошибка предела: код LM429 и подсказка «что:сколько». */
+async function expectLimit(run: Promise<unknown>, hint: string): Promise<void> {
+  await expect(run).rejects.toMatchObject({ code: 'LM429', hint })
+}
+
 const auditOf = (household: string) =>
   rows<{ event: string; user_id: string | null; actor_id: string | null }>(
     `select event, user_id, actor_id from private.audit_log where household_id = $1 order by id`,
@@ -443,5 +448,103 @@ describe('журнал действий (0016)', () => {
     await db.query(`select set_config('request.jwt.claims', '', false)`)
     await db.query(`delete from public.households where id = $1`, [home])
     expect(await auditOf(home)).toContainEqual({ event: 'household_deleted', user_id: null, actor_id: null })
+  })
+})
+
+describe('пределы на объём данных (0017)', () => {
+  let owner: TestUser
+  let home: string
+  let shelf: string
+
+  beforeAll(async () => {
+    owner = await newUser()
+    home = await createHousehold(owner, 'Склад')
+    shelf = await createSection(owner, home, 'Полка')
+  })
+
+  it('не больше 30 разделов в доме', async () => {
+    await as(owner, () =>
+      rows(`insert into public.sections (household_id, name) select $1, 'Раздел ' || n from generate_series(2, 30) n`, [home]),
+    )
+    await as(owner, () =>
+      expectLimit(db.query(`insert into public.sections (household_id, name) values ($1, 'Тридцать первый')`, [home]), 'sections:30'),
+    )
+  })
+
+  it('не больше 300 продуктов: одной большой вставкой предел не обойти', async () => {
+    await as(owner, async () => {
+      await expectLimit(
+        db.query(
+          `insert into public.products (household_id, section_id, name, kind)
+           select $1, $2, 'Продукт ' || n, 'staple' from generate_series(1, 301) n`,
+          [home, shelf],
+        ),
+        'products:300',
+      )
+      await rows(
+        `insert into public.products (household_id, section_id, name, kind)
+         select $1, $2, 'Продукт ' || n, 'staple' from generate_series(1, 300) n`,
+        [home, shelf],
+      )
+      await expectLimit(
+        db.query(`insert into public.products (household_id, section_id, name, kind) values ($1, $2, 'Лишний', 'staple')`, [home, shelf]),
+        'products:300',
+      )
+    })
+  })
+
+  it('купить ручную позицию в полный дом нельзя, и позиция остаётся в покупках', async () => {
+    const [{ id }] = await as(owner, () =>
+      rows<{ id: string }>(`insert into public.shopping_items (household_id, name) values ($1, 'Хлеб') returning id`, [home]),
+    )
+    await as(owner, () => expectLimit(db.query(`select public.purchase_shopping_item($1, $2, true)`, [id, shelf]), 'products:300'))
+    expect(await rows(`select name from public.shopping_items where id = $1`, [id])).toEqual([{ name: 'Хлеб' }])
+  })
+
+  it('перенос продукта в полный дом тоже упирается в предел', async () => {
+    const otherHome = await createHousehold(owner, 'Дача')
+    const otherShelf = await createSection(owner, otherHome, 'Полка')
+    const [{ id }] = await as(owner, () =>
+      rows<{ id: string }>(
+        `insert into public.products (household_id, section_id, name, kind) values ($1, $2, 'Варенье', 'staple') returning id`,
+        [otherHome, otherShelf],
+      ),
+    )
+    await as(owner, () =>
+      expectLimit(db.query(`update public.products set household_id = $1, section_id = $2 where id = $3`, [home, shelf, id]), 'products:300'),
+    )
+  })
+
+  it('не больше 30 ручных покупок', async () => {
+    await as(owner, async () => {
+      await rows(`delete from public.shopping_items where household_id = $1`, [home])
+      await rows(`insert into public.shopping_items (household_id, name) select $1, 'Покупка ' || n from generate_series(1, 30) n`, [home])
+      await expectLimit(db.query(`insert into public.shopping_items (household_id, name) values ($1, 'Лишняя')`, [home]), 'shopping_items:30')
+    })
+  })
+
+  it('не больше 20 действующих ссылок; просроченные не считаются', async () => {
+    const host = await newUser()
+    const hall = await createHousehold(host, 'Приглашения')
+    await db.query(
+      `insert into public.household_invites (household_id, token_hash, expires_at)
+       select $1, 'expired-' || n, now() - interval '1 day' from generate_series(1, 5) n`,
+      [hall],
+    )
+    await as(host, async () => {
+      for (let i = 0; i < 20; i++) await rows(`select public.create_invite($1)`, [hall])
+      await expectLimit(db.query(`select public.create_invite($1)`, [hall]), 'household_invites:20')
+    })
+  })
+
+  it('владелец не больше чем 3 домов; в чужие дома вступать можно', async () => {
+    const builder = await newUser()
+    // В домах есть разделы: пустой дом при вступлении в чужой удаляется сам (0003).
+    for (const name of ['Первый', 'Второй', 'Третий']) await createSection(builder, await createHousehold(builder, name), 'Полка')
+    await as(builder, () => expectLimit(db.query(`select public.create_household('Четвёртый', '')`), 'households:3'))
+
+    const host = await newUser()
+    await inviteTo(host, await createHousehold(host, 'Чужой'), builder)
+    expect(await rows(`select count(*)::int as n from public.household_members where user_id = $1`, [builder.id])).toEqual([{ n: 4 }])
   })
 })
