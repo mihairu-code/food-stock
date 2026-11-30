@@ -11,10 +11,11 @@ const BATCH_MS = 150
 const ECHO_WINDOW_MS = 2000
 
 /** Третья часть ключа кэша: ['hh', дом, часть]. */
-const CACHE_PART: Record<HomeTable, string> = {
+const CACHE_PART: Record<HomeTable | 'household_invites', string> = {
   sections: 'sections',
   products: 'products',
   shopping_items: 'shopping-items',
+  household_invites: 'invites',
 }
 
 interface Received {
@@ -40,15 +41,28 @@ function putRow(table: HomeTable, row: Row & { household_id: string }): void {
   })
 }
 
+type DeletedTable = HomeTable | 'household_invites'
+
+const cachedLists = (table: DeletedTable) =>
+  queryClient.getQueryCache().findAll({ predicate: isPart(CACHE_PART[table]) })
+
+/**
+ * Удаления приходят из всех домов приложения (Realtime их не фильтрует), а знает событие
+ * только идентификатор строки. Строки нет в загруженных домах — удаление чужое, его не замечаем.
+ */
+function isCachedRow(table: DeletedTable, id: string): boolean {
+  return cachedLists(table).some((query) => (query.state.data as Row[] | undefined)?.some((row) => row.id === id))
+}
+
 /** Удалённая строка: событие знает только её идентификатор, поэтому ищем её во всех загруженных домах. */
-function dropRow(table: HomeTable, id: string): void {
-  for (const query of queryClient.getQueryCache().findAll({ predicate: isPart(CACHE_PART[table]) })) {
+function dropRow(table: DeletedTable, id: string): void {
+  for (const query of cachedLists(table)) {
     queryClient.setQueryData<Row[]>(query.queryKey, (list) => list?.filter((row) => row.id !== id))
   }
 }
 
 /** Что перечитать с сервера, когда строку на месте поправить нельзя: ровно ту часть данных, что изменилась. */
-function refetchTable(table: HomeTable | 'households' | 'household_members' | 'household_invites'): void {
+function refetchTable(table: DeletedTable | 'households' | 'household_members'): void {
   switch (table) {
     case 'households':
       void queryClient.invalidateQueries({ queryKey: qk.memberships })
@@ -75,6 +89,7 @@ function applyBatch(batch: Received[]): void {
   const toRefetch = new Set<Parameters<typeof refetchTable>[0]>()
   for (const { change, maybeEcho } of batch) {
     if (change.kind === 'everything') continue
+    if (change.kind === 'delete' && !isCachedRow(change.table, change.id)) continue
     if (change.kind === 'table' || maybeEcho) toRefetch.add(change.table)
     else if (change.kind === 'upsert') putRow(change.table, change.row)
     else dropRow(change.table, change.id)
@@ -88,8 +103,13 @@ function applyBatch(batch: Received[]): void {
  * за всем домом. Пока свои правки летят на сервер, события копятся: иначе они легли бы
  * поверх оптимистичного состояния.
  */
-export function useRealtimeSync(): void {
+export function useRealtimeSync(householdIds: readonly string[]): void {
+  // Подписка пересоздаётся, только когда меняется сам набор домов, а не массив.
+  const homes = [...householdIds].sort().join(',')
+
   useEffect(() => {
+    // Домов ещё нет (первый запуск, дом создаётся) — слушать нечего.
+    if (!homes) return
     let timer: number | undefined
     let pending: Received[] = []
     let echoUntil = 0
@@ -108,7 +128,7 @@ export function useRealtimeSync(): void {
       }, BATCH_MS)
     }
 
-    const unsubscribe = backend.subscribe((change) => {
+    const unsubscribe = backend.subscribe(homes.split(','), (change) => {
       pending.push({ change, maybeEcho: queryClient.isMutating() > 0 || Date.now() < echoUntil })
       flushWhenIdle()
     })
@@ -117,5 +137,5 @@ export function useRealtimeSync(): void {
       stopWatchingMutations()
       unsubscribe()
     }
-  }, [])
+  }, [homes])
 }

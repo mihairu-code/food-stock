@@ -10,6 +10,7 @@ export function MemberRow({ member, removable }: { member: Member; removable: bo
   const { user, household } = useSession()
   const removeMember = useRemoveMember()
   const label = memberLabel(member, t)
+  const isMe = member.user_id === user.id
 
   function confirmRemoval() {
     openSheet({
@@ -24,8 +25,8 @@ export function MemberRow({ member, removable }: { member: Member; removable: bo
   return (
     <SettingRow
       leading={<MemberAvatar member={member} />}
-      title={member.user_id === user.id ? `${label} ${t('settings.you')}` : label}
-      meta={memberIdentity(member, t)}
+      title={isMe ? `${label} ${t('settings.you')}` : label}
+      meta={memberIdentity(member, t, isMe ? user.email : null)}
       trailing={
         removable && (
           <button

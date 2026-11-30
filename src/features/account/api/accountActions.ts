@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { backend, qk, useAction } from '@/shared/api'
 import { saveMergeTicket } from '@/shared/lib/mergeTicket'
+import { forgetPersonOnDevice } from '@/shared/lib/personOnDevice'
 import { useSession } from '@/shared/session'
 
 /** Настроен ли на сервере вход через Google. */
@@ -28,8 +29,23 @@ export function useGoogleSignIn() {
   )
 }
 
+/** Выход: на общем устройстве после него не остаётся ни почты, ни имени, ни домов человека. */
 export function useSignOut() {
-  return useAction(() => backend.signOut())
+  return useAction(async () => {
+    await backend.signOut()
+    forgetPersonOnDevice()
+  })
+}
+
+/** Удаление аккаунта и данных (решение 0026): на устройстве после него тоже ничего не остаётся. */
+export function useDeleteAccount() {
+  return useAction(
+    async () => {
+      await backend.deleteMyAccount()
+      forgetPersonOnDevice()
+    },
+    { done: 'toast.accountDeleted' },
+  )
 }
 
 /** Только демо-режим: вернуть данные к исходным. */

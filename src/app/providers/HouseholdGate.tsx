@@ -53,7 +53,11 @@ export function HouseholdGate({ user, children }: { user: User; children: ReactN
     shownHome.current = shown ? { id: shown.id, name: shown.name } : null
   }, [memberships.data, memberships.dataUpdatedAt, preferred])
 
-  useRealtimeSync()
+  const householdIds = useMemo(
+    () => memberships.data?.map((membership) => membership.household.id) ?? [],
+    [memberships.data],
+  )
+  useRealtimeSync(householdIds)
   useProfileSync(user, memberships.data, displayName)
   useVisitMark(user.id)
   const bootstrap = useHomeBootstrap({

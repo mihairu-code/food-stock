@@ -6,8 +6,9 @@ import { currentInstallTarget } from '@/shared/lib/install/install'
 import { savedName } from '@/shared/lib/userName'
 import { useSession } from '@/shared/session'
 import { openSheet, SettingRow, SettingsGroup } from '@/shared/ui'
+import { DeleteAccountRow } from './DeleteAccountRow'
 
-/** Аккаунт: вход через Google, своё имя и вступление в другой дом по ссылке. */
+/** Аккаунт: вход через Google, своё имя, вступление в другой дом по ссылке и удаление аккаунта. */
 export function AccountGroup() {
   const t = useT()
   const { user } = useSession()
@@ -49,6 +50,7 @@ export function AccountGroup() {
         meta={t('settings.joinMeta')}
         onClick={() => openSheet({ type: 'join' })}
       />
+      <DeleteAccountRow />
     </SettingsGroup>
   )
 }

@@ -1,1 +1,7 @@
-export { useGoogleAvailable, useGoogleSignIn, useResetLocalData, useSignOut } from './api/accountActions'
+export {
+  useDeleteAccount,
+  useGoogleAvailable,
+  useGoogleSignIn,
+  useResetLocalData,
+  useSignOut,
+} from './api/accountActions'

@@ -1,6 +1,6 @@
 /// <reference types="node" />
 import { createHash } from 'node:crypto'
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
@@ -24,10 +24,22 @@ describe('заголовки безопасности на Vercel', () => {
     expect(header('Content-Security-Policy')).toContain(`script-src 'self' ${hash};`)
   })
 
-  it('данные ходят только к Supabase, страницу нельзя встроить во фрейм', () => {
+  it('данные ходят только к своему проекту Supabase, страницу нельзя встроить во фрейм', () => {
     const csp = header('Content-Security-Policy')
-    expect(csp).toContain("connect-src 'self' https://*.supabase.co wss://*.supabase.co;")
+    // Не *.supabase.co: чужой скрипт, если когда-нибудь проберётся, не отправит данные в свой проект.
+    const connect = csp.match(/connect-src ([^;]*);/)?.[1]
+    expect(connect).toMatch(/^'self' https:\/\/([a-z0-9]+)\.supabase\.co wss:\/\/\1\.supabase\.co$/)
     expect(csp).toContain("frame-ancestors 'none'")
     expect(header('X-Content-Type-Options')).toBe('nosniff')
+  })
+
+  it('адрес Supabase в CSP совпадает с адресом в .env.local, если он есть', () => {
+    // Переехали на другой проект Supabase — поменяйте адрес и в connect-src vercel.json,
+    // иначе после выкладки браузер не пустит приложение к базе.
+    const envFile = join(ROOT, '.env.local')
+    if (!existsSync(envFile)) return
+    const url = readFileSync(envFile, 'utf8').match(/^VITE_SUPABASE_URL=(\S+)/m)?.[1]
+    if (!url) return
+    expect(header('Content-Security-Policy')).toContain(`connect-src 'self' ${url} ${url.replace('https://', 'wss://')};`)
   })
 })

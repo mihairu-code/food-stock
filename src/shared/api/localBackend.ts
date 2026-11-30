@@ -174,7 +174,6 @@ export function createLocalBackend(store: KeyValueStore = globalThis.localStorag
           role: 'owner',
           display_name: '',
           device: '',
-          account_email: null,
           created_at: household.created_at,
         },
       ]
@@ -182,6 +181,7 @@ export function createLocalBackend(store: KeyValueStore = globalThis.localStorag
     setDisplayName: notSupported,
     removeMember: notSupported,
     leaveHousehold: notSupported,
+    deleteMyAccount: notSupported,
 
     // В демо-режиме сервера нет: отзыв никуда не уходит, форма об этом предупреждает.
     sendFeedback: async () => 'sent',
@@ -287,7 +287,7 @@ export function createLocalBackend(store: KeyValueStore = globalThis.localStorag
       }))
     },
 
-    subscribe: (onChange) => {
+    subscribe: (_householdIds, onChange) => {
       if (typeof window === 'undefined') return () => {}
       const listener = (event: StorageEvent) => {
         // Событие говорит только, что данные другой вкладки поменялись, — перечитываем дом.

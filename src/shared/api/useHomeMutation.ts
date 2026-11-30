@@ -2,6 +2,7 @@ import { useMutation } from '@tanstack/react-query'
 import { useCallback } from 'react'
 import { notify } from '@/shared/lib/toast'
 import { useHouseholdId } from '@/shared/session'
+import { limitMessage } from './backendError'
 import { commitPendingRemovals } from './pendingRemovals'
 import { queryClient } from './queryClient'
 import { qk } from './queryKeys'
@@ -60,13 +61,15 @@ export function useHomeMutation<V, R = unknown>(
       )
       return snapshot
     },
-    onError: (_error, _variables, snapshot) => {
+    onError: (error, _variables, snapshot) => {
       if (snapshot) {
         queryClient.setQueryData(qk.sections(hid), snapshot.sections)
         queryClient.setQueryData(qk.products(hid), snapshot.products)
         queryClient.setQueryData(qk.shoppingItems(hid), snapshot.shoppingItems)
       }
-      notify('common.saveError')
+      const limit = limitMessage(error)
+      if (limit) notify(limit.key, limit.params)
+      else notify('common.saveError')
     },
     onSettled: () => {
       // Пока в очереди есть другие правки, серверный ответ затёр бы их оптимистичное
