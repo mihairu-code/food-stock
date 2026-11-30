@@ -641,3 +641,28 @@ describe('почта участника (0019)', () => {
     ])
   })
 })
+
+describe('автор строки (0020)', () => {
+  it('автором всегда записывается тот, кто добавил строку, и поменять его нельзя', async () => {
+    const owner = await newUser()
+    const other = await newUser()
+    const home = await createHousehold(owner, 'Авторы')
+    const shelf = await createSection(owner, home, 'Полка')
+    await as(owner, async () => {
+      const [product] = await rows<{ id: string; created_by: string }>(
+        `insert into public.products (household_id, section_id, name, kind, created_by)
+         values ($1, $2, 'Чужое имя', 'staple', $3) returning id, created_by`,
+        [home, shelf, other.id],
+      )
+      expect(product.created_by).toBe(owner.id)
+      await rows(`update public.products set created_by = $1 where id = $2`, [other.id, product.id])
+      expect(await rows(`select created_by from public.products where id = $1`, [product.id])).toEqual([{ created_by: owner.id }])
+
+      const [item] = await rows<{ id: string; created_by: string }>(
+        `insert into public.shopping_items (household_id, name, created_by) values ($1, 'Мука', $2) returning id, created_by`,
+        [home, other.id],
+      )
+      expect(item.created_by).toBe(owner.id)
+    })
+  })
+})
