@@ -140,7 +140,7 @@ describe('каталог базы: что открыто снаружи', () => 
   it('права вошедшего на таблицы — ровно те, что нужны приложению; таблицы private закрыты', async () => {
     expect(await tableRights('authenticated')).toEqual(APP_TABLE_RIGHTS)
     await as(ALICE, async () => {
-      for (const table of ['merge_tickets', 'user_activity', 'feedback']) {
+      for (const table of ['merge_tickets', 'user_activity', 'feedback', 'audit_log']) {
         await expect(db.query(`select 1 from private.${table}`)).rejects.toThrow(/permission denied/)
       }
     })
@@ -372,9 +372,20 @@ async function newUser(email?: string): Promise<TestUser> {
   return email ? { id, email } : { id }
 }
 
+async function inviteTo(owner: TestUser, home: string, guest: TestUser): Promise<void> {
+  const [{ token }] = await as(owner, () => rows<{ token: string }>(`select public.create_invite($1) as token`, [home]))
+  await as(guest, () => rows(`select public.join_household($1, 'Гость')`, [token]))
+}
+
+const auditOf = (household: string) =>
+  rows<{ event: string; user_id: string | null; actor_id: string | null }>(
+    `select event, user_id, actor_id from private.audit_log where household_id = $1 order by id`,
+    [household],
+  )
+
 
 describe('ночная уборка просроченного (0015)', () => {
-  it('удаляет просроченные билеты слияния и ссылки, свежие оставляет', async () => {
+  it('удаляет просроченные билеты слияния, ссылки и записи журнала старше 90 дней, свежие оставляет', async () => {
     const owner = await newUser()
     const home = await createHousehold(owner, 'Уборка')
     await db.exec(`
@@ -382,6 +393,8 @@ describe('ночная уборка просроченного (0015)', () => {
         ('old', '${owner.id}', now() - interval '1 minute'), ('fresh', '${owner.id}', now() + interval '1 day');
       insert into public.household_invites (household_id, token_hash, expires_at) values
         ('${home}', 'old-invite', now() - interval '1 minute'), ('${home}', 'fresh-invite', now() + interval '7 days');
+      insert into private.audit_log (at, event, household_id) values
+        (now() - interval '91 days', 'invite_created', '${home}'), (now() - interval '89 days', 'invite_created', '${home}');
     `)
     await db.query(`select private.forget_expired()`)
 
@@ -391,5 +404,44 @@ describe('ночная уборка просроченного (0015)', () => {
     expect(await rows(`select token_hash from public.household_invites where household_id = $1`, [home])).toEqual([
       { token_hash: 'fresh-invite' },
     ])
+    expect(
+      await rows(`select count(*)::int as n from private.audit_log where household_id = $1 and at < now() - interval '90 days'`, [home]),
+    ).toEqual([{ n: 0 }])
+  })
+})
+
+describe('журнал действий (0016)', () => {
+  it('записывает вступление, ссылку, удаление участника, уход и удаление дома — только идентификаторы', async () => {
+    const owner = await newUser()
+    const guest = await newUser()
+    const leaver = await newUser()
+    const home = await createHousehold(owner, 'Журнал')
+    await inviteTo(owner, home, guest)
+    await inviteTo(owner, home, leaver)
+    await as(owner, () => rows(`delete from public.household_members where household_id = $1 and user_id = $2`, [home, guest.id]))
+    await as(leaver, () => rows(`select public.leave_household($1)`, [home]))
+
+    expect(await auditOf(home)).toEqual([
+      { event: 'member_added', user_id: owner.id, actor_id: owner.id },
+      { event: 'invite_created', user_id: null, actor_id: owner.id },
+      { event: 'member_added', user_id: guest.id, actor_id: guest.id },
+      { event: 'invite_created', user_id: null, actor_id: owner.id },
+      { event: 'member_added', user_id: leaver.id, actor_id: leaver.id },
+      { event: 'member_deleted', user_id: guest.id, actor_id: owner.id },
+      { event: 'member_deleted', user_id: leaver.id, actor_id: leaver.id },
+    ])
+    const [columns] = await rows<{ names: string[] }>(
+      `select array_agg(attname::text order by attnum) as names from pg_attribute
+       where attrelid = 'private.audit_log'::regclass and attnum > 0 and not attisdropped`,
+    )
+    expect(columns.names).toEqual(['id', 'at', 'event', 'household_id', 'user_id', 'actor_id'])
+  })
+
+  it('удаление дома записывается без автора, если его удалила сама база', async () => {
+    const owner = await newUser()
+    const home = await createHousehold(owner, 'Снос')
+    await db.query(`select set_config('request.jwt.claims', '', false)`)
+    await db.query(`delete from public.households where id = $1`, [home])
+    expect(await auditOf(home)).toContainEqual({ event: 'household_deleted', user_id: null, actor_id: null })
   })
 })
