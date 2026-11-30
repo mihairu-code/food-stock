@@ -62,6 +62,11 @@ export const en: Messages = {
   'common.saveError': 'Couldn’t save the change',
   'common.actionError': 'Something went wrong',
   'common.checkConnection': 'Check your internet connection and try again.',
+  'crash.title': 'Something went wrong',
+  'crash.tabTitle': 'Couldn’t show this screen',
+  'crash.text': 'The app stumbled. Reloading usually helps. Your home’s data is kept on the server and won’t be lost.',
+  'crash.reload': 'Reload',
+  'crash.reset': 'Reset data on this device',
   quote: '“{name}”',
 
   'n.products': { one: '{count} item', other: '{count} items' },

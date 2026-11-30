@@ -60,6 +60,11 @@ export const ja: Messages = {
   'common.saveError': '変更を保存できませんでした',
   'common.actionError': '操作を完了できませんでした',
   'common.checkConnection': 'インターネット接続を確認して、もう一度お試しください。',
+  'crash.title': '問題が発生しました',
+  'crash.tabTitle': 'この画面を表示できませんでした',
+  'crash.text': 'アプリでエラーが起きました。再読み込みで直ることがほとんどです。家のデータはサーバーに保存されているので消えません。',
+  'crash.reload': '再読み込み',
+  'crash.reset': 'この端末のデータをリセット',
   quote: '「{name}」',
 
   'n.products': { other: '{count}品' },

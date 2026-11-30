@@ -6,6 +6,7 @@ import { ShoppingPage } from '@/pages/shopping'
 import { CoachHost } from '@/shared/ui'
 import { Header } from '@/widgets/header'
 import { TabBar } from '@/widgets/tab-bar'
+import { CrashBoundary } from '../providers/CrashBoundary'
 import { SheetHost } from '../sheets/SheetHost'
 import { useTabScrollMemory } from './useTabScrollMemory'
 
@@ -41,14 +42,19 @@ export function AppLayout() {
             visitedTabs.has(path) && (
               // hidden убирает спрятанную вкладку с экрана, из фокуса и от скринридера.
               <div key={path} hidden={pathname !== path}>
-                <Page />
+                {/* Упала вкладка — заголовок и меню остаются, можно уйти на другую. */}
+                <CrashBoundary place="tab">
+                  <Page />
+                </CrashBoundary>
               </div>
             ),
         )}
         {/* Остальные экраны (настройки, разделы) строятся при каждом заходе, как обычно. */}
         {!isKeptTab && (
           <div key={pathname}>
-            <Outlet />
+            <CrashBoundary place="tab">
+              <Outlet />
+            </CrashBoundary>
           </div>
         )}
       </main>

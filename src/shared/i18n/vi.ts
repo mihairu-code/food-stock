@@ -60,6 +60,11 @@ export const vi: Messages = {
   'common.saveError': 'Không lưu được thay đổi',
   'common.actionError': 'Không thực hiện được thao tác',
   'common.checkConnection': 'Hãy kiểm tra kết nối Internet rồi thử lại.',
+  'crash.title': 'Đã xảy ra sự cố',
+  'crash.tabTitle': 'Không hiển thị được màn hình này',
+  'crash.text': 'Ứng dụng gặp lỗi. Tải lại thường sẽ khắc phục được. Dữ liệu của nhà được lưu trên máy chủ và không bị mất.',
+  'crash.reload': 'Tải lại',
+  'crash.reset': 'Đặt lại dữ liệu trên thiết bị này',
   quote: '“{name}”',
 
   'n.products': { other: '{count} món' },
