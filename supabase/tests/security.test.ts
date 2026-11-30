@@ -1,8 +1,11 @@
+import { readdirSync, readFileSync } from 'node:fs'
+import { PGlite } from '@electric-sql/pglite'
 import { beforeAll, describe, expect, it } from 'vitest'
 import {
   ALICE,
   BOB,
   CAROL,
+  SUPABASE_STUB,
   affected,
   as,
   createHousehold,
@@ -29,6 +32,7 @@ const APP_FUNCTIONS = [
   'public.create_household(text,text)',
   'public.create_invite(uuid)',
   'public.create_merge_ticket()',
+  'public.delete_my_account()',
   'public.join_household(text,text)',
   'public.leave_household(uuid)',
   'public.mark_visit()',
@@ -546,5 +550,82 @@ describe('пределы на объём данных (0017)', () => {
     const host = await newUser()
     await inviteTo(host, await createHousehold(host, 'Чужой'), builder)
     expect(await rows(`select count(*)::int as n from public.household_members where user_id = $1`, [builder.id])).toEqual([{ n: 4 }])
+  })
+})
+
+describe('удаление аккаунта (0018)', () => {
+  it('один в доме: дом со всеми данными исчезает, пользователь удалён, отзыв остаётся без автора', async () => {
+    const user = await newUser('leaving@example.com')
+    const home = await createHousehold(user, 'Только мой')
+    const shelf = await createSection(user, home, 'Полка')
+    await as(user, async () => {
+      await rows(`insert into public.products (household_id, section_id, name, kind) values ($1, $2, 'Сыр', 'staple')`, [home, shelf])
+      await rows(`select public.send_feedback('idea', 'Спасибо', null, '{}')`)
+      await rows(`select public.delete_my_account()`)
+    })
+
+    expect(await rows(`select 1 from auth.users where id = $1`, [user.id])).toEqual([])
+    expect(await rows(`select 1 from public.households where id = $1`, [home])).toEqual([])
+    expect(await rows(`select 1 from public.products where household_id = $1`, [home])).toEqual([])
+    expect(await rows(`select user_id from private.feedback where message = 'Спасибо'`)).toEqual([{ user_id: null }])
+    expect(await rows(`select event from private.audit_log where user_id = $1 and event = 'account_deleted'`, [user.id])).toEqual([
+      { event: 'account_deleted' },
+    ])
+  })
+
+  it('владелец общего дома: дом и данные остаются, владельцем становится тот, кто в доме дольше всех', async () => {
+    const owner = await newUser()
+    const first = await newUser()
+    const second = await newUser()
+    const home = await createHousehold(owner, 'Общий')
+    const shelf = await createSection(owner, home, 'Полка')
+    await inviteTo(owner, home, first)
+    await inviteTo(owner, home, second)
+    await as(owner, () => rows(`select public.delete_my_account()`))
+
+    expect(await rows(`select user_id, role from public.household_members where household_id = $1 order by created_at`, [home])).toEqual([
+      { user_id: first.id, role: 'owner' },
+      { user_id: second.id, role: 'member' },
+    ])
+    expect(await as(first, () => rows(`select id from public.sections where household_id = $1`, [home]))).toEqual([{ id: shelf }])
+  })
+
+  it('без входа удалить ничего нельзя', async () => {
+    await as(null, () => expect(db.query(`select public.delete_my_account()`)).rejects.toThrow(/permission denied/))
+  })
+
+  it('удаление пользователя в дашборде не оставляет домов без участников и без владельца', async () => {
+    const lonely = await newUser()
+    const lonelyHome = await createHousehold(lonely, 'Брошенный')
+    const owner = await newUser()
+    const member = await newUser()
+    const shared = await createHousehold(owner, 'Совместный')
+    await inviteTo(owner, shared, member)
+
+    await db.query(`delete from auth.users where id in ($1, $2)`, [lonely.id, owner.id])
+
+    expect(await rows(`select 1 from public.households where id = $1`, [lonelyHome])).toEqual([])
+    expect(await rows(`select user_id, role from public.household_members where household_id = $1`, [shared])).toEqual([
+      { user_id: member.id, role: 'owner' },
+    ])
+  })
+
+  it('миграция удаляет дома, оставшиеся без участников раньше', async () => {
+    const old = new PGlite()
+    await old.exec(SUPABASE_STUB)
+    const migrations = new URL('../migrations/', import.meta.url)
+    const files = readdirSync(migrations).sort()
+    const apply = (file: string) => old.exec(readFileSync(new URL(file, migrations), 'utf8'))
+    for (const file of files.filter((name) => name < '0018')) await apply(file)
+    await old.exec(`
+      insert into auth.users (id) values ('00000000-0000-0000-0000-0000000000e1');
+      insert into public.households (id, name) values
+        ('00000000-0000-0000-0000-0000000000e2', 'Брошенный'), ('00000000-0000-0000-0000-0000000000e3', 'Живой');
+      insert into public.household_members (household_id, user_id, role)
+        values ('00000000-0000-0000-0000-0000000000e3', '00000000-0000-0000-0000-0000000000e1', 'owner');
+    `)
+    for (const file of files.filter((name) => name >= '0018')) await apply(file)
+    expect((await old.query(`select name from public.households`)).rows).toEqual([{ name: 'Живой' }])
+    await old.close()
   })
 })

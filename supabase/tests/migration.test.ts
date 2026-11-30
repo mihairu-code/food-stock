@@ -1016,7 +1016,8 @@ describe('обновление существующей базы', () => {
         ('00000000-0000-0000-0000-0000000000f1', '00000000-0000-0000-0000-0000000000f2', 'Молоко', 'staple', false, true, '2026-11-04');
     `)
 
-    for (const file of files.filter((name) => name >= '0012')) await apply(file)
+    // Только 0012: у этого дома нет участников, и 0018 удалила бы его как брошенный.
+    await apply(files.find((name) => name.startsWith('0012'))!)
 
     const { rows: products } = await old.query(
       `select name, kind, is_available, to_buy, updated_at::date::text as updated from public.products order by updated_at`,
