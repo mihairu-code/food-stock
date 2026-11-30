@@ -51,6 +51,7 @@ export const vi: Messages = {
     other: '“{name}” đã có {count} món. Chia khu vực làm hai để dễ tìm hơn.',
   },
   'tip.minimal': 'Bật giao diện tối giản để màn hình hiển thị được nhiều hơn.',
+  'tip.homes': 'Chạm vào ảnh đại diện của nhà để chuyển sang nhà khác hoặc tạo nhà mới. Bạn có thể sở hữu tối đa ba nhà.',
   'tip.turnOn': 'Bật',
   'tip.markEarly': 'Đánh dấu ngay khi dùng món cuối cùng — đến lúc đi chợ danh sách đã sẵn sàng.',
   'common.continue': 'Tiếp tục',

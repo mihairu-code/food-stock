@@ -53,6 +53,7 @@ export const en: Messages = {
     other: '“{name}” already has {count} items. Split the section in two — things will be easier to find.',
   },
   'tip.minimal': 'Turn on the minimal view — more fits on the screen.',
+  'tip.homes': 'Tap the home avatar to see your homes and add a new one. You can own up to three.',
   'tip.turnOn': 'Turn on',
   'tip.markEarly': 'Mark things when you take the last one — the list is ready by the time you go shopping.',
   'common.continue': 'Continue',
