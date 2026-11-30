@@ -287,7 +287,7 @@ export function createLocalBackend(store: KeyValueStore = globalThis.localStorag
       }))
     },
 
-    subscribe: (onChange) => {
+    subscribe: (_householdIds, onChange) => {
       if (typeof window === 'undefined') return () => {}
       const listener = (event: StorageEvent) => {
         // Событие говорит только, что данные другой вкладки поменялись, — перечитываем дом.

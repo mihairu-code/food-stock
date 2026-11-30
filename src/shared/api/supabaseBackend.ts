@@ -16,7 +16,6 @@ import {
 } from './types'
 
 const HOME_TABLES: readonly HomeTable[] = ['sections', 'products', 'shopping_items']
-const OTHER_TABLES = ['households', 'household_members', 'household_invites'] as const
 
 /** Событие Realtime по строке таблицы дома — в изменение, которое можно наложить на кэш. */
 function homeChange(
@@ -332,20 +331,50 @@ export function createSupabaseBackend(url: string, publicKey: string): Backend {
       )
     },
 
-    subscribe: (onChange) => {
-      // Без фильтра по дому: INSERT/UPDATE и так ограничены RLS, а DELETE-события
-      // Postgres Changes фильтровать не умеет — приходит только идентификатор строки.
+    subscribe: (householdIds, onChange) => {
+      // Только свои дома: без фильтра Realtime проверял бы для каждого человека каждое
+      // изменение во всём приложении. DELETE-события Postgres Changes фильтровать не умеет
+      // и приносит их из всех домов, но только с первичным ключом строки: чужие
+      // удаления узнаются по ключу и отбрасываются без запроса к серверу.
+      const mine = new Set(householdIds)
+      const inMyHomes = `household_id=in.(${householdIds.join(',')})`
       let channel = supabase.channel(`home-stock-${crypto.randomUUID()}`)
+      const listen = (
+        table: string,
+        event: 'INSERT' | 'UPDATE' | 'DELETE',
+        filter: string | undefined,
+        handle: (payload: { eventType: string; new: Record<string, unknown>; old: Record<string, unknown> }) => void,
+      ) => {
+        channel = channel.on('postgres_changes', { event, schema: 'public', table, ...(filter ? { filter } : {}) }, handle)
+      }
+
       for (const table of HOME_TABLES) {
-        channel = channel.on('postgres_changes', { event: '*', schema: 'public', table }, (payload) =>
-          onChange(homeChange(table, payload)),
-        )
+        const handle = (payload: Parameters<typeof homeChange>[1]) => onChange(homeChange(table, payload))
+        listen(table, 'INSERT', inMyHomes, handle)
+        listen(table, 'UPDATE', inMyHomes, handle)
+        listen(table, 'DELETE', undefined, handle)
       }
-      for (const table of OTHER_TABLES) {
-        channel = channel.on('postgres_changes', { event: '*', schema: 'public', table }, () =>
-          onChange({ kind: 'table', table }),
-        )
-      }
+
+      const membersChanged = () => onChange({ kind: 'table', table: 'household_members' })
+      listen('household_members', 'INSERT', inMyHomes, membersChanged)
+      listen('household_members', 'UPDATE', inMyHomes, membersChanged)
+      // Ключ строки участника — дом и пользователь: удаление из своего дома видно сразу.
+      listen('household_members', 'DELETE', undefined, ({ old }) => {
+        if (mine.has(old.household_id as string)) membersChanged()
+      })
+
+      listen('households', 'UPDATE', `id=in.(${householdIds.join(',')})`, () =>
+        onChange({ kind: 'table', table: 'households' }),
+      )
+      listen('households', 'DELETE', undefined, ({ old }) => {
+        if (mine.has(old.id as string)) onChange({ kind: 'table', table: 'households' })
+      })
+
+      listen('household_invites', 'INSERT', inMyHomes, () => onChange({ kind: 'table', table: 'household_invites' }))
+      listen('household_invites', 'DELETE', undefined, ({ old }) => {
+        if (typeof old.id === 'string') onChange({ kind: 'delete', table: 'household_invites', id: old.id })
+      })
+
       // Пока соединения не было, события терялись: после переподключения перечитываем дом.
       let connectedBefore = false
       channel.subscribe((status) => {

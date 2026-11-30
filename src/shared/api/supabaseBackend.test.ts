@@ -7,6 +7,12 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 const inserted: { table: string; row: Record<string, unknown> }[] = []
 const called: { fn: string; args: Record<string, unknown> }[] = []
+interface Listener {
+  options: { event: string; table: string; filter?: string }
+  handle: (payload: { eventType: string; new: Record<string, unknown>; old: Record<string, unknown> }) => void
+}
+/** Подписки Realtime: на что подписались и куда придёт событие. */
+const listeners: Listener[] = []
 /** Ошибка, которую вернёт следующий вызов функции базы. */
 let rpcError: { code: string; message: string; hint?: string } | null = null
 
@@ -18,6 +24,17 @@ vi.mock('@supabase/supabase-js', () => ({
         return { select: () => ({ single: async () => ({ data: row, error: null }) }) }
       },
     }),
+    channel: () => {
+      const channel = {
+        on: (_type: string, options: Listener['options'], handle: Listener['handle']) => {
+          listeners.push({ options, handle })
+          return channel
+        },
+        subscribe: () => channel,
+      }
+      return channel
+    },
+    removeChannel: async () => {},
     rpc: async (fn: string, args: Record<string, unknown>) => {
       called.push({ fn, args })
       const error = rpcError
@@ -33,6 +50,7 @@ const { limitMessage } = await import('./backendError')
 beforeEach(() => {
   inserted.length = 0
   called.length = 0
+  listeners.length = 0
 })
 
 it('новый продукт уходит с kind = staple: прежние версии ведут его как постоянный', async () => {
@@ -94,5 +112,55 @@ describe('предел дома (миграция 0017)', () => {
     rpcError = { code: '42501', message: 'Приглашать может только владелец дома' }
     expect(limitMessage(await backend.createInvite('h1').catch((caught: unknown) => caught))).toBeNull()
     expect(limitMessage(new Error('сеть'))).toBeNull()
+  })
+})
+
+describe('Realtime: только свои дома', () => {
+  const subscribe = () => {
+    const changes: unknown[] = []
+    createSupabaseBackend('https://example.test', 'public-key').subscribe(['h1', 'h2'], (change) => changes.push(change))
+    /** Событие таблицы, как его прислал бы Realtime. */
+    const send = (table: string, eventType: string, row: Record<string, unknown>) => {
+      for (const { options, handle } of listeners) {
+        if (options.table === table && options.event === eventType) {
+          handle({ eventType, new: eventType === 'DELETE' ? {} : row, old: eventType === 'DELETE' ? row : {} })
+        }
+      }
+    }
+    return { changes, send }
+  }
+
+  it('вставки и правки слушаются с фильтром по своим домам, удаления — без фильтра (Realtime их не фильтрует)', () => {
+    subscribe()
+    const filters = listeners.map(({ options }) => `${options.table} ${options.event} ${options.filter ?? '—'}`)
+    expect(filters).toContain('products INSERT household_id=in.(h1,h2)')
+    expect(filters).toContain('products UPDATE household_id=in.(h1,h2)')
+    expect(filters).toContain('products DELETE —')
+    expect(filters).toContain('household_members UPDATE household_id=in.(h1,h2)')
+    expect(filters).toContain('households UPDATE id=in.(h1,h2)')
+    expect(listeners.every(({ options }) => options.event === 'DELETE' || options.filter)).toBe(true)
+  })
+
+  it('удаление участника или дома в чужом доме не вызывает перечитывания, в своём — вызывает', () => {
+    const { changes, send } = subscribe()
+    send('household_members', 'DELETE', { household_id: 'чужой', user_id: 'u9' })
+    send('households', 'DELETE', { id: 'чужой' })
+    expect(changes).toEqual([])
+    send('household_members', 'DELETE', { household_id: 'h2', user_id: 'u1' })
+    send('households', 'DELETE', { id: 'h1' })
+    expect(changes).toEqual([
+      { kind: 'table', table: 'household_members' },
+      { kind: 'table', table: 'households' },
+    ])
+  })
+
+  it('удалённая ссылка и строка дома приходят как удаление по идентификатору', () => {
+    const { changes, send } = subscribe()
+    send('household_invites', 'DELETE', { id: 'i1' })
+    send('products', 'DELETE', { id: 'p1' })
+    expect(changes).toEqual([
+      { kind: 'delete', table: 'household_invites', id: 'i1' },
+      { kind: 'delete', table: 'products', id: 'p1' },
+    ])
   })
 })

@@ -59,7 +59,8 @@ export type HomeTable = 'sections' | 'products' | 'shopping_items'
  */
 export type DataChange =
   | { kind: 'upsert'; table: HomeTable; row: Section | Product | ShoppingItem }
-  | { kind: 'delete'; table: HomeTable; id: string }
+  /** Удалённая строка: событие знает только её идентификатор (у ссылки-приглашения тоже). */
+  | { kind: 'delete'; table: HomeTable | 'household_invites'; id: string }
   | { kind: 'table'; table: 'households' | 'household_members' | 'household_invites' }
   /** Неизвестно, что изменилось (соединение восстановилось, правка в другой вкладке демо-режима). */
   | { kind: 'everything' }
@@ -172,8 +173,11 @@ export interface Backend {
   /** Атомарно: создать продукт в разделе и убрать позицию из покупок. */
   purchaseShoppingItem(itemId: string, sectionId: string): Promise<void>
 
-  /** Сообщает об изменениях, сделанных не в этой вкладке (другой участник или устройство). */
-  subscribe(onChange: (change: DataChange) => void): () => void
+  /**
+   * Сообщает об изменениях в домах пользователя, сделанных не в этой вкладке (другой
+   * участник или устройство). Изменения чужих домов сюда не попадают.
+   */
+  subscribe(householdIds: readonly string[], onChange: (change: DataChange) => void): () => void
 
   /** Только локальный режим: вернуть демо-данные к исходным. */
   resetLocalData?(): Promise<void>
