@@ -32,9 +32,10 @@ const APP_FUNCTIONS = [
   'public.create_household(text,text)',
   'public.create_invite(uuid)',
   'public.create_merge_ticket()',
+  'public.delete_household(uuid)',
   'public.delete_my_account()',
   'public.join_household(text,text)',
-  'public.leave_household(uuid)',
+  'public.leave_household(uuid,uuid)',
   'public.mark_visit()',
   'public.preview_merge(text)',
   'public.purchase_shopping_item(uuid,uuid,boolean)',
@@ -271,6 +272,7 @@ describe('права на деле', () => {
       await as(CAROL, async () => {
         await expect(db.query(`select public.create_invite($1)`, [home])).rejects.toThrow(/только владелец/)
         await expect(db.query(`select public.leave_household($1)`, [home])).rejects.toThrow(/не участник/)
+        await expect(db.query(`select public.delete_household($1)`, [home])).rejects.toThrow(/только владелец/)
         await expect(db.query(`select public.purchase_shopping_item($1, $2, true)`, [item, strangerShelf])).rejects.toThrow(
           /не найдена/,
         )
@@ -302,6 +304,17 @@ describe('права на деле', () => {
         expect(await affected(`delete from public.household_invites where id = $1`, [invite])).toBe(0)
         await expect(db.query(`select token_hash from public.household_invites`)).rejects.toThrow(/permission denied/)
       })
+    })
+
+    it('не удаляет дом и не назначает себя наследником', async () => {
+      await as(BOB, async () => {
+        await expect(db.query(`select public.delete_household($1)`, [home])).rejects.toThrow(/только владелец/)
+        await expect(db.query(`select public.leave_household($1, $2)`, [home, BOB.id])).rejects.toThrow(/только владелец/)
+      })
+      expect(await visibleRows(ALICE)).toMatchObject({ sections: 1, products: 1, household_members: 2 })
+      expect(await as(ALICE, () => rows(`select role from public.household_members where user_id = $1`, [BOB.id]))).toEqual([
+        { role: 'member' },
+      ])
     })
 
     it('в своей строке меняет только имя: роль, дом, почту, фото и устройство — нет', async () => {
@@ -663,6 +676,109 @@ describe('автор строки (0020)', () => {
       )
       expect(item.created_by).toBe(owner.id)
     })
+  })
+})
+
+describe('удаление дома и наследник владельца (0022)', () => {
+  const membersOf = (home: string) =>
+    rows<{ user_id: string; role: string }>(
+      `select user_id, role from public.household_members where household_id = $1 order by created_at, user_id`,
+      [home],
+    )
+
+  it('один в доме: владелец удаляет дом со всеми данными, журнал называет его автором', async () => {
+    const owner = await newUser()
+    const home = await createHousehold(owner, 'Лишний')
+    const shelf = await createSection(owner, home, 'Полка')
+    await as(owner, async () => {
+      await rows(`insert into public.products (household_id, section_id, name, kind) values ($1, $2, 'Сыр', 'staple')`, [home, shelf])
+      await rows(`insert into public.shopping_items (household_id, name) values ($1, 'Хлеб')`, [home])
+      await rows(`select public.create_invite($1)`, [home])
+      await rows(`select public.delete_household($1)`, [home])
+    })
+
+    for (const table of ['sections', 'products', 'shopping_items', 'household_invites', 'household_members']) {
+      expect(await rows(`select 1 from public.${table} where household_id = $1`, [home]), table).toEqual([])
+    }
+    expect(await rows(`select 1 from public.households where id = $1`, [home])).toEqual([])
+    expect(await auditOf(home)).toContainEqual({ event: 'household_deleted', user_id: null, actor_id: owner.id })
+    expect(await auditOf(home)).toContainEqual({ event: 'member_deleted', user_id: owner.id, actor_id: owner.id })
+  })
+
+  it('общий дом: владелец удаляет его у всех, у участника остаётся только свой дом', async () => {
+    const owner = await newUser()
+    const member = await newUser()
+    const home = await createHousehold(owner, 'Общий на снос')
+    const memberHome = await createHousehold(member, 'Свой')
+    // Пустой свой дом исчез бы при вступлении по ссылке (0003), раздел его сохраняет.
+    await createSection(member, memberHome, 'Полка')
+    await inviteTo(owner, home, member)
+    await as(owner, () => rows(`select public.delete_household($1)`, [home]))
+
+    expect(await rows(`select 1 from public.households where id = $1`, [home])).toEqual([])
+    expect(await as(member, () => rows(`select household_id from public.household_members where user_id = $1`, [member.id]))).toEqual([
+      { household_id: memberHome },
+    ])
+    expect(await auditOf(home)).toContainEqual({ event: 'member_deleted', user_id: member.id, actor_id: owner.id })
+  })
+
+  it('участник, посторонний и гость без входа дом не удаляют', async () => {
+    const owner = await newUser()
+    const member = await newUser()
+    const stranger = await newUser()
+    const home = await createHousehold(owner, 'Крепость')
+    await inviteTo(owner, home, member)
+
+    await as(member, () => expect(db.query(`select public.delete_household($1)`, [home])).rejects.toThrow(/только владелец/))
+    await as(stranger, () => expect(db.query(`select public.delete_household($1)`, [home])).rejects.toThrow(/только владелец/))
+    await as(null, () => expect(db.query(`select public.delete_household($1)`, [home])).rejects.toThrow(/permission denied/))
+    expect(await membersOf(home)).toEqual([
+      { user_id: owner.id, role: 'owner' },
+      { user_id: member.id, role: 'member' },
+    ])
+  })
+
+  it('владелец уходит и сам выбирает наследника — не того, кто в доме дольше всех', async () => {
+    const owner = await newUser()
+    const first = await newUser()
+    const second = await newUser()
+    const home = await createHousehold(owner, 'Наследство')
+    await inviteTo(owner, home, first)
+    await inviteTo(owner, home, second)
+    await as(owner, () => rows(`select public.leave_household($1, $2)`, [home, second.id]))
+
+    expect(await membersOf(home)).toEqual([
+      { user_id: first.id, role: 'member' },
+      { user_id: second.id, role: 'owner' },
+    ])
+  })
+
+  it('наследник не из этого дома или сам уходящий — отказ, ничего не меняется', async () => {
+    const owner = await newUser()
+    const member = await newUser()
+    const stranger = await newUser()
+    const home = await createHousehold(owner, 'Без чужих')
+    await inviteTo(owner, home, member)
+
+    await as(owner, async () => {
+      await expect(db.query(`select public.leave_household($1, $2)`, [home, stranger.id])).rejects.toThrow(/не участник этого дома/)
+      await expect(db.query(`select public.leave_household($1, $2)`, [home, owner.id])).rejects.toThrow(/не участник этого дома/)
+    })
+    expect(await membersOf(home)).toEqual([
+      { user_id: owner.id, role: 'owner' },
+      { user_id: member.id, role: 'member' },
+    ])
+  })
+
+  it('предел трёх своих домов наследнику не мешает', async () => {
+    const owner = await newUser()
+    const heir = await newUser()
+    const home = await createHousehold(owner, 'Четвёртый для наследника')
+    for (const name of ['Первый', 'Второй', 'Третий']) await createHousehold(heir, name)
+    await inviteTo(owner, home, heir)
+    await as(owner, () => rows(`select public.leave_household($1, $2)`, [home, heir.id]))
+
+    expect(await membersOf(home)).toEqual([{ user_id: heir.id, role: 'owner' }])
   })
 })
 
