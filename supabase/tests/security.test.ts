@@ -1,5 +1,17 @@
 import { beforeAll, describe, expect, it } from 'vitest'
-import { ALICE, BOB, CAROL, affected, as, createHousehold, createSection, db, rows, startDb } from './testDb'
+import {
+  ALICE,
+  BOB,
+  CAROL,
+  affected,
+  as,
+  createHousehold,
+  createSection,
+  db,
+  rows,
+  startDb,
+  type TestUser,
+} from './testDb'
 
 /**
  * Права доступа целиком (аудит безопасности перед запуском, 29.11.2026).
@@ -345,5 +357,39 @@ describe('права на деле', () => {
       })
       expect(await visibleRows(ALICE)).toMatchObject({ sections: 1, products: 1, shopping_items: 1, household_members: 1 })
     })
+  })
+})
+
+// ---------------------------------------------------------------------------
+// Исправления по итогам аудита (миграции 0015–0021)
+// ---------------------------------------------------------------------------
+
+let nextUser = 0x100
+/** Новый пользователь: анонимный или, с почтой, вошедший через Google. */
+async function newUser(email?: string): Promise<TestUser> {
+  const id = `00000000-0000-0000-0000-${(nextUser++).toString(16).padStart(12, '0')}`
+  await db.query(`insert into auth.users (id, email, is_anonymous) values ($1, $2, $3)`, [id, email ?? null, !email])
+  return email ? { id, email } : { id }
+}
+
+
+describe('ночная уборка просроченного (0015)', () => {
+  it('удаляет просроченные билеты слияния и ссылки, свежие оставляет', async () => {
+    const owner = await newUser()
+    const home = await createHousehold(owner, 'Уборка')
+    await db.exec(`
+      insert into private.merge_tickets (token_hash, user_id, expires_at) values
+        ('old', '${owner.id}', now() - interval '1 minute'), ('fresh', '${owner.id}', now() + interval '1 day');
+      insert into public.household_invites (household_id, token_hash, expires_at) values
+        ('${home}', 'old-invite', now() - interval '1 minute'), ('${home}', 'fresh-invite', now() + interval '7 days');
+    `)
+    await db.query(`select private.forget_expired()`)
+
+    expect(await rows(`select token_hash from private.merge_tickets where user_id = $1`, [owner.id])).toEqual([
+      { token_hash: 'fresh' },
+    ])
+    expect(await rows(`select token_hash from public.household_invites where household_id = $1`, [home])).toEqual([
+      { token_hash: 'fresh-invite' },
+    ])
   })
 })
