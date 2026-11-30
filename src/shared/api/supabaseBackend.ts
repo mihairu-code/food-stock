@@ -178,7 +178,8 @@ export function createSupabaseBackend(url: string, publicKey: string): Backend {
       dataOrThrow(
         await supabase
           .from('household_members')
-          .select('household_id, user_id, role, display_name, device, account_email, avatar_url, created_at')
+          // Почты других участников в базе нет (0019): свою человек видит из своего входа.
+          .select('household_id, user_id, role, display_name, device, avatar_url, created_at')
           .eq('household_id', householdId)
           .order('created_at'),
       ) as Member[],

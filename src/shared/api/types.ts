@@ -46,8 +46,6 @@ export interface Member {
   display_name: string
   /** Откуда участник заходил в последний раз: «Safari · iPhone». */
   device: string
-  /** Почта аккаунта Google; у участника без аккаунта — null. */
-  account_email: string | null
   /** Фото из аккаунта Google; у участника без аккаунта его нет. */
   avatar_url?: string | null
   created_at: string

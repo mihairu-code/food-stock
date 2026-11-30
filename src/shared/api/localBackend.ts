@@ -174,7 +174,6 @@ export function createLocalBackend(store: KeyValueStore = globalThis.localStorag
           role: 'owner',
           display_name: '',
           device: '',
-          account_email: null,
           created_at: household.created_at,
         },
       ]

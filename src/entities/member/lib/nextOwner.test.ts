@@ -8,7 +8,6 @@ const member = (user_id: string, role: Member['role'], created_at: string): Memb
   role,
   display_name: '',
   device: '',
-  account_email: null,
   created_at,
 })
 

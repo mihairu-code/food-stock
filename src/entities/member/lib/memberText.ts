@@ -7,9 +7,12 @@ const roleLabel = (member: Member, t: Translate) => t(member.role === 'owner' ? 
 /** Имя участника, а если он его не задал — роль. */
 export const memberLabel = (member: Member, t: Translate) => member.display_name || roleLabel(member, t)
 
-/** Что отличает участника от остальных: почта аккаунта или, без аккаунта, его устройство. */
-export const memberIdentity = (member: Member, t: Translate) =>
-  [roleLabel(member, t), member.account_email ?? localizeDevice(member.device, t)].filter(Boolean).join(' · ')
+/**
+ * Что отличает участника от остальных: у себя — почта аккаунта (её видит только сам
+ * человек, решение 0025), у остальных — устройство.
+ */
+export const memberIdentity = (member: Member, t: Translate, ownEmail: string | null) =>
+  [roleLabel(member, t), ownEmail ?? localizeDevice(member.device, t)].filter(Boolean).join(' · ')
 
 /** Первая буква имени для аватара. */
 export const memberInitial = (member: Member) => member.display_name.charAt(0).toUpperCase()
