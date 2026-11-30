@@ -13,24 +13,55 @@ export function useUpdateHousehold() {
 }
 
 /**
- * Покинуть текущий дом. Дальше открывается другой дом; если других нет, новый пустой
- * создаст HouseholdGate, как при первом запуске.
+ * Уйти из текущего дома самому — выйти или удалить его. Дом пропадёт из списка, и отметка
+ * не даст сказать о нём «Дома больше нет в вашем списке». Дальше открывается другой дом;
+ * если других нет, новый пустой создаст HouseholdGate, как при первом запуске.
+ */
+function useGoneFromHousehold() {
+  const { household, memberships, selectHousehold } = useSession()
+  return async (remove: () => Promise<void>) => {
+    // Отметка — до запроса: событие Realtime о выходе может прийти раньше ответа.
+    markLeftHousehold(household.id)
+    try {
+      await remove()
+    } catch (error) {
+      unmarkLeftHousehold(household.id)
+      throw error
+    }
+    const next = memberships.find((membership) => membership.household.id !== household.id)
+    if (next) selectHousehold(next.household.id)
+    return { name: household.name, last: !next }
+  }
+}
+
+/**
+ * Покинуть текущий дом. Владелец общего дома передаёт его `heirId`; без наследника
+ * владельцем станет тот, кто в доме дольше всех (решение 0027).
  */
 export function useLeaveHousehold() {
-  const { household, memberships, selectHousehold } = useSession()
+  const { household } = useSession()
+  const gone = useGoneFromHousehold()
+  return useAction(
+    async (heirId?: string) => {
+      const { name } = await gone(() => backend.leaveHousehold(household.id, heirId))
+      notify('toast.leftHome', { name })
+    },
+    { refresh: qk.memberships },
+  )
+}
+
+/**
+ * Удалить текущий дом со всеми данными — у всех участников (решение 0027). Последний дом
+ * человека так «очищается»: после удаления приложение создаёт ему новый пустой.
+ */
+export function useDeleteHousehold() {
+  const { household } = useSession()
+  const gone = useGoneFromHousehold()
   return useAction(
     async () => {
-      // Отметка — до запроса: событие Realtime о выходе может прийти раньше ответа.
-      markLeftHousehold(household.id)
-      try {
-        await backend.leaveHousehold(household.id)
-      } catch (error) {
-        unmarkLeftHousehold(household.id)
-        throw error
-      }
-      const next = memberships.find((membership) => membership.household.id !== household.id)
-      if (next) selectHousehold(next.household.id)
-      notify('toast.leftHome', { name: household.name })
+      const { name, last } = await gone(() => backend.deleteHousehold(household.id))
+      if (last) notify('toast.homeCleared')
+      else notify('toast.homeDeleted', { name })
     },
     { refresh: qk.memberships },
   )

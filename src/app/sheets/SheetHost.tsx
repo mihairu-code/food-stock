@@ -4,6 +4,7 @@ import { DisplayNameSheet } from '@/features/display-name'
 import { HouseholdSheet } from '@/features/household-form'
 import { InviteLinkSheet } from '@/features/invite-member'
 import { JoinHouseholdSheet } from '@/features/join-household'
+import { LeaveHomeSheet } from '@/features/leave-home'
 import { ProductSheet } from '@/features/product-form'
 import { PurchaseSheet } from '@/features/purchase-shopping-item'
 import { SectionManagerSheet, SectionSheet } from '@/features/section-form'
@@ -52,6 +53,8 @@ export function SheetHost() {
       return <HouseholdSheet />
     case 'new-home':
       return <HouseholdSheet create />
+    case 'leave-home':
+      return <LeaveHomeSheet />
     case 'feedback':
       return <FeedbackSheet />
     case 'confirm':

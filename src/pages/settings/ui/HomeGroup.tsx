@@ -2,14 +2,15 @@ import { backend } from '@/shared/api'
 import { useT } from '@/shared/i18n'
 import { useSession } from '@/shared/session'
 import { openSheet, SettingRow, SettingsGroup } from '@/shared/ui'
+import { DeleteHomeRow } from './DeleteHomeRow'
 import { LeaveHomeRow } from './LeaveHomeRow'
 import { MemberRows } from './MemberRows'
 
 /**
  * Дом и участники: название и аватарка (меняет владелец), участники с приглашениями и
- * последним — выход из дома. Дома переключаются в меню аватарки в шапке (решение 0027).
- * В демо-режиме дом один и участник один: ни участников, ни выхода нет, и блок называется
- * просто «Дом».
+ * последними — выход из дома и его удаление. Дома переключаются в меню аватарки в шапке
+ * (решение 0027). В демо-режиме дом один и участник один: ни участников, ни выхода нет,
+ * и блок называется просто «Дом».
  */
 export function HomeGroup() {
   const t = useT()
@@ -28,6 +29,7 @@ export function HomeGroup() {
         <>
           <MemberRows />
           <LeaveHomeRow />
+          <DeleteHomeRow />
         </>
       )}
     </SettingsGroup>
