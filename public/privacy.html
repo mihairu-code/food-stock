@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Данные и приватность — Домашние запасы</title>
+    <meta name="description" content="Какие данные хранит приложение «Домашние запасы», где, сколько и как их удалить." />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <!-- Отдельная страница без скриптов: её открывают без входа, в том числе Google при
+         проверке экрана согласия. Адрес /privacy ведёт сюда (vercel.json). Цвета — из
+         src/app/styles/tokens.css. Тексты на четырёх языках приложения. -->
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: #f7f6f2;
+        --paper: #fffefa;
+        --ink: #252720;
+        --muted: #6f7268;
+        --line: #e8e7df;
+        --accent: #426b4d;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #171815;
+          --paper: #22231f;
+          --ink: #f1f0e9;
+          --muted: #a3a69c;
+          --line: #383a33;
+          --accent: #98c49c;
+        }
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font: 1rem/1.6 -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Hiragino Sans', 'Noto Sans JP', sans-serif;
+      }
+      main {
+        max-width: 42rem;
+        margin: 0 auto;
+        padding: calc(env(safe-area-inset-top, 0px) + 2rem) max(1rem, env(safe-area-inset-right, 0px)) 3rem
+          max(1rem, env(safe-area-inset-left, 0px));
+      }
+      nav { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1.5rem; }
+      nav a {
+        padding: 0.375rem 0.75rem;
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        background: var(--paper);
+        color: var(--ink);
+        text-decoration: none;
+        font-size: 0.875rem;
+      }
+      nav a:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+      section { padding: 1.5rem 0; border-top: 1px solid var(--line); scroll-margin-top: 1rem; }
+      h1 { margin: 0 0 0.25rem; font-size: 1.625rem; line-height: 1.25; letter-spacing: -0.02em; text-wrap: balance; }
+      h2 { margin: 1.5rem 0 0.5rem; font-size: 1.125rem; }
+      p, li { max-width: 65ch; }
+      ul { padding-left: 1.25rem; }
+      li + li { margin-top: 0.375rem; }
+      .updated { margin: 0; color: var(--muted); font-size: 0.875rem; }
+      a { color: var(--accent); }
+    </style>
+  </head>
+  <body>
+    <main>
+      <nav aria-label="Язык · Language">
+        <a href="#ru" hreflang="ru">Русский</a>
+        <a href="#en" hreflang="en">English</a>
+        <a href="#ja" hreflang="ja">日本語</a>
+        <a href="#vi" hreflang="vi">Tiếng Việt</a>
+      </nav>
+
+      <section id="ru" lang="ru">
+        <h1>Данные и приватность</h1>
+        <p class="updated">«Домашние запасы» · stockki.vercel.app · обновлено 1 декабря 2026</p>
+
+        <h2>Кто отвечает</h2>
+        <p>
+          «Домашние запасы» — некоммерческий проект автора
+          <a href="https://github.com/mihairu-code/food-stock">mihairu-code</a>. Связаться: «Сообщить об ошибке» в
+          настройках приложения.
+        </p>
+
+        <h2>Что хранится на сервере</h2>
+        <ul>
+          <li>Без аккаунта — только случайный идентификатор пользователя.</li>
+          <li>
+            С аккаунтом Google — почта, имя и фото из аккаунта Google: их передаёт Google при входе. Почту видите
+            только вы.
+          </li>
+          <li>
+            Дом: название и значок, разделы, продукты, список покупок. Ваше имя в доме, фото и подпись устройства
+            («Safari · iPhone») видят участники дома.
+          </li>
+          <li>Дата последнего визита — по ней удаляются заброшенные анонимные пользователи.</li>
+          <li>
+            Отзывы, если вы их отправляете: текст, контакт (если указали) и служебные сведения — версия, язык,
+            устройство, настройки вида, сколько разделов и продуктов. Названий и имён в них нет.
+          </li>
+          <li>
+            Журнал состава домов: кто вступил, ушёл или был удалён. Только идентификаторы и время, хранится 90 дней,
+            нужен для защиты от злоупотреблений.
+          </li>
+        </ul>
+
+        <h2>Где и кому</h2>
+        <p>
+          Данные хранятся в Supabase (сервер в Сеуле, Республика Корея), сайт отдаёт Vercel. Больше их никто не
+          получает: нет рекламы, аналитики и трекеров, данные не продаются. Cookies приложение не ставит. В хранилище
+          браузера на вашем устройстве лежат настройки вида и последний загруженный снимок дома для быстрого запуска.
+        </p>
+
+        <h2>Сколько хранится</h2>
+        <p>
+          Пока существует аккаунт. Анонимный пользователь, который не открывал приложение больше года, удаляется
+          вместе с домами, где он один. Журнал состава домов — 90 дней.
+        </p>
+
+        <h2>Как удалить</h2>
+        <p>
+          Настройки → Аккаунт → «Удалить аккаунт и данные». Удаляются пользователь, его участие в домах и дома, где он
+          один, со всеми продуктами. В общих домах остаётся то, что он добавил, но уже без автора; отзывы тоже
+          остаются без автора. «Выйти из аккаунта» стирает с устройства всё, что связано с аккаунтом.
+        </p>
+        <p>Попросить копию своих данных или исправление можно через «Сообщить об ошибке».</p>
+      </section>
+
+      <section id="en" lang="en">
+        <h1>Data and privacy</h1>
+        <p class="updated">Home Stock · stockki.vercel.app · updated December 1, 2026</p>
+
+        <h2>Who is responsible</h2>
+        <p>
+          Home Stock is a non-commercial project by
+          <a href="https://github.com/mihairu-code/food-stock">mihairu-code</a>. To get in touch, use “Report a problem”
+          in the app’s settings.
+        </p>
+
+        <h2>What is stored on the server</h2>
+        <ul>
+          <li>Without an account — only a random user ID.</li>
+          <li>
+            With a Google account — your email, name and photo from Google, which Google passes on when you sign in.
+            Only you can see your email.
+          </li>
+          <li>
+            Your home: its name and icon, sections, products and shopping list. Your name in the home, your photo and
+            your device label (“Safari · iPhone”) are visible to the home’s members.
+          </li>
+          <li>The date of your last visit, used to delete abandoned anonymous users.</li>
+          <li>
+            Feedback, if you send any: the text, a contact if you give one, and technical details — app version,
+            language, device, display settings, how many sections and products. No names or titles.
+          </li>
+          <li>
+            A log of home membership: who joined, left or was removed. Only IDs and times, kept for 90 days to protect
+            against abuse.
+          </li>
+        </ul>
+
+        <h2>Where and with whom</h2>
+        <p>
+          Data is stored with Supabase (servers in Seoul, South Korea); the site is served by Vercel. No one else
+          receives it: no ads, no analytics, no trackers, and nothing is sold. The app sets no cookies. Your browser’s
+          storage on your device keeps display settings and the last loaded copy of your home for a fast start.
+        </p>
+
+        <h2>How long</h2>
+        <p>
+          As long as the account exists. An anonymous user who hasn’t opened the app for over a year is deleted along
+          with the homes where they are the only member. The membership log is kept for 90 days.
+        </p>
+
+        <h2>How to delete</h2>
+        <p>
+          Settings → Account → “Delete account and data”. This deletes the user, their membership in homes and the
+          homes where they are the only member, with all products. In shared homes, what they added stays, without an
+          author; feedback also stays without an author. “Sign out” erases everything tied to the account from the
+          device.
+        </p>
+        <p>To ask for a copy of your data or a correction, use “Report a problem”.</p>
+      </section>
+
+      <section id="ja" lang="ja">
+        <h1>データとプライバシー</h1>
+        <p class="updated">おうちストック · stockki.vercel.app · 2026年12月1日更新</p>
+
+        <h2>運営者</h2>
+        <p>
+          このアプリは <a href="https://github.com/mihairu-code/food-stock">mihairu-code</a>
+          による非営利のプロジェクトです。お問い合わせはアプリの設定の「問題を報告」からどうぞ。
+        </p>
+
+        <h2>サーバーに保存されるもの</h2>
+        <ul>
+          <li>アカウントなしの場合 — ランダムなユーザーIDのみ。</li>
+          <li>
+            Googleアカウントの場合 — ログイン時にGoogleから渡されるメールアドレス・名前・写真。メールアドレスはあなたにしか見えません。
+          </li>
+          <li>
+            家のデータ：家の名前とアイコン、置き場所、品物、買い物リスト。家での名前・写真・端末名（「Safari · iPhone」）は家のメンバーに表示されます。
+          </li>
+          <li>最後にアプリを開いた日付。使われなくなった匿名ユーザーの削除に使います。</li>
+          <li>
+            送信した場合のフィードバック：本文、任意の連絡先、技術情報（バージョン、言語、端末、表示設定、置き場所と品物の数）。名前や品名は含みません。
+          </li>
+          <li>家のメンバー変更の記録：参加・退出・削除。IDと時刻のみで、不正利用への対策として90日間保存します。</li>
+        </ul>
+
+        <h2>保存場所と提供先</h2>
+        <p>
+          データはSupabase（サーバーは韓国・ソウル）に保存され、サイトはVercelから配信されます。それ以外には渡しません。広告・解析・トラッカーはなく、データを販売することもありません。Cookieは使いません。端末のブラウザーのストレージには、表示設定と、すばやく起動するための家のデータの写しが保存されます。
+        </p>
+
+        <h2>保存期間</h2>
+        <p>
+          アカウントがある間は保存します。1年以上アプリを開いていない匿名ユーザーは、自分しかいない家とともに削除されます。メンバー変更の記録は90日間です。
+        </p>
+
+        <h2>削除の方法</h2>
+        <p>
+          設定 → アカウント →「アカウントとデータを削除」。ユーザー、家への参加、自分しかいない家とその品物がすべて削除されます。共有の家に追加したものは作成者なしで残り、フィードバックも作成者なしで残ります。「ログアウト」すると、アカウントに関するデータは端末から消去されます。
+        </p>
+        <p>データの写しや訂正の依頼は「問題を報告」からどうぞ。</p>
+      </section>
+
+      <section id="vi" lang="vi">
+        <h1>Dữ liệu và quyền riêng tư</h1>
+        <p class="updated">Kho Nhà · stockki.vercel.app · cập nhật ngày 1 tháng 12 năm 2026</p>
+
+        <h2>Ai chịu trách nhiệm</h2>
+        <p>
+          Ứng dụng là dự án phi thương mại của
+          <a href="https://github.com/mihairu-code/food-stock">mihairu-code</a>. Để liên hệ, hãy dùng “Báo lỗi” trong
+          phần cài đặt của ứng dụng.
+        </p>
+
+        <h2>Dữ liệu lưu trên máy chủ</h2>
+        <ul>
+          <li>Không có tài khoản — chỉ một mã người dùng ngẫu nhiên.</li>
+          <li>
+            Có tài khoản Google — email, tên và ảnh từ tài khoản Google, do Google gửi khi bạn đăng nhập. Chỉ bạn thấy
+            email của mình.
+          </li>
+          <li>
+            Nhà của bạn: tên và biểu tượng, khu vực, món đồ, danh sách mua. Tên của bạn trong nhà, ảnh và tên thiết bị
+            (“Safari · iPhone”) hiển thị cho các thành viên trong nhà.
+          </li>
+          <li>Ngày bạn mở ứng dụng lần cuối, dùng để xóa người dùng ẩn danh bị bỏ quên.</li>
+          <li>
+            Góp ý, nếu bạn gửi: nội dung, thông tin liên hệ (nếu có) và thông tin kỹ thuật — phiên bản, ngôn ngữ, thiết
+            bị, cài đặt hiển thị, số khu vực và món đồ. Không có tên người hay tên món.
+          </li>
+          <li>
+            Nhật ký thành viên nhà: ai tham gia, rời đi hoặc bị xóa. Chỉ có mã và thời gian, lưu 90 ngày để chống lạm
+            dụng.
+          </li>
+        </ul>
+
+        <h2>Lưu ở đâu và chia sẻ với ai</h2>
+        <p>
+          Dữ liệu được lưu tại Supabase (máy chủ ở Seoul, Hàn Quốc); trang web do Vercel phục vụ. Không ai khác nhận
+          được dữ liệu: không quảng cáo, không phân tích, không theo dõi, không bán dữ liệu. Ứng dụng không dùng cookie.
+          Bộ nhớ trình duyệt trên thiết bị của bạn lưu cài đặt hiển thị và bản sao dữ liệu nhà gần nhất để mở nhanh.
+        </p>
+
+        <h2>Lưu trong bao lâu</h2>
+        <p>
+          Chừng nào tài khoản còn tồn tại. Người dùng ẩn danh không mở ứng dụng hơn một năm sẽ bị xóa cùng các nhà chỉ
+          có mình họ. Nhật ký thành viên nhà lưu 90 ngày.
+        </p>
+
+        <h2>Cách xóa</h2>
+        <p>
+          Cài đặt → Tài khoản → “Xóa tài khoản và dữ liệu”. Người dùng, tư cách thành viên và các nhà chỉ có mình họ
+          cùng mọi món đồ sẽ bị xóa. Trong nhà chung, những gì họ đã thêm vẫn còn nhưng không còn tên người thêm; góp ý
+          cũng vậy. “Đăng xuất” sẽ xóa khỏi thiết bị mọi dữ liệu gắn với tài khoản.
+        </p>
+        <p>Muốn nhận bản sao dữ liệu hoặc sửa thông tin, hãy dùng “Báo lỗi”.</p>
+      </section>
+    </main>
+  </body>
+</html>

@@ -271,6 +271,8 @@ export const vi: Messages = {
   'settings.groupFeedback': 'Góp ý',
   'settings.feedback': 'Báo lỗi',
   'settings.feedbackMeta': 'Gặp sự cố hoặc phát hiện lỗi — hãy cho biết ở đây. Ý tưởng cũng rất được hoan nghênh',
+  'settings.privacy': 'Dữ liệu và quyền riêng tư',
+  'settings.privacyMeta': 'Lưu gì, ở đâu và cách xóa',
   'settings.version': 'Phiên bản {version}',
   'feedback.title': 'Góp ý',
   'feedback.text': 'Tác giả ứng dụng sẽ đọc góp ý này.',

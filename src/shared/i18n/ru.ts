@@ -340,6 +340,8 @@ export const ru = {
   'settings.groupFeedback': 'Обратная связь',
   'settings.feedback': 'Сообщить об ошибке',
   'settings.feedbackMeta': 'Возникли проблемы или нашли ошибку — расскажите здесь. Идеи тоже пригодятся',
+  'settings.privacy': 'Данные и приватность',
+  'settings.privacyMeta': 'Что хранится, где и как это удалить',
   'settings.version': 'Версия {version}',
   'feedback.title': 'Обратная связь',
   'feedback.text': 'Отзыв прочитает автор приложения.',

@@ -103,6 +103,8 @@ export default defineConfig(({ mode }) => {
           // Кешируется только оболочка приложения. Ответы Supabase в кеш не попадают,
           // поэтому приватные данные не переживают смену пользователя.
           navigateFallback: 'index.html',
+          // Страница о данных — отдельный файл, а не экран приложения (public/privacy.html).
+          navigateFallbackDenylist: [/^\/privacy/],
         },
       }),
     ],

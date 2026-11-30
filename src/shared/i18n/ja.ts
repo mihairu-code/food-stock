@@ -271,6 +271,8 @@ export const ja: Messages = {
   'settings.groupFeedback': 'フィードバック',
   'settings.feedback': '問題を報告',
   'settings.feedbackMeta': '不具合や困ったことがあれば、こちらからお知らせください。アイデアも歓迎です',
+  'settings.privacy': 'データとプライバシー',
+  'settings.privacyMeta': '保存されるもの・保存場所・削除の方法',
   'settings.version': 'バージョン {version}',
   'feedback.title': 'フィードバック',
   'feedback.text': 'アプリの作者が読みます。',

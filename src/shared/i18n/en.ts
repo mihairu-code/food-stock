@@ -279,6 +279,8 @@ export const en: Messages = {
   'settings.groupFeedback': 'Feedback',
   'settings.feedback': 'Report a problem',
   'settings.feedbackMeta': 'Something not working or found a bug — tell us here. Ideas are welcome too',
+  'settings.privacy': 'Data and privacy',
+  'settings.privacyMeta': 'What is stored, where, and how to delete it',
   'settings.version': 'Version {version}',
   'feedback.title': 'Feedback',
   'feedback.text': 'The author of the app will read it.',
