@@ -629,3 +629,15 @@ describe('удаление аккаунта (0018)', () => {
     await old.close()
   })
 })
+
+describe('почта участника (0019)', () => {
+  it('в строке участника почты нет ни после sync_profile, ни после прямой записи базой', async () => {
+    const user = await newUser('private@example.com')
+    const home = await createHousehold(user, 'Почта')
+    await as(user, () => rows(`select public.sync_profile('Safari · Mac', '')`))
+    await db.query(`update public.household_members set account_email = 'leak@example.com' where household_id = $1`, [home])
+    expect(await rows(`select account_email, device from public.household_members where household_id = $1`, [home])).toEqual([
+      { account_email: null, device: 'Safari · Mac' },
+    ])
+  })
+})

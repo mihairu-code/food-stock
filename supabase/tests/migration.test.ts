@@ -463,9 +463,10 @@ describe('аккаунт Google: слияние пользователя уст�
     ])
     expect(await userExists(device)).toBe(false)
     expect(await rows(`select 1 from private.merge_tickets`)).toEqual([])
+    // Почту аккаунта в строке участника не хранят: её видит только сам человек (0019).
     expect(
       await rows(`select account_email from public.household_members where household_id = $1`, [home]),
-    ).toEqual([{ account_email: 'mike@example.com' }])
+    ).toEqual([{ account_email: null }])
   })
 
   it('второе устройство того же человека: дубль в доме исчезает', async () => {
@@ -646,7 +647,7 @@ describe('аккаунт Google: слияние пользователя уст�
     })
   })
 
-  it('sync_profile записывает устройство и почту, не затирая имя', async () => {
+  it('sync_profile записывает устройство, но не почту, и не затирает имя', async () => {
     const device = await newUser()
     const account = await newUser('profile@example.com')
     const home = await createHousehold(device, 'Профиль')
@@ -660,7 +661,7 @@ describe('аккаунт Google: слияние пользователя уст�
     await merge(account, await ticketFor(device))
     await as(account, () => db.query(`select public.sync_profile('Приложение · iPhone', 'Михаил')`))
     expect(await member()).toEqual([
-      { display_name: 'Михаил', device: 'Приложение · iPhone', account_email: 'profile@example.com' },
+      { display_name: 'Михаил', device: 'Приложение · iPhone', account_email: null },
     ])
     // Имя, заданное человеком, имя из аккаунта не затирает.
     await as(account, () => db.query(`select public.sync_profile('Приложение · iPhone', 'Другое имя')`))
