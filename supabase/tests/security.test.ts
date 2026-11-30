@@ -1,0 +1,349 @@
+import { beforeAll, describe, expect, it } from 'vitest'
+import { ALICE, BOB, CAROL, affected, as, createHousehold, createSection, db, rows, startDb } from './testDb'
+
+/**
+ * Права доступа целиком (аудит безопасности перед запуском, 29.11.2026).
+ *
+ * Первая часть проверяет каталог базы: что вообще открыто ролям anon и authenticated.
+ * Supabase по умолчанию выдаёт обеим ролям все права на новые таблицы и функции в public,
+ * поэтому каждая следующая миграция должна закрывать лишнее сама — эти тесты ловят забытое.
+ * Вторая часть — те же права на деле: чужой дом, участник без прав владельца, удалённый
+ * участник. По тем же правилам RLS Realtime решает, кому отправить изменения строк.
+ */
+
+/** Функции, которые приложение вызывает через Data API. Новую — добавить сюда осознанно. */
+const APP_FUNCTIONS = [
+  'public.complete_merge(text,text)',
+  'public.create_household(text,text)',
+  'public.create_invite(uuid)',
+  'public.create_merge_ticket()',
+  'public.join_household(text,text)',
+  'public.leave_household(uuid)',
+  'public.mark_visit()',
+  'public.preview_merge(text)',
+  'public.purchase_shopping_item(uuid,uuid,boolean)',
+  'public.reorder_products(uuid,uuid[])',
+  'public.reorder_sections(uuid[])',
+  'public.reorder_shopping(uuid[])',
+  'public.send_feedback(text,text,text,jsonb)',
+  'public.sync_profile(text,text)',
+  // Нужны политикам RLS: их проверки выполняются с правами вызывающего.
+  'private.is_member(uuid)',
+  'private.is_owner(uuid)',
+]
+
+/** Права роли authenticated на таблицы: всё остальное делается только через функции. */
+const APP_TABLE_RIGHTS = {
+  'public.households': ['SELECT', 'UPDATE'],
+  'public.household_members': ['DELETE', 'SELECT', 'UPDATE (display_name)'],
+  'public.household_invites': ['DELETE', 'SELECT (created_at, created_by, expires_at, household_id, id)'],
+  'public.sections': ['DELETE', 'INSERT', 'SELECT', 'UPDATE'],
+  'public.products': ['DELETE', 'INSERT', 'SELECT', 'UPDATE'],
+  'public.shopping_items': ['DELETE', 'INSERT', 'SELECT', 'UPDATE'],
+}
+
+const HOME_TABLES = ['sections', 'products', 'shopping_items'] as const
+
+/** Права роли на таблицы и столбцы схем public и private, по таблицам. */
+async function tableRights(role: string): Promise<Record<string, string[]>> {
+  const found = await rows<{ name: string; rights: string[] }>(
+    `with tables as (
+       select c.oid, n.nspname || '.' || c.relname as name, c.relacl
+       from pg_class c join pg_namespace n on n.oid = c.relnamespace
+       where n.nspname in ('public', 'private') and c.relkind in ('r', 'v', 'm', 'p')
+     ),
+     whole as (
+       select t.name, a.privilege_type as priv
+       from tables t, aclexplode(t.relacl) a
+       where a.grantee = $1::regrole
+     ),
+     columns as (
+       select t.name, a.privilege_type || ' (' || string_agg(att.attname, ', ' order by att.attname) || ')' as priv
+       from tables t
+       join pg_attribute att on att.attrelid = t.oid and att.attnum > 0 and not att.attisdropped
+       cross join aclexplode(att.attacl) a
+       where a.grantee = $1::regrole
+       group by t.name, a.privilege_type
+     )
+     select name, array_agg(priv order by priv) as rights
+     from (select * from whole union all select * from columns) all_rights
+     group by name`,
+    [role],
+  )
+  return Object.fromEntries(found.map(({ name, rights }) => [name, rights]))
+}
+
+/** Функции схем public и private, которые роль может выполнить. */
+async function executableBy(role: string): Promise<string[]> {
+  const found = await rows<{ fn: string }>(
+    `select n.nspname || '.' || p.proname || '(' ||
+       coalesce((select string_agg(format_type(t, null), ',' order by i)
+                 from unnest(p.proargtypes::oid[]) with ordinality as a (t, i)), '') || ')' as fn
+     from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+     where n.nspname in ('public', 'private') and has_function_privilege($1, p.oid, 'execute')
+     order by 1`,
+    [role],
+  )
+  return found.map(({ fn }) => fn)
+}
+
+beforeAll(() => startDb([ALICE, BOB, CAROL]))
+
+describe('каталог базы: что открыто снаружи', () => {
+  it('RLS включён на каждой таблице схемы public', async () => {
+    const withoutRls = await rows(
+      `select c.relname from pg_class c join pg_namespace n on n.oid = c.relnamespace
+       where n.nspname = 'public' and c.relkind in ('r', 'p') and not c.relrowsecurity`,
+    )
+    expect(withoutRls).toEqual([])
+  })
+
+  it('в Realtime публикуются только таблицы дома, и у всех включён RLS', async () => {
+    const published = await rows<{ name: string; rls: boolean }>(
+      `select pt.schemaname || '.' || pt.tablename as name, c.relrowsecurity as rls
+       from pg_publication_tables pt
+       join pg_namespace n on n.nspname = pt.schemaname
+       join pg_class c on c.relnamespace = n.oid and c.relname = pt.tablename
+       where pt.pubname = 'supabase_realtime'
+       order by 1`,
+    )
+    expect(published.map(({ name }) => name).sort()).toEqual(Object.keys(APP_TABLE_RIGHTS).sort())
+    expect(published.every(({ rls }) => rls)).toBe(true)
+  })
+
+  it('без входа нет прав ни на одну таблицу и ни на одну функцию', async () => {
+    expect(await tableRights('anon')).toEqual({})
+    expect(await executableBy('anon')).toEqual([])
+  })
+
+  it('схема private закрыта для гостя без входа', async () => {
+    const [{ usage }] = await rows<{ usage: boolean }>(`select has_schema_privilege('anon', 'private', 'usage') as usage`)
+    expect(usage).toBe(false)
+  })
+
+  it('вошедший пользователь выполняет только функции приложения', async () => {
+    expect(await executableBy('authenticated')).toEqual([...APP_FUNCTIONS].sort())
+  })
+
+  it('права вошедшего на таблицы — ровно те, что нужны приложению; таблицы private закрыты', async () => {
+    expect(await tableRights('authenticated')).toEqual(APP_TABLE_RIGHTS)
+    await as(ALICE, async () => {
+      for (const table of ['merge_tickets', 'user_activity', 'feedback']) {
+        await expect(db.query(`select 1 from private.${table}`)).rejects.toThrow(/permission denied/)
+      }
+    })
+  })
+
+  it('у каждой функции пустой search_path: подменить таблицу своей схемой нельзя', async () => {
+    const unsafe = await rows(
+      `select p.proname from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+       where n.nspname in ('public', 'private')
+         and not coalesce(p.proconfig @> array['search_path=""'], false)`,
+    )
+    expect(unsafe).toEqual([])
+  })
+
+  it('гость без входа не вызывает ни одной функции, даже служебной', async () => {
+    const functions = await rows<{ call: string }>(
+      `select format('select %I.%I(%s)', n.nspname, p.proname,
+         coalesce((select string_agg('null::' || format_type(t, null), ', ')
+                   from unnest(p.proargtypes::oid[]) t), '')) as call
+       from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+       where n.nspname in ('public', 'private') and p.prorettype <> 'trigger'::regtype`,
+    )
+    expect(functions.length).toBeGreaterThan(APP_FUNCTIONS.length)
+    await as(null, async () => {
+      for (const { call } of functions) {
+        await expect(db.query(call), call).rejects.toThrow(/permission denied/)
+      }
+    })
+  })
+})
+
+describe('права на деле', () => {
+  let home: string
+  let fridge: string
+  let product: string
+  let item: string
+  let invite: string
+  let strangerHome: string
+  let strangerShelf: string
+
+  beforeAll(async () => {
+    // Алиса — владелец, Боб — участник по ссылке, Кэрол — посторонняя со своим домом.
+    home = await createHousehold(ALICE, 'Дом Алисы')
+    fridge = await createSection(ALICE, home, 'Холодильник')
+    const token = await as(ALICE, async () => {
+      ;[{ id: product }] = await rows<{ id: string }>(
+        `insert into public.products (household_id, section_id, name, kind) values ($1, $2, 'Молоко', 'staple') returning id`,
+        [home, fridge],
+      )
+      ;[{ id: item }] = await rows<{ id: string }>(
+        `insert into public.shopping_items (household_id, name) values ($1, 'Хлеб') returning id`,
+        [home],
+      )
+      const [created] = await rows<{ token: string }>(`select public.create_invite($1) as token`, [home])
+      return created.token
+    })
+    await as(BOB, () => rows(`select public.join_household($1, 'Боб')`, [token]))
+    await as(ALICE, async () => {
+      // Ссылка, которую никто не использовал: её видят участники, отзывает владелец.
+      await rows(`select public.create_invite($1)`, [home])
+      ;[{ id: invite }] = await rows<{ id: string }>(`select id from public.household_invites where household_id = $1`, [home])
+    })
+    strangerHome = await createHousehold(CAROL, 'Дом Кэрол')
+    strangerShelf = await createSection(CAROL, strangerHome, 'Полка')
+  })
+
+  /** Сколько строк дома Алисы видит пользователь в каждой таблице. */
+  const visibleRows = (user: typeof ALICE) =>
+    as(user, async () => {
+      const counts: Record<string, number> = {}
+      for (const table of [...HOME_TABLES, 'household_members', 'household_invites'] as const) {
+        const [{ n }] = await rows<{ n: number }>(
+          `select count(*)::int as n from public.${table} where household_id = $1`,
+          [home],
+        )
+        counts[table] = n
+      }
+      const [{ n }] = await rows<{ n: number }>(`select count(*)::int as n from public.households where id = $1`, [home])
+      counts.households = n
+      return counts
+    })
+
+  describe('посторонний не видит и не меняет чужой дом', () => {
+    it('ни одной строки ни в одной таблице', async () => {
+      expect(await visibleRows(CAROL)).toEqual({
+        sections: 0,
+        products: 0,
+        shopping_items: 0,
+        household_members: 0,
+        household_invites: 0,
+        households: 0,
+      })
+    })
+
+    it('обновить и удалить нечего: строки чужого дома для него не существуют', async () => {
+      await as(CAROL, async () => {
+        for (const table of HOME_TABLES) {
+          expect(await affected(`update public.${table} set name = 'Взлом' where household_id = $1`, [home])).toBe(0)
+          expect(await affected(`delete from public.${table} where household_id = $1`, [home])).toBe(0)
+        }
+        expect(await affected(`update public.households set name = 'Взлом' where id = $1`, [home])).toBe(0)
+        expect(await affected(`delete from public.household_members where household_id = $1`, [home])).toBe(0)
+        expect(await affected(`update public.household_members set display_name = 'Взлом' where household_id = $1`, [home])).toBe(0)
+        expect(await affected(`delete from public.household_invites where household_id = $1`, [home])).toBe(0)
+      })
+      expect(await visibleRows(ALICE)).toMatchObject({ sections: 1, products: 1, shopping_items: 1, household_members: 2 })
+    })
+
+    it('добавить в чужой дом и перенести туда своё нельзя', async () => {
+      await as(CAROL, async () => {
+        await expect(db.query(`insert into public.sections (household_id, name) values ($1, 'Подкинутый')`, [home])).rejects.toThrow(
+          /row-level security/,
+        )
+        await expect(
+          db.query(`insert into public.shopping_items (household_id, name) values ($1, 'Подкинутое')`, [home]),
+        ).rejects.toThrow(/row-level security/)
+        await expect(
+          db.query(`update public.sections set household_id = $1 where id = $2`, [home, strangerShelf]),
+        ).rejects.toThrow(/row-level security/)
+      })
+    })
+
+    it('функции с чужим домом не срабатывают', async () => {
+      await as(CAROL, async () => {
+        await expect(db.query(`select public.create_invite($1)`, [home])).rejects.toThrow(/только владелец/)
+        await expect(db.query(`select public.leave_household($1)`, [home])).rejects.toThrow(/не участник/)
+        await expect(db.query(`select public.purchase_shopping_item($1, $2, true)`, [item, strangerShelf])).rejects.toThrow(
+          /не найдена/,
+        )
+        await rows(`select public.reorder_products($1, array[$2]::uuid[])`, [strangerShelf, product])
+        await rows(`select public.reorder_sections(array[$1]::uuid[])`, [fridge])
+        await rows(`select public.reorder_shopping(array[$1, $2]::uuid[])`, [product, item])
+      })
+      const [moved] = await as(ALICE, () =>
+        rows(`select section_id, sort_order, shopping_order from public.products where id = $1`, [product]),
+      )
+      expect(moved).toEqual({ section_id: fridge, sort_order: null, shopping_order: null })
+      const [section] = await as(ALICE, () => rows(`select sort_order from public.sections where id = $1`, [fridge]))
+      expect(section).toEqual({ sort_order: 0 })
+    })
+  })
+
+  describe('участник без прав владельца', () => {
+    it('не удаляет ни владельца, ни себя в обход «Покинуть дом»', async () => {
+      await as(BOB, async () => {
+        expect(await affected(`delete from public.household_members where household_id = $1`, [home])).toBe(0)
+      })
+      expect((await visibleRows(ALICE)).household_members).toBe(2)
+    })
+
+    it('не переименовывает дом, не создаёт и не отзывает ссылки', async () => {
+      await as(BOB, async () => {
+        expect(await affected(`update public.households set name = 'Дом Боба', icon = '🏴' where id = $1`, [home])).toBe(0)
+        await expect(db.query(`select public.create_invite($1)`, [home])).rejects.toThrow(/только владелец/)
+        expect(await affected(`delete from public.household_invites where id = $1`, [invite])).toBe(0)
+        await expect(db.query(`select token_hash from public.household_invites`)).rejects.toThrow(/permission denied/)
+      })
+    })
+
+    it('в своей строке меняет только имя: роль, дом, почту, фото и устройство — нет', async () => {
+      await as(BOB, async () => {
+        for (const change of [
+          `role = 'owner'`,
+          `user_id = '${CAROL.id}'`,
+          `household_id = '${home}'`,
+          `account_email = 'boss@example.com'`,
+          `avatar_url = 'https://evil.example/a.png'`,
+          `device = 'Взлом'`,
+        ]) {
+          await expect(db.query(`update public.household_members set ${change} where user_id = $1`, [BOB.id]), change).rejects.toThrow(
+            /permission denied/,
+          )
+        }
+        expect(await affected(`update public.household_members set display_name = 'Боб Б.' where user_id = $1`, [BOB.id])).toBe(1)
+        // Чужое имя не меняется: строка Алисы для такой правки не существует.
+        expect(await affected(`update public.household_members set display_name = 'Взлом' where user_id = $1`, [ALICE.id])).toBe(0)
+      })
+    })
+
+    it('вступить в дом самому, без ссылки, нельзя', async () => {
+      await as(CAROL, async () => {
+        await expect(
+          db.query(`insert into public.household_members (household_id, user_id, role) values ($1, $2, 'owner')`, [home, CAROL.id]),
+        ).rejects.toThrow(/permission denied/)
+      })
+    })
+  })
+
+  describe('удалённый участник', () => {
+    beforeAll(async () => {
+      await as(ALICE, () => rows(`delete from public.household_members where household_id = $1 and user_id = $2`, [home, BOB.id]))
+    })
+
+    it('больше не видит ни одной строки дома — по этим же правилам Realtime перестаёт слать ему изменения', async () => {
+      expect(await visibleRows(BOB)).toEqual({
+        sections: 0,
+        products: 0,
+        shopping_items: 0,
+        household_members: 0,
+        household_invites: 0,
+        households: 0,
+      })
+    })
+
+    it('ничего не меняет и не возвращается сам', async () => {
+      await as(BOB, async () => {
+        for (const table of HOME_TABLES) {
+          expect(await affected(`delete from public.${table} where household_id = $1`, [home])).toBe(0)
+        }
+        await expect(db.query(`insert into public.sections (household_id, name) values ($1, 'Назад')`, [home])).rejects.toThrow(
+          /row-level security/,
+        )
+        await expect(db.query(`select public.leave_household($1)`, [home])).rejects.toThrow(/не участник/)
+      })
+      expect(await visibleRows(ALICE)).toMatchObject({ sections: 1, products: 1, shopping_items: 1, household_members: 1 })
+    })
+  })
+})
