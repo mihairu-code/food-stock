@@ -63,6 +63,9 @@ without owner rights, a removed member.
 
 ## Consequences
 
+- Since [decision 0027](0027-remove-home-and-home-menu.md), the three-own-homes limit applies only
+  to creating a home (now also from the homes menu): an heir gets the home even with three of
+  their own. The `/privacy` page also covers deleting a single home.
 - Rollout order: migrations 0015–0021 first, then merging the v1.7 app. The migrations
   work with v1.6: after 0019, v1.6 shows the device instead of the email for members.
 - A new RPC or new rights only together with the list in `security.test.ts`, or the test
