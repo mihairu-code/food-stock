@@ -26,6 +26,8 @@ export type SheetRequest =
   | { type: 'join' }
   | { type: 'my-name'; current: string }
   | { type: 'edit-home' }
+  /** Ещё один свой дом: название и аватарка, как у «edit-home». */
+  | { type: 'new-home' }
   | { type: 'feedback' }
   /** Подтверждение необратимого действия: что именно сделать, решает тот, кто открыл шторку. */
   | ({ type: 'confirm' } & ConfirmSheetProps)

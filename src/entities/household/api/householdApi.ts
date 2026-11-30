@@ -1,4 +1,4 @@
-import { backend, qk, useAction, type HouseholdPatch } from '@/shared/api'
+import { backend, qk, queryClient, useAction, type HouseholdPatch } from '@/shared/api'
 import { notify } from '@/shared/lib/toast'
 import { useHouseholdId, useSession } from '@/shared/session'
 import { markLeftHousehold, unmarkLeftHousehold } from '../lib/leftHouseholds'
@@ -31,6 +31,29 @@ export function useLeaveHousehold() {
       const next = memberships.find((membership) => membership.household.id !== household.id)
       if (next) selectHousehold(next.household.id)
       notify('toast.leftHome', { name: household.name })
+    },
+    { refresh: qk.memberships },
+  )
+}
+
+interface NewHousehold {
+  name: string
+  icon: string
+  /** Имя человека в новом доме. */
+  displayName: string
+}
+
+/** Создать ещё один свой дом и сразу открыть его (решение 0027). Своих — не больше трёх. */
+export function useCreateHousehold() {
+  const { selectHousehold } = useSession()
+  return useAction(
+    async ({ name, icon, displayName }: NewHousehold) => {
+      const householdId = await backend.createHousehold(name, displayName)
+      if (icon) await backend.updateHousehold(householdId, { name, icon })
+      // Сначала список домов с новым, потом выбор: иначе на миг открылся бы первый дом.
+      await queryClient.invalidateQueries({ queryKey: qk.memberships })
+      selectHousehold(householdId)
+      notify('toast.homeCreated', { name })
     },
     { refresh: qk.memberships },
   )

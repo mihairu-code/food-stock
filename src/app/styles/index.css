@@ -25,6 +25,7 @@
 @import '../../entities/product/ui/productStockIcon.css';
 @import '../../entities/section/ui/sectionPicker.css';
 @import '../../features/choose-app-icon/ui/appIconTiles.css';
+@import '../../features/home-menu/ui/homeMenu.css';
 @import '../../features/home-search/ui/homeSearch.css';
 @import '../../features/send-feedback/ui/feedbackSheet.css';
 @import '../../widgets/header/ui/header.css';

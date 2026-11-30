@@ -50,6 +50,8 @@ export function SheetHost() {
       return <DisplayNameSheet current={sheet.current} />
     case 'edit-home':
       return <HouseholdSheet />
+    case 'new-home':
+      return <HouseholdSheet create />
     case 'feedback':
       return <FeedbackSheet />
     case 'confirm':
