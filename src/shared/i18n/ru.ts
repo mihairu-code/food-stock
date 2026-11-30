@@ -277,6 +277,11 @@ export const ru = {
   'toast.feedbackSent': 'Спасибо! Отзыв отправлен',
   'toast.feedbackLimit': 'Сегодня уже отправлено пять отзывов — попробуйте завтра',
   'toast.feedbackError': 'Не удалось отправить отзыв — проверьте соединение',
+  'limit.sections': 'В доме может быть не больше {count} разделов',
+  'limit.products': 'В доме может быть не больше {count} продуктов',
+  'limit.shopping_items': 'В покупках может быть не больше {count} строк, добавленных вручную',
+  'limit.household_invites': 'Действующих ссылок может быть не больше {count} — отзовите ненужные',
+  'limit.households': 'Своих домов может быть не больше {count}',
 
   'settings.demoLabel': 'Демо-режим',
   'settings.demoText':

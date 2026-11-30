@@ -8,7 +8,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 const inserted: { table: string; row: Record<string, unknown> }[] = []
 const called: { fn: string; args: Record<string, unknown> }[] = []
 /** Ошибка, которую вернёт следующий вызов функции базы. */
-let rpcError: { code: string; message: string } | null = null
+let rpcError: { code: string; message: string; hint?: string } | null = null
 
 vi.mock('@supabase/supabase-js', () => ({
   createClient: () => ({
@@ -28,6 +28,7 @@ vi.mock('@supabase/supabase-js', () => ({
 }))
 
 const { createSupabaseBackend } = await import('./supabaseBackend')
+const { limitMessage } = await import('./backendError')
 
 beforeEach(() => {
   inserted.length = 0
@@ -76,5 +77,22 @@ describe('отзыв', () => {
     expect(await backend.sendFeedback(feedback)).toBe('too-many')
     rpcError = { code: '23514', message: 'check violation' }
     await expect(backend.sendFeedback(feedback)).rejects.toThrow('check violation')
+  })
+})
+
+describe('предел дома (миграция 0017)', () => {
+  it('код и подсказка базы доходят до приложения, и тост называет предел', async () => {
+    const backend = createSupabaseBackend('https://example.test', 'public-key')
+    rpcError = { code: 'LM429', message: 'Предел дома', hint: 'household_invites:20' }
+    const error = await backend.createInvite('h1').catch((caught: unknown) => caught)
+    expect(error).toMatchObject({ code: 'LM429', hint: 'household_invites:20' })
+    expect(limitMessage(error)).toEqual({ key: 'limit.household_invites', params: { count: 20 } })
+  })
+
+  it('другие ошибки — не предел: остаётся обычный тост', async () => {
+    const backend = createSupabaseBackend('https://example.test', 'public-key')
+    rpcError = { code: '42501', message: 'Приглашать может только владелец дома' }
+    expect(limitMessage(await backend.createInvite('h1').catch((caught: unknown) => caught))).toBeNull()
+    expect(limitMessage(new Error('сеть'))).toBeNull()
   })
 })

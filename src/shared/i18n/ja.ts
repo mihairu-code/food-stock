@@ -208,6 +208,11 @@ export const ja: Messages = {
   'toast.feedbackSent': 'ありがとうございます。送信しました',
   'toast.feedbackLimit': '今日はすでに5件送信しています。明日またお試しください',
   'toast.feedbackError': '送信できませんでした。通信状況を確認してください',
+  'limit.sections': '1つの家の置き場所は最大{count}個です',
+  'limit.products': '1つの家の品物は最大{count}個です',
+  'limit.shopping_items': '手で追加した買い物は最大{count}件です',
+  'limit.household_invites': '有効なリンクは最大{count}件です。不要なものを取り消してください',
+  'limit.households': '自分の家は最大{count}軒です',
 
   'settings.demoLabel': 'デモモード',
   'settings.demoText':

@@ -1,5 +1,6 @@
 import { createClient, type PostgrestError, type User as AuthUser } from '@supabase/supabase-js'
 import type { Backend, DataChange, HomeTable } from './backend'
+import { BackendError } from './backendError'
 import {
   NEW_PRODUCT_KIND,
   type Household,
@@ -32,13 +33,17 @@ function homeChange(
     : { kind: 'everything' }
 }
 
+/** Ошибка базы с её кодом и подсказкой: по ним приложение узнаёт, например, предел дома. */
+const backendError = (error: { message: string; code?: string; hint?: string }) =>
+  new BackendError(error.message, error.code, error.hint)
+
 function dataOrThrow<T>(result: { data: T | null; error: PostgrestError | null }): T {
-  if (result.error) throw new Error(result.error.message)
+  if (result.error) throw backendError(result.error)
   return result.data as T
 }
 
-function throwIfFailed(result: { error: { message: string } | null }): void {
-  if (result.error) throw new Error(result.error.message)
+function throwIfFailed(result: { error: { message: string; code?: string; hint?: string } | null }): void {
+  if (result.error) throw backendError(result.error)
 }
 
 function toUser(user: AuthUser): User {

@@ -208,6 +208,11 @@ export const vi: Messages = {
   'toast.feedbackSent': 'Cảm ơn bạn! Đã gửi góp ý',
   'toast.feedbackLimit': 'Hôm nay bạn đã gửi năm góp ý — hãy thử lại vào ngày mai',
   'toast.feedbackError': 'Không gửi được góp ý — hãy kiểm tra kết nối',
+  'limit.sections': 'Mỗi nhà có tối đa {count} khu vực',
+  'limit.products': 'Mỗi nhà có tối đa {count} món',
+  'limit.shopping_items': 'Danh sách mua có tối đa {count} mục thêm thủ công',
+  'limit.household_invites': 'Tối đa {count} liên kết còn hiệu lực — hãy thu hồi những liên kết không cần',
+  'limit.households': 'Bạn chỉ có thể sở hữu tối đa {count} nhà',
 
   'settings.demoLabel': 'Chế độ dùng thử',
   'settings.demoText':

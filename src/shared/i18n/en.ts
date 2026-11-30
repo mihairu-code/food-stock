@@ -216,6 +216,11 @@ export const en: Messages = {
   'toast.feedbackSent': 'Thank you! Your feedback has been sent',
   'toast.feedbackLimit': 'You’ve already sent five today — please try again tomorrow',
   'toast.feedbackError': 'Couldn’t send your feedback — check your connection',
+  'limit.sections': 'A home can have at most {count} sections',
+  'limit.products': 'A home can have at most {count} products',
+  'limit.shopping_items': 'The shopping list can have at most {count} items added by hand',
+  'limit.household_invites': 'At most {count} active links — revoke the ones you don’t need',
+  'limit.households': 'You can own at most {count} homes',
 
   'settings.demoLabel': 'Demo mode',
   'settings.demoText':

@@ -13,6 +13,7 @@ export type {
   SectionPatch,
   ShoppingItemPatch,
 } from './backend'
+export { BackendError, limitMessage } from './backendError'
 export { backend } from './currentBackend'
 export {
   placeProducts,
