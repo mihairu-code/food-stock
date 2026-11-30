@@ -392,7 +392,6 @@ const auditOf = (household: string) =>
     [household],
   )
 
-
 describe('ночная уборка просроченного (0015)', () => {
   it('удаляет просроченные билеты слияния, ссылки и записи журнала старше 90 дней, свежие оставляет', async () => {
     const owner = await newUser()
@@ -664,5 +663,24 @@ describe('автор строки (0020)', () => {
       )
       expect(item.created_by).toBe(owner.id)
     })
+  })
+})
+
+describe('права по умолчанию (0021)', () => {
+  it('новую функцию в public не вызовет никто, новую таблицу не прочитает гость без входа', async () => {
+    await db.exec(`
+      create function public.audit_probe() returns integer language sql as 'select 1';
+      create table public.audit_probe_table (id integer);
+    `)
+    try {
+      const [rights] = await rows(
+        `select has_function_privilege('anon', 'public.audit_probe()', 'execute') as anon_fn,
+                has_function_privilege('authenticated', 'public.audit_probe()', 'execute') as auth_fn,
+                has_table_privilege('anon', 'public.audit_probe_table', 'select') as anon_table`,
+      )
+      expect(rights).toEqual({ anon_fn: false, auth_fn: false, anon_table: false })
+    } finally {
+      await db.exec(`drop function public.audit_probe(); drop table public.audit_probe_table;`)
+    }
   })
 })
