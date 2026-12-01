@@ -97,7 +97,7 @@ describe('реестр окон', () => {
       ['tour-3', 3, 'tour'],
       ['tour-4', 4, 'tour'],
       ['tour-5', 5, 'tour'],
-      ['invite', 10, null],
+      ['invite', 10, 'offer'],
       ['feature-drag-products', 11, 'feature'],
       ['feature-drag-sections', 12, 'feature'],
       ['feature-search', 13, 'feature'],
