@@ -1,8 +1,11 @@
 import { StockDotSamples } from '@/entities/product'
+import { AppIconTiles } from '@/features/choose-app-icon'
 import { LANG_NAMES, LANGS, setLangSetting, useLang, useT, type LangSetting, type MessageKey } from '@/shared/i18n'
 import {
+  ACCENTS,
   BACKGROUNDS,
   DOT_PLACES,
+  setAccent,
   setBackground,
   setColorSafe,
   setDotPlace,
@@ -13,9 +16,8 @@ import {
   type DotPlace,
   type ThemeSetting,
 } from '@/shared/lib/appearance'
-import { SettingSelect, SettingsGroup, SettingToggle } from '@/shared/ui'
-import { AccentPicker } from './AccentPicker'
-import { AppIconPicker } from './AppIconPicker'
+import { isStandalone } from '@/shared/lib/device'
+import { RowText, SettingSelect, SettingsGroup, SettingToggle } from '@/shared/ui'
 
 const BACKGROUND_LABELS: Record<Background, MessageKey> = {
   koi: 'settings.backgroundKoi',
@@ -33,7 +35,7 @@ const DOT_PLACE_LABELS: Record<DotPlace, MessageKey> = {
 export function AppGroup() {
   const t = useT()
   const { setting } = useLang()
-  const { theme, background, colorSafe, dotPlace, minimal } = useAppearance()
+  const { theme, background, accent, colorSafe, dotPlace, minimal } = useAppearance()
 
   return (
     <SettingsGroup label={t('settings.groupApp')}>
@@ -72,7 +74,24 @@ export function AppGroup() {
           </option>
         ))}
       </SettingSelect>
-      <AccentPicker />
+      {/* Акцентный цвет: ряд кружков, каждый — своего оттенка. */}
+      <div className="setting-row accent-row">
+        <RowText title={t('settings.accent')} titleId="accent-label" />
+        <div className="swatches" role="radiogroup" aria-labelledby="accent-label">
+          {ACCENTS.map((option) => (
+            <button
+              key={option}
+              className="swatch"
+              type="button"
+              role="radio"
+              data-accent={option}
+              aria-checked={option === accent}
+              aria-label={t(`accent.${option}`)}
+              onClick={() => setAccent(option)}
+            />
+          ))}
+        </div>
+      </div>
       <SettingToggle
         id="color-safe"
         title={t('settings.colorSafe')}
@@ -104,7 +123,14 @@ export function AppGroup() {
         checked={minimal}
         onChange={setMinimal}
       />
-      <AppIconPicker />
+      {/* Иконка приложения — только в браузере: её берут в момент установки, а установленное
+          приложение сменить её не может (решение 0021). */}
+      {!isStandalone() && (
+        <div className="setting-row app-icon-row">
+          <RowText title={t('settings.appIcon')} meta={t('settings.appIconMeta')} titleId="app-icon-label" />
+          <AppIconTiles labelledBy="app-icon-label" />
+        </div>
+      )}
     </SettingsGroup>
   )
 }
