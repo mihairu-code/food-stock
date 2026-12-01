@@ -7,6 +7,7 @@ export const en: Messages = {
 
   'common.add': 'Add',
   'common.cancel': 'Cancel',
+  'common.yes': 'Yes',
   'common.save': 'Save',
   'common.create': 'Create',
   'common.delete': 'Delete',
@@ -433,6 +434,8 @@ export const en: Messages = {
   'confirm.removeMemberTitle': 'Remove this member?',
   'confirm.removeMemberText':
     '{name} will lose access to “{home}”. You can bring them back with a new link.',
+  'confirm.coachResetTitle': 'Getting started will begin again',
+  'confirm.coachResetText': 'Are you sure? The getting started windows will show again from the first step.',
   'confirm.leaveTitle': 'Leave “{home}”?',
   'confirm.leaveText': 'You’ll lose access to this home and its items. To come back, you’ll need a new invite link from a member.',
   'confirm.leave': 'Leave',

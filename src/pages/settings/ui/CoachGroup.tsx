@@ -2,7 +2,7 @@ import { useT } from '@/shared/i18n'
 import { setTipsEnabled, useTipsEnabled } from '@/shared/lib/coach/tips'
 import { restartTour } from '@/shared/lib/coach/tour'
 import { notify } from '@/shared/lib/toast'
-import { SettingRow, SettingsGroup, SettingToggle } from '@/shared/ui'
+import { openSheet, SettingRow, SettingsGroup, SettingToggle } from '@/shared/ui'
 
 /**
  * Обучение и советы. Обучение проходят все, один раз, поэтому переключателя у него нет —
@@ -12,9 +12,19 @@ export function CoachGroup() {
   const t = useT()
   const tips = useTipsEnabled()
 
+  // Нажать строку легко случайно, а пройденное обучение тогда начнётся с первого окна — переспрашиваем.
   function startAgain() {
-    restartTour()
-    notify('toast.coachReset')
+    openSheet({
+      type: 'confirm',
+      title: t('confirm.coachResetTitle'),
+      description: t('confirm.coachResetText'),
+      confirmLabel: t('common.yes'),
+      tone: 'plain',
+      onConfirm: () => {
+        restartTour()
+        notify('toast.coachReset')
+      },
+    })
   }
 
   return (

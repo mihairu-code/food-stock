@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.8.3 — 2026-12-01
+
+- Getting started: the spotlight follows its element while the window is open. On an
+  iPhone the swipe step lit the section heading above the product: freezing the page moved
+  the row, and the cutout stayed where it was measured.
+- "Go through getting started again" asks first: "Getting started will begin again. Are
+  you sure?" with Cancel and Yes. `ConfirmSheet` gets a plain (non-red) button for actions
+  that are only worth asking about.
+
 ## 1.8.2 — 2026-12-01
 
 - The koi appear after loading: while a loading screen is up the background is plain,
