@@ -184,6 +184,7 @@ export const ja: Messages = {
   'toast.addedToListFirstSafe': '「{name}」を買い物リストに追加しました。まだ家にあるので点は青です',
   'toast.coachReset': '使い方ガイドを最初から表示します',
   'toast.removedFromList': '「{name}」を買い物リストから外しました',
+  'toast.ranOutRemoved': '「{name}」を切らしたことにして、買い物リストから外しました',
   'toast.deleted': '「{name}」を削除しました',
   'toast.undo': '元に戻す',
   'toast.movedTo': '「{name}」を「{section}」に移動しました',

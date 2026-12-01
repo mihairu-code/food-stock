@@ -192,6 +192,7 @@ export const en: Messages = {
   'toast.addedToListFirstSafe': '“{name}” is on the shopping list. It’s still at home, so the dot is blue',
   'toast.coachReset': 'Getting started will begin again',
   'toast.removedFromList': '“{name}” removed from the shopping list',
+  'toast.ranOutRemoved': '“{name}” is out and off the shopping list',
   'toast.deleted': 'Deleted: “{name}”',
   'toast.undo': 'Undo',
   'toast.movedTo': '“{name}” is now in “{section}”',

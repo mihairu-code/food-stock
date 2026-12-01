@@ -133,7 +133,7 @@ describe('данные дома без отложенных удалений', (
     expect(withoutPendingRemovals(data, new Map())).toBe(data)
   })
 
-  it('удалённый продукт и позиция пропадают, убранный из покупок остаётся дома', () => {
+  it('удалённый продукт и позиция пропадают, убранный из покупок остаётся дома закончившимся', () => {
     const visible = withoutPendingRemovals(
       data,
       new Map([
@@ -144,7 +144,8 @@ describe('данные дома без отложенных удалений', (
       ] as const),
     )
     expect(visible.products.map((p) => [p.id, p.to_buy, p.is_available])).toEqual([
-      ['eggs', false, true],
+      // Убранный из покупок без покупки дома закончился.
+      ['eggs', false, false],
       ['cheese', false, true],
       // Купленный уходит из покупок и снова дома.
       ['rice', false, true],

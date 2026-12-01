@@ -248,6 +248,7 @@ export const ru = {
   'toast.addedToListFirstSafe': '«{name}» в покупках. Дома ещё есть, поэтому точка синяя',
   'toast.coachReset': 'Обучение начнётся сначала',
   'toast.removedFromList': '«{name}» убрано из покупок',
+  'toast.ranOutRemoved': '«{name}» закончилось и убрано из покупок',
   'toast.deleted': 'Удалено: «{name}»',
   'toast.undo': 'Вернуть',
   'toast.movedTo': '«{name}» теперь в «{section}»',

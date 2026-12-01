@@ -4,7 +4,7 @@ import { ACTION_TOAST_MS, dismissToastAction, toast, type ToastAction } from '@/
 import type { HomeData } from './homeDataRules'
 
 /**
- * Что убирается: продукт целиком, продукт только из покупок (дома он остаётся),
+ * Что убирается: продукт целиком, продукт только из покупок (дома он остаётся закончившимся),
  * купленный продукт (уходит из покупок и снова дома) или ручная позиция покупок.
  */
 export type RemovalKind = 'product' | 'from-list' | 'bought' | 'shopping-item'
@@ -126,7 +126,7 @@ export function withoutPendingRemovals(data: HomeData, hidden: ReadonlyMap<strin
       .filter((product) => hidden.get(product.id) !== 'product')
       .map((product) => {
         const kind = hidden.get(product.id)
-        if (kind === 'from-list') return { ...product, to_buy: false }
+        if (kind === 'from-list') return { ...product, is_available: false, to_buy: false }
         if (kind === 'bought') return { ...product, is_available: true, to_buy: false }
         return product
       }),

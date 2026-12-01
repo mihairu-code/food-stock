@@ -1,5 +1,5 @@
 import { useMemo } from 'react'
-import { PURCHASED, useSetProductState, withToBuy } from '@/entities/product'
+import { DROPPED_FROM_LIST, PURCHASED, useSetProductState } from '@/entities/product'
 import { useDeleteShoppingItem } from '@/entities/shopping-item'
 import { removeWithUndo, type Product, type ShoppingItem } from '@/shared/api'
 import { noteBought } from '@/shared/lib/coach/tips'
@@ -27,8 +27,9 @@ export interface ShoppingActions {
    */
   buyItem: (item: ShoppingItem, homeProduct: Product | undefined) => void
   /**
-   * Убрать из покупок, не покупая: сам продукт и его наличие остаются как были.
-   * Как и удаление ручной позиции, это можно вернуть из тоста.
+   * Убрать из покупок, не покупая: продукт остаётся дома, но отмечается закончившимся —
+   * иначе удаление ничем не отличалось бы от покупки. Можно вернуть из тоста.
+   * Триггер sync_to_buy не мешает: обе отметки приходят вместе.
    */
   dropProduct: (product: Product) => void
   /** Продукт дома правится той же шторкой, что и на главном экране. */
@@ -69,8 +70,8 @@ export function useShoppingActions(): ShoppingActions {
         removeWithUndo({
           id: product.id,
           kind: 'from-list',
-          commit: () => setStateAsync({ id: product.id, state: withToBuy(product, false) }),
-          message: 'toast.removedFromList',
+          commit: () => setStateAsync({ id: product.id, state: DROPPED_FROM_LIST }),
+          message: 'toast.ranOutRemoved',
           params: { name: product.name },
         })
       },

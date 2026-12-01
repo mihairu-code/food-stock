@@ -184,6 +184,7 @@ export const vi: Messages = {
   'toast.addedToListFirstSafe': 'Đã thêm “{name}” vào danh sách mua. Vẫn còn trong nhà nên chấm màu xanh dương',
   'toast.coachReset': 'Hướng dẫn sẽ bắt đầu lại',
   'toast.removedFromList': 'Đã bỏ “{name}” khỏi danh sách mua',
+  'toast.ranOutRemoved': '“{name}” đã hết và được bỏ khỏi danh sách mua',
   'toast.deleted': 'Đã xóa: “{name}”',
   'toast.undo': 'Hoàn tác',
   'toast.movedTo': '“{name}” đã chuyển sang “{section}”',

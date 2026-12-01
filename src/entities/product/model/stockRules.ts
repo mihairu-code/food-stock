@@ -32,3 +32,9 @@ export function withToBuy(product: ProductState, toBuy: boolean): ProductState {
 
 /** Продукт из списка покупок куплен: он дома, покупать больше не нужно. */
 export const PURCHASED: ProductState = { is_available: true, to_buy: false }
+
+/**
+ * Продукт убрали из покупок, не купив: раз его вычеркнули, а не отметили купленным,
+ * дома его нет. Иначе удаление ничем не отличалось бы от галочки «купил».
+ */
+export const DROPPED_FROM_LIST: ProductState = { is_available: false, to_buy: false }

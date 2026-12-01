@@ -32,7 +32,7 @@ easier, and a long swipe that deletes by itself is coming. There's no way to get
 - after sending, the record stays hidden until the response: the optimistic cache edit
   isn't instant, and the row would flash.
 
-"Remove from the list without buying" works the same way — the product stays at home.
+"Remove from the list without buying" works the same way — the product stays at home, marked as run out (since 1.8.4): otherwise removing would be no different from ticking it as bought.
 
 ## Consequences
 
