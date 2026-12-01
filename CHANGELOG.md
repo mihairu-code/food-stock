@@ -8,6 +8,8 @@
   left, "+" drops below the avatar; labels only when they fit (`useMenuFit`). The menu
   closes on outside tap, scroll, swipe, wheel and Escape (`useCloseOnOutside`). No more
   translucent layer that lit up the dark theme. Decision 0027 updated.
+- Data and privacy page: a back arrow to Settings; the arrow and language row sticks to
+  the top.
 
 ## 1.8.0 — unreleased
 
