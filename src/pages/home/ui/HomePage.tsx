@@ -1,8 +1,8 @@
 import { Plus } from 'lucide-react'
 import { useMemo } from 'react'
-import { inviteLink, useCreateInvite } from '@/entities/invite'
 import { useSortedSections } from '@/entities/section'
 import { useGoogleAvailable, useGoogleSignIn } from '@/features/account'
+import { useNewInviteLink } from '@/features/invite-member'
 import { matchProductsByName, normalizeQuery, SEARCH_MIN_PRODUCTS, useHomeSearch } from '@/features/home-search'
 import { useHomeCoach } from '@/features/tips'
 import { useHomeData } from '@/shared/api'
@@ -39,7 +39,7 @@ export function HomePage() {
   const { deleteProduct } = useProductActions()
   const googleAvailable = useGoogleAvailable()
   const { mutate: signIn } = useGoogleSignIn()
-  const { mutate: createInvite } = useCreateInvite()
+  const newInviteLink = useNewInviteLink()
   useHomeCoach({
     sections,
     products,
@@ -50,8 +50,7 @@ export function HomePage() {
     googleAvailable,
     signIn: () => signIn(),
     deleteProduct,
-    invite: () =>
-      createInvite(undefined, { onSuccess: (token) => openSheet({ type: 'invite-link', link: inviteLink(token) }) }),
+    invite: newInviteLink.create,
   })
 
   if (isLoading) return <StatusNote loading>{t('home.loading')}</StatusNote>

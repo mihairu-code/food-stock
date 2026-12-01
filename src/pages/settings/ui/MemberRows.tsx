@@ -1,8 +1,9 @@
-import { inviteLink, useCreateInvite, useInvites } from '@/entities/invite'
+import { useInvites } from '@/entities/invite'
 import { useMembers } from '@/entities/member'
+import { useNewInviteLink } from '@/features/invite-member'
 import { useT } from '@/shared/i18n'
 import { useSession } from '@/shared/session'
-import { openSheet, SettingRow } from '@/shared/ui'
+import { SettingRow } from '@/shared/ui'
 import { InviteRow } from './InviteRow'
 import { MemberRow } from './MemberRow'
 
@@ -15,7 +16,7 @@ export function MemberRows() {
   const { role } = useSession()
   const members = useMembers().data ?? []
   const invites = useInvites().data ?? []
-  const createInvite = useCreateInvite()
+  const newLink = useNewInviteLink()
   const isOwner = role === 'owner'
 
   return (
@@ -30,12 +31,8 @@ export function MemberRows() {
         <SettingRow
           title={t('invite.create')}
           meta={t('invite.createMeta')}
-          disabled={createInvite.isPending}
-          onClick={() =>
-            createInvite.mutate(undefined, {
-              onSuccess: (token) => openSheet({ type: 'invite-link', link: inviteLink(token) }),
-            })
-          }
+          disabled={newLink.pending}
+          onClick={newLink.create}
         />
       )}
     </>
