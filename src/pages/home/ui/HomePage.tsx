@@ -17,12 +17,6 @@ import { SectionBoard } from './SectionBoard'
 
 const addSection = () => openSheet({ type: 'add-section' })
 
-/** Название нового продукта из того, что искали: без лишних пробелов, с заглавной буквы. */
-const nameFromQuery = (query: string) => {
-  const name = query.trim().replace(/\s+/g, ' ')
-  return name.charAt(0).toLocaleUpperCase() + name.slice(1)
-}
-
 export function HomePage() {
   const t = useT()
   const { products, isLoading, isError } = useHomeData()
@@ -59,7 +53,10 @@ export function HomePage() {
   if (sections.length === 0) return <ReadySections />
 
   const atHome = products.filter((product) => product.is_available).length
-  const searchedName = nameFromQuery(search.query)
+  // Что набрали, без лишних пробелов: так это в тексте пустого поиска, а с заглавной
+  // буквы — в названии нового продукта.
+  const typed = search.query.trim().replace(/\s+/g, ' ')
+  const searchedName = typed.charAt(0).toLocaleUpperCase() + typed.slice(1)
 
   return (
     <>
@@ -75,7 +72,7 @@ export function HomePage() {
         <EmptyState
           emoji="🔍"
           title={t('search.emptyTitle')}
-          text={t('search.emptyText', { query: search.query.trim().replace(/\s+/g, ' ') })}
+          text={t('search.emptyText', { query: typed })}
         >
           <button
             className="btn"
