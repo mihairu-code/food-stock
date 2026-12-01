@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.8.4 — 2026-12-02
+
+- Install card on a computer: the toggle always reads "How to install on {device}" (Mac,
+  Windows or your computer), with or without the Install button. The lead names the device:
+  the Dock and Launchpad on a Mac, the Start menu and taskbar on Windows. The Install button
+  stays while the system window is open and goes after the answer (the browser event is
+  single-use); a new `beforeinstallprompt` brings it back.
+- Adding from a section ("+ Add an item to …") no longer asks for the section: the sheet
+  names it in the description. The header button, editing and adding from an empty search
+  keep the picker.
+- Removing a home product from the shopping list (swipe "Remove" or the cross) marks it as
+  run out: `{ is_available: false, to_buy: false }`. Before, an item still at home became
+  "at home", the same as ticking it as bought. The toast says it ran out and left the list.
+
 ## 1.8.3 — 2026-12-01
 
 - Getting started: the spotlight follows its element while the window is open. On an
