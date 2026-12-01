@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <title>Данные и приватность — Домашние запасы</title>
+    <title>Данные и приватность — Stockki</title>
     <meta name="description" content="Какие данные хранит приложение «Домашние запасы», где, сколько и как их удалить." />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <!-- Отдельная страница без скриптов: её открывают без входа, в том числе Google при
@@ -39,11 +39,24 @@
       main {
         max-width: 42rem;
         margin: 0 auto;
-        padding: calc(env(safe-area-inset-top, 0px) + 2rem) max(1rem, env(safe-area-inset-right, 0px)) 3rem
-          max(1rem, env(safe-area-inset-left, 0px));
+        padding: 0 max(1rem, env(safe-area-inset-right, 0px)) 3rem max(1rem, env(safe-area-inset-left, 0px));
       }
-      nav { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1.5rem; }
+      /* Строка со стрелкой и языками закреплена: приложение открывает страницу сразу на
+         разделе своего языка, и без этого стрелка оказалась бы за верхом экрана. */
+      nav {
+        position: sticky;
+        top: 0;
+        z-index: 1;
+        display: flex;
+        gap: 0.5rem;
+        padding: calc(env(safe-area-inset-top, 0px) + 0.75rem) 0 0.75rem;
+        background: var(--bg);
+      }
+      /* Языки в одну строку: на узком экране прокручиваются вбок, стрелка остаётся на месте. */
+      .langs { display: flex; gap: 0.5rem; margin-left: auto; overflow-x: auto; scrollbar-width: none; }
+      .langs::-webkit-scrollbar { display: none; }
       nav a {
+        flex: none;
         padding: 0.375rem 0.75rem;
         border: 1px solid var(--line);
         border-radius: 999px;
@@ -52,8 +65,16 @@
         text-decoration: none;
         font-size: 0.875rem;
       }
+      nav .back {
+        display: grid;
+        place-items: center;
+        width: 2.25rem;
+        height: 2.25rem;
+        padding: 0;
+      }
+      nav .back svg { width: 1.125rem; height: 1.125rem; }
       nav a:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-      section { padding: 1.5rem 0; border-top: 1px solid var(--line); scroll-margin-top: 1rem; }
+      section { padding: 1.5rem 0; border-top: 1px solid var(--line); scroll-margin-top: calc(env(safe-area-inset-top, 0px) + 4rem); }
       h1 { margin: 0 0 0.25rem; font-size: 1.625rem; line-height: 1.25; letter-spacing: -0.02em; text-wrap: balance; }
       h2 { margin: 1.5rem 0 0.5rem; font-size: 1.125rem; }
       p, li { max-width: 65ch; }
@@ -66,15 +87,23 @@
   <body>
     <main>
       <nav aria-label="Язык · Language">
-        <a href="#ru" hreflang="ru">Русский</a>
-        <a href="#en" hreflang="en">English</a>
-        <a href="#ja" hreflang="ja">日本語</a>
-        <a href="#vi" hreflang="vi">Tiếng Việt</a>
+        <!-- Стрелка назад: в установленном приложении страница открывается поверх него, и
+             без стрелки вернуться можно было только свайпом. Скриптов нет, поэтому это ссылка
+             в настройки, откуда страницу и открывают. -->
+        <a class="back" href="/settings" aria-label="Назад · Back · 戻る · Quay lại">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5" /><path d="m12 19-7-7 7-7" /></svg>
+        </a>
+        <div class="langs">
+          <a href="#ru" hreflang="ru">Русский</a>
+          <a href="#en" hreflang="en">English</a>
+          <a href="#ja" hreflang="ja">日本語</a>
+          <a href="#vi" hreflang="vi">Tiếng Việt</a>
+        </div>
       </nav>
 
       <section id="ru" lang="ru">
         <h1>Данные и приватность</h1>
-        <p class="updated">«Домашние запасы» · stockki.vercel.app · обновлено 1 декабря 2026</p>
+        <p class="updated">Stockki · «Домашние запасы» · stockki.vercel.app · обновлено 1 декабря 2026</p>
 
         <h2>Кто отвечает</h2>
         <p>
@@ -134,7 +163,7 @@
 
       <section id="en" lang="en">
         <h1>Data and privacy</h1>
-        <p class="updated">Home Stock · stockki.vercel.app · updated December 1, 2026</p>
+        <p class="updated">Stockki · Home Stock · stockki.vercel.app · updated December 1, 2026</p>
 
         <h2>Who is responsible</h2>
         <p>
@@ -195,7 +224,7 @@
 
       <section id="ja" lang="ja">
         <h1>データとプライバシー</h1>
-        <p class="updated">おうちストック · stockki.vercel.app · 2026年12月1日更新</p>
+        <p class="updated">Stockki · おうちストック · stockki.vercel.app · 2026年12月1日更新</p>
 
         <h2>運営者</h2>
         <p>
@@ -241,7 +270,7 @@
 
       <section id="vi" lang="vi">
         <h1>Dữ liệu và quyền riêng tư</h1>
-        <p class="updated">Kho Nhà · stockki.vercel.app · cập nhật ngày 1 tháng 12 năm 2026</p>
+        <p class="updated">Stockki · Kho Nhà · stockki.vercel.app · cập nhật ngày 1 tháng 12 năm 2026</p>
 
         <h2>Ai chịu trách nhiệm</h2>
         <p>

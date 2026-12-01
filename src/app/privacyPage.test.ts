@@ -16,6 +16,10 @@ describe('страница «Данные и приватность»', () => {
     expect(page).not.toMatch(/<script/i)
   })
 
+  it('стрелка назад ведёт в настройки приложения', () => {
+    expect(page).toContain('<a class="back" href="/settings"')
+  })
+
   it('адрес /privacy ведёт на неё раньше, чем всё остальное уходит в приложение', () => {
     const { rewrites } = JSON.parse(readFileSync(join(ROOT, 'vercel.json'), 'utf8')) as {
       rewrites: { source: string; destination: string }[]
