@@ -91,6 +91,7 @@ export const vi: Messages = {
   'homeMenu.close': 'Đóng menu nhà',
   'homeMenu.label': 'Các nhà khác',
   'homeMenu.add': 'Nhà mới',
+  'homeMenu.addShort': 'Tạo',
   'leave.heirLabel': 'Ai sẽ làm chủ nhà',
   'leave.longest': 'Ở trong nhà lâu nhất',
 

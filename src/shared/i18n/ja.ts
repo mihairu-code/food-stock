@@ -91,6 +91,7 @@ export const ja: Messages = {
   'homeMenu.close': '家のメニューを閉じる',
   'homeMenu.label': 'ほかの家',
   'homeMenu.add': '新しい家',
+  'homeMenu.addShort': '作成',
   'leave.heirLabel': '次のオーナー',
   'leave.longest': 'いちばん長くいるメンバー',
 

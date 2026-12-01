@@ -93,6 +93,7 @@ export const en: Messages = {
   'homeMenu.close': 'Close the homes menu',
   'homeMenu.label': 'Other homes',
   'homeMenu.add': 'New home',
+  'homeMenu.addShort': 'Create',
   'leave.heirLabel': 'Who becomes the owner',
   'leave.longest': 'Longest in the home',
 

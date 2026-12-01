@@ -129,6 +129,7 @@ export const ru = {
   'homeMenu.close': 'Закрыть меню домов',
   'homeMenu.label': 'Другие дома',
   'homeMenu.add': 'Новый дом',
+  'homeMenu.addShort': 'Создать',
   'leave.heirLabel': 'Кто станет владельцем',
   'leave.longest': 'В доме дольше всех',
 
