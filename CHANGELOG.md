@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.8.1 — unreleased
+## 1.8.1 — 2026-12-01
 
 - Header: the screen heading on the left (the home's name on the main screen), the home
   avatar on the right; "N members" above, or "Home · N members" on other tabs.
@@ -16,7 +16,7 @@
 - An about page (`/about`, four languages, no scripts) as the Google consent screen home
   page, named Stockki; the Search Console verification file.
 
-## 1.8.0 — unreleased
+## 1.8.0 — 2026-12-01
 
 - Removing an extra home and a homes menu — decision 0027. Migration `0022`:
   `delete_household` (owner only; the audit log records it through the 0016 triggers) and
@@ -30,7 +30,7 @@
   screen readers only.
 - A neutral toast when a home leaves the list; a `tip-homes` tip on the avatar.
 
-## 1.7.0 — unreleased
+## 1.7.0 — 2026-12-01
 
 - Hardening before the launch — decision 0026. Migrations `0015`–`0021`: nightly cleanup of
   expired merge tickets and links, `private.audit_log` (ids and times, 90 days), limits
@@ -46,7 +46,7 @@
 - Limit toasts instead of "couldn't save" (`BackendError`, `limitMessage`).
 - CSP `connect-src` narrowed to the app's Supabase project; patch updates of packages.
 
-## 1.6.0 — unreleased
+## 1.6.0 — 2026-11-30
 
 - The koi pond: five pixel koi (kohaku, tancho, sanke, showa, ogon) swim under the
   content on every screen — `shared/lib/pond` (flock, raster, painting, frame loop),
@@ -64,7 +64,7 @@
 - Swiping a row with a mouse leaves its buttons open again: the click a mouse sends after
   the drag no longer closes the row it just opened (`SwipeRow`, `onClickCapture`).
 
-## 1.5.1 — unreleased
+## 1.5.1 — 2026-11-29
 
 - A field error focuses the field at once in the tap handler (the iPhone keyboard opens),
   cursor at the end; the invite link is selected whole (`useFieldError`, `fieldFocus`).
@@ -78,7 +78,7 @@
 - The root font is capped so 16rem always fit across the screen: a large browser font
   no longer pushes the header and sheet buttons past the edge on narrow phones.
 
-## 1.5.0 — unreleased
+## 1.5.0 — 2026-11-29
 
 - Feedback in the settings: "Report a problem" opens `FeedbackSheet` — bug (default) or
   idea, a message, an optional contact, and the snapshot that goes with it shown before
@@ -87,11 +87,11 @@
 - "Version 1.5.0" in the settings: `package.json` carries the version, `APP_VERSION`
   comes from it at build time, a test keeps it equal to the top of this changelog.
 
-## 1.4.2 — unreleased
+## 1.4.2 — 2026-11-28
 
 - The tip about dragging items comes from seven items instead of three.
 
-## 1.4.1 — unreleased
+## 1.4.1 — 2026-11-28
 
 - Hint windows bring their element to the middle of the screen at once, on open and on
   every "Next" (the smooth scroll didn't finish on iPhones and left the window off screen).
@@ -99,7 +99,7 @@
   collapsed sections are a shared store.
 - A finished tour stays finished even if a later version has fewer steps.
 
-## 1.4.0 — unreleased
+## 1.4.0 — 2026-11-28
 
 - Getting started: five spotlight windows in a row (`CoachHost`, `CoachWindow` on
   `<dialog>`, `placeCoach`, `tour.ts`) — add an item; the item, the plus and the Shopping
@@ -114,13 +114,13 @@
   "How to mark", "Smart list" and account paragraphs are removed; the first plus gets a
   longer toast about the orange dot, once.
 
-## 1.3.2 — unreleased
+## 1.3.2 — 2026-11-27
 
 - Splash in `index.html`: the theme background and a loading picture show before the
   app's script arrives; the first full-screen loading note continues it without a pause.
 - The loading picture is random each time (fridge, shelves, list), never twice in a row.
 
-## 1.3.1 — unreleased
+## 1.3.1 — 2026-11-27
 
 - "Leave home" in the settings (`public.leave_household`, migration `0013`, decision 0022);
   the longest-standing member becomes the owner; a lone member can't leave.
@@ -132,7 +132,7 @@
 - Loading pictures in `StatusNote` (fridge, shelves, list), shown after 300 ms.
 - `localStorage` access wrapped in `try`; collapsed sections forget deleted ones.
 
-## 1.3.0 — unreleased
+## 1.3.0 — 2026-11-23
 
 - No more staple / one-off products: anything that runs out goes on the shopping list
   by itself; the "keep at home" checkboxes, `StapleCheckbox` and the staple / one-off
@@ -146,7 +146,7 @@
   picker only in a browser; "Copy app link" removed; `features/choose-app-icon`,
   `isStandalone()`.
 
-## 1.2.0 — unreleased
+## 1.2.0 — 2026-11-23
 
 - Home search: a round search button right of the tab bar (Home, 20+ products) stretches
   into a field above the keyboard; `ё` = `е`, Latin diacritics ignored, highlighted
@@ -154,7 +154,7 @@
 - Tab buttons sized from the app column (44px to 3.625rem), so the row fits at any width
   and browser font; `data-keyboard-anchor` in `keyboard.ts`.
 
-## 1.1.0 — unreleased
+## 1.1.0 — 2026-11-23
 
 - Orange stock dot for products still at home but on the shopping list ("Still home · on
   the list"), on Home and in the shopping list; `stockState`, `data-stock`.
