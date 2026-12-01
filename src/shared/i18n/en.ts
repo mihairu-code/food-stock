@@ -354,17 +354,20 @@ export const en: Messages = {
     'Keep going right here in the browser — everything works. Or add the app to your Home Screen: it opens with one tap, full screen, without the address bar.',
   'install.leadAndroid':
     'Keep going right here in the browser — everything works. Or install the app on your home screen: it opens with one tap, full screen, without the address bar.',
-  'install.leadDesktop':
-    'Keep going right here in the browser — everything works. Or install the app on your computer: it opens in its own window and never gets lost among tabs.',
+  'install.leadMac':
+    'Keep going right here in the browser — everything works. Or install the app on your Mac: it shows up in the Dock and Launchpad and opens like a regular app, without tabs or the address bar.',
+  'install.leadWindows':
+    'Keep going right here in the browser — everything works. Or install the app on Windows: it shows up in the Start menu and on the taskbar and opens like a regular app, without tabs or the address bar.',
+  'install.leadComputer':
+    'Keep going right here in the browser — everything works. Or install the app on your computer: it opens like a regular app, without tabs or the address bar.',
   'install.leadNone':
     'Keep going right here in the browser — everything works. This browser can’t install sites as apps; to do that, open the link in Chrome or Edge.',
   'install.button': 'Install the app',
-  'install.manual': 'How to install manually',
   'install.howTo': 'How to install on {device}',
   'install.device.iphone': 'iPhone',
   'install.device.ipad': 'iPad',
   'install.device.android': 'Android',
-  'install.device.windows': 'your computer',
+  'install.device.windows': 'Windows',
   'install.device.mac': 'Mac',
   'install.device.computer': 'your computer',
   'install.ios1':

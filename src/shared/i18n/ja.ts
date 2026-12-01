@@ -346,17 +346,20 @@ export const ja: Messages = {
     'このままブラウザで使えます。ホーム画面に追加すると、ワンタップで、アドレスバーなしの全画面で開けます。',
   'install.leadAndroid':
     'このままブラウザで使えます。ホーム画面にインストールすると、ワンタップで、アドレスバーなしの全画面で開けます。',
-  'install.leadDesktop':
-    'このままブラウザで使えます。パソコンにインストールすると専用のウインドウで開き、タブの中で見失いません。',
+  'install.leadMac':
+    'このままブラウザで使えます。Mac にインストールすると Dock と Launchpad に表示され、タブやアドレスバーのない普通のアプリとして開けます。',
+  'install.leadWindows':
+    'このままブラウザで使えます。Windows にインストールするとスタートメニューとタスクバーに表示され、タブやアドレスバーのない普通のアプリとして開けます。',
+  'install.leadComputer':
+    'このままブラウザで使えます。パソコンにインストールすると、タブやアドレスバーのない普通のアプリとして開けます。',
   'install.leadNone':
     'このままブラウザで使えます。このブラウザはサイトをアプリとしてインストールできません。インストールするには Chrome か Edge でリンクを開いてください。',
   'install.button': 'アプリをインストール',
-  'install.manual': '手動でインストールする方法',
   'install.howTo': '{device}にインストールする方法',
   'install.device.iphone': 'iPhone',
   'install.device.ipad': 'iPad',
   'install.device.android': 'Android',
-  'install.device.windows': 'パソコン',
+  'install.device.windows': 'Windows',
   'install.device.mac': 'Mac',
   'install.device.computer': 'パソコン',
   'install.ios1':

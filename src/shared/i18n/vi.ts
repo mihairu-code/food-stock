@@ -346,17 +346,20 @@ export const vi: Messages = {
     'Bạn có thể tiếp tục ngay trong trình duyệt — mọi thứ đều hoạt động. Hoặc thêm ứng dụng vào Màn hình chính: mở bằng một chạm, toàn màn hình, không có thanh địa chỉ.',
   'install.leadAndroid':
     'Bạn có thể tiếp tục ngay trong trình duyệt — mọi thứ đều hoạt động. Hoặc cài ứng dụng lên màn hình chính: mở bằng một chạm, toàn màn hình, không có thanh địa chỉ.',
-  'install.leadDesktop':
-    'Bạn có thể tiếp tục ngay trong trình duyệt — mọi thứ đều hoạt động. Hoặc cài ứng dụng lên máy tính: nó mở trong cửa sổ riêng và không bị lẫn giữa các thẻ.',
+  'install.leadMac':
+    'Bạn có thể tiếp tục ngay trong trình duyệt — mọi thứ đều hoạt động. Hoặc cài ứng dụng lên Mac: nó sẽ xuất hiện trong Dock và Launchpad, mở như một ứng dụng bình thường, không có thẻ hay thanh địa chỉ.',
+  'install.leadWindows':
+    'Bạn có thể tiếp tục ngay trong trình duyệt — mọi thứ đều hoạt động. Hoặc cài ứng dụng lên Windows: nó sẽ xuất hiện trong menu Start và trên thanh tác vụ, mở như một ứng dụng bình thường, không có thẻ hay thanh địa chỉ.',
+  'install.leadComputer':
+    'Bạn có thể tiếp tục ngay trong trình duyệt — mọi thứ đều hoạt động. Hoặc cài ứng dụng lên máy tính: nó sẽ mở như một ứng dụng bình thường, không có thẻ hay thanh địa chỉ.',
   'install.leadNone':
     'Bạn có thể tiếp tục ngay trong trình duyệt — mọi thứ đều hoạt động. Trình duyệt này không cài được trang web thành ứng dụng; để cài, hãy mở liên kết trong Chrome hoặc Edge.',
   'install.button': 'Cài đặt ứng dụng',
-  'install.manual': 'Cách cài đặt thủ công',
   'install.howTo': 'Cách cài đặt trên {device}',
   'install.device.iphone': 'iPhone',
   'install.device.ipad': 'iPad',
   'install.device.android': 'Android',
-  'install.device.windows': 'máy tính',
+  'install.device.windows': 'Windows',
   'install.device.mac': 'Mac',
   'install.device.computer': 'máy tính',
   'install.ios1':
