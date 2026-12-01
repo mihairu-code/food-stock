@@ -1,7 +1,6 @@
 import { stockState } from '@/entities/product'
 import type { Product, Section } from '@/shared/api'
-
-const DAY_MS = 24 * 60 * 60 * 1000
+import { DAY_MS } from '@/shared/lib/time'
 
 /** Советы — про привычки, поэтому начинаются не раньше третьего дня: сначала обучение. */
 export const TIPS_FROM_DAY = 3

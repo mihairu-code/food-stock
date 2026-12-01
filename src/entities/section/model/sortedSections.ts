@@ -1,6 +1,6 @@
 import { useMemo } from 'react'
 import { useHomeData, type Section } from '@/shared/api'
-import { compareTimes } from '@/shared/lib/compareTimes'
+import { compareTimes } from '@/shared/lib/time'
 
 /** Разделы в порядке показа: по месту, которое им дали перетаскиванием, затем по времени создания. */
 export function sortSections(sections: Section[]): Section[] {

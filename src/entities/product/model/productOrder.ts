@@ -1,5 +1,5 @@
 import type { Product } from '@/shared/api'
-import { compareTimes } from '@/shared/lib/compareTimes'
+import { compareTimes } from '@/shared/lib/time'
 import { findNamed } from '@/shared/lib/sameName'
 
 /** Продукты, которые переставляли, идут по своим местам; остальные — после них, по времени добавления. */

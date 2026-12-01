@@ -4,6 +4,7 @@ import { removeWithUndo, type Product } from '@/shared/api'
 import { useAppearance } from '@/shared/lib/appearance'
 import { isCoachSeen, markCoachSeen } from '@/shared/lib/coach/coach'
 import { noteMarkedOut, noteOneOffDeleted } from '@/shared/lib/coach/tips'
+import { DAY_MS } from '@/shared/lib/time'
 import { notify } from '@/shared/lib/toast'
 import { openSheet } from '@/shared/ui'
 
@@ -11,7 +12,6 @@ import { openSheet } from '@/shared/ui'
 const FIRST_PLUS_TOAST = 'first-plus-toast'
 /** Продукт удалили меньше чем через неделю после добавления — похоже на разовую покупку (совет 1). */
 const ONE_OFF_DAYS = 7
-const DAY_MS = 24 * 60 * 60 * 1000
 
 export interface ProductActions {
   /** Нажатие на иконку: продукт закончился или снова дома. */

@@ -1,8 +1,8 @@
 import { readStored, writeStored } from '../storage'
+import { DAY_MS } from '../time'
 
 /** Когда приложение впервые открыли на этом устройстве — запасная точка отсчёта без аккаунта. */
 const FIRST_SEEN_KEY = 'home-stock:first-seen'
-const DAY_MS = 24 * 60 * 60 * 1000
 
 /** Без хранилища человек каждый раз новый. */
 function deviceFirstSeen(): number {

@@ -1,4 +1,5 @@
 import { createStore, useStore } from '../store'
+import { DAY_MS } from '../time'
 import { readStored, writeStored } from '../storage'
 
 /** Какие окна подсказок и советов уже показаны на этом устройстве. */
@@ -7,7 +8,6 @@ const SEEN_KEY = 'home-stock:coach-seen'
 const SNOOZED_KEY = 'home-stock:coach-snoozed'
 /** Когда показан последний совет. */
 const LAST_TIP_KEY = 'home-stock:tip-last'
-const DAY_MS = 24 * 60 * 60 * 1000
 /**
  * Окно, повод для которого был ещё до закрытия прошлого (накопились, пока приложение было
  * закрыто, или человека позвали в заполненный дом), ждёт после прошлого окна столько.
