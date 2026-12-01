@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { rememberInviteToken } from '@/entities/invite'
 import { backend } from '@/shared/api'
 import { useT } from '@/shared/i18n'
-import { currentInstallTarget, type InstallTarget } from '@/shared/lib/install/install'
+import { currentInstallTarget } from '@/shared/lib/install/install'
 import { notify } from '@/shared/lib/toast'
 import { AuthScreen } from '@/shared/ui'
 import { InstallCard } from './InstallCard'
@@ -10,16 +10,14 @@ import { InstallCard } from './InstallCard'
 interface WelcomeProps {
   invited: boolean
   onContinue: () => void
-  /** Под какое устройство показать установку; по умолчанию — под это. null — не показывать. */
-  install?: InstallTarget | null
 }
 
 /** Первое знакомство: войти через Google или начать без аккаунта, а заодно — поставить приложение. */
-export function WelcomePage({ invited, onContinue, install: installOverride }: WelcomeProps) {
+export function WelcomePage({ invited, onContinue }: WelcomeProps) {
   const t = useT()
   const [busy, setBusy] = useState(false)
-  const [deviceInstall] = useState(currentInstallTarget)
-  const install = installOverride === undefined ? deviceInstall : installOverride
+  // Под какое устройство показать установку; null — уже установлено, показывать нечего.
+  const [install] = useState(currentInstallTarget)
 
   function signIn() {
     setBusy(true)
