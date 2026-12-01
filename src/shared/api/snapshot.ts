@@ -1,4 +1,5 @@
 import { queryClient } from './queryClient'
+import { readStoredJson, writeStored } from '@/shared/lib/storage'
 
 /**
  * Снимок последних загруженных данных дома. При запуске приложение сразу показывает
@@ -30,21 +31,11 @@ function isSaved(key: QueryKey, data: unknown): boolean {
 }
 
 function read(): Snapshot | null {
-  try {
-    const snapshot = JSON.parse(localStorage.getItem(KEY) ?? 'null') as Snapshot | null
-    return snapshot?.version === VERSION && Array.isArray(snapshot.queries) ? snapshot : null
-  } catch {
-    return null
-  }
+  const snapshot = readStoredJson(KEY) as Snapshot | null
+  return snapshot?.version === VERSION && Array.isArray(snapshot.queries) ? snapshot : null
 }
 
-function remove(): void {
-  try {
-    localStorage.removeItem(KEY)
-  } catch {
-    // хранилище недоступно — стирать нечего
-  }
-}
+const remove = () => writeStored(KEY, null)
 
 function save(): void {
   // Пока свои правки летят на сервер, в кэше лежит оптимистичное состояние;
@@ -55,11 +46,8 @@ function save(): void {
     .getAll()
     .filter((query) => isSaved(query.queryKey, query.state.data))
     .map((query): Snapshot['queries'][number] => [query.queryKey, query.state.data])
-  try {
-    localStorage.setItem(KEY, JSON.stringify({ version: VERSION, userId: owner, queries } satisfies Snapshot))
-  } catch {
-    // хранилище переполнено или недоступно — следующий запуск просто начнётся с загрузки
-  }
+  // Хранилище переполнено или недоступно — следующий запуск просто начнётся с загрузки.
+  writeStored(KEY, JSON.stringify({ version: VERSION, userId: owner, queries } satisfies Snapshot))
 }
 
 /**

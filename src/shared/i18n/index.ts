@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from 'react'
+import { readStored, writeStored } from '@/shared/lib/storage'
 import { en } from './en'
 import { ja } from './ja'
 import { ru, type Messages } from './ru'
@@ -62,12 +63,8 @@ export function format(lang: Lang, key: MessageKey, params?: Params): string {
 }
 
 function readSetting(): LangSetting {
-  try {
-    const saved = localStorage.getItem(STORAGE_KEY)
-    return isLang(saved) ? saved : 'auto'
-  } catch {
-    return 'auto'
-  }
+  const saved = readStored(STORAGE_KEY)
+  return isLang(saved) ? saved : 'auto'
 }
 
 function deviceLang(): Lang {
@@ -100,12 +97,7 @@ export const getLangSetting = (): LangSetting => setting
 export function setLangSetting(next: LangSetting): void {
   setting = next
   lang = next === 'auto' ? deviceLang() : next
-  try {
-    if (next === 'auto') localStorage.removeItem(STORAGE_KEY)
-    else localStorage.setItem(STORAGE_KEY, next)
-  } catch {
-    // хранилище недоступно — язык действует до перезагрузки
-  }
+  writeStored(STORAGE_KEY, next === 'auto' ? null : next)
   applyToDocument()
   for (const listener of listeners) listener()
 }

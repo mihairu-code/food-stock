@@ -1,4 +1,5 @@
 import { APP_ICONS, appIconFiles, DEFAULT_APP_ICON, type AppIcon } from './appIcons'
+import { readStored, writeStored } from './storage'
 import { createStore, useStore } from './store'
 
 /** 'auto' — тема берётся из настроек устройства. */
@@ -47,42 +48,21 @@ const BACKGROUND_KEY = 'home-stock:background'
 
 const systemDark = window.matchMedia('(prefers-color-scheme: dark)')
 
+/** Без хранилища — оформление по умолчанию. */
 function read(): Appearance {
-  let theme: string | null = null
-  let accent: string | null = null
-  let icon: string | null = null
-  let colorSafe: string | null = null
-  let dotPlace: string | null = null
-  let minimal: string | null = null
-  let background: string | null = null
-  try {
-    theme = localStorage.getItem(THEME_KEY)
-    accent = localStorage.getItem(ACCENT_KEY)
-    icon = localStorage.getItem(ICON_KEY)
-    colorSafe = localStorage.getItem(COLOR_SAFE_KEY)
-    dotPlace = localStorage.getItem(DOT_PLACE_KEY)
-    minimal = localStorage.getItem(MINIMAL_KEY)
-    background = localStorage.getItem(BACKGROUND_KEY)
-  } catch {
-    // хранилище недоступно — оформление по умолчанию
-  }
+  const theme = readStored(THEME_KEY)
+  const accent = readStored(ACCENT_KEY)
+  const icon = readStored(ICON_KEY)
+  const dotPlace = readStored(DOT_PLACE_KEY)
+  const background = readStored(BACKGROUND_KEY)
   return {
     theme: theme === 'light' || theme === 'dark' ? theme : 'auto',
     accent: ACCENTS.includes(accent as Accent) ? (accent as Accent) : 'green',
     icon: APP_ICONS.includes(icon as AppIcon) ? (icon as AppIcon) : DEFAULT_APP_ICON,
-    colorSafe: colorSafe === 'on',
+    colorSafe: readStored(COLOR_SAFE_KEY) === 'on',
     dotPlace: DOT_PLACES.includes(dotPlace as DotPlace) ? (dotPlace as DotPlace) : 'icon-right',
-    minimal: minimal === 'on',
+    minimal: readStored(MINIMAL_KEY) === 'on',
     background: BACKGROUNDS.includes(background as Background) ? (background as Background) : 'koi',
-  }
-}
-
-function save(key: string, value: string | null): void {
-  try {
-    if (value === null) localStorage.removeItem(key)
-    else localStorage.setItem(key, value)
-  } catch {
-    // хранилище недоступно — выбор действует до перезагрузки
   }
 }
 
@@ -133,44 +113,44 @@ export function startAppearance(): void {
 }
 
 export function setTheme(theme: ThemeSetting): void {
-  save(THEME_KEY, theme === 'auto' ? null : theme)
+  writeStored(THEME_KEY, theme === 'auto' ? null : theme)
   store.set({ ...store.get(), theme })
   apply()
 }
 
 export function setAccent(accent: Accent): void {
-  save(ACCENT_KEY, accent === 'green' ? null : accent)
+  writeStored(ACCENT_KEY, accent === 'green' ? null : accent)
   store.set({ ...store.get(), accent })
   apply()
 }
 
 export function setAppIcon(icon: AppIcon): void {
-  save(ICON_KEY, icon === DEFAULT_APP_ICON ? null : icon)
+  writeStored(ICON_KEY, icon === DEFAULT_APP_ICON ? null : icon)
   store.set({ ...store.get(), icon })
   apply()
 }
 
 export function setColorSafe(colorSafe: boolean): void {
-  save(COLOR_SAFE_KEY, colorSafe ? 'on' : null)
+  writeStored(COLOR_SAFE_KEY, colorSafe ? 'on' : null)
   store.set({ ...store.get(), colorSafe })
   apply()
 }
 
 export function setDotPlace(dotPlace: DotPlace): void {
-  save(DOT_PLACE_KEY, dotPlace === 'icon-right' ? null : dotPlace)
+  writeStored(DOT_PLACE_KEY, dotPlace === 'icon-right' ? null : dotPlace)
   store.set({ ...store.get(), dotPlace })
   apply()
 }
 
 export function setMinimal(minimal: boolean): void {
-  save(MINIMAL_KEY, minimal ? 'on' : null)
+  writeStored(MINIMAL_KEY, minimal ? 'on' : null)
   store.set({ ...store.get(), minimal })
   apply()
 }
 
 /** Действует сразу: точки показывает CSS, пруд — KoiPond, который появляется только при карпах. */
 export function setBackground(background: Background): void {
-  save(BACKGROUND_KEY, background === 'koi' ? null : background)
+  writeStored(BACKGROUND_KEY, background === 'koi' ? null : background)
   store.set({ ...store.get(), background })
   apply()
 }

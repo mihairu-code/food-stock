@@ -1,4 +1,5 @@
 import { createStore, useStore } from '../store'
+import { readStored, writeStored } from '../storage'
 
 /** Какие окна подсказок и советов уже показаны на этом устройстве. */
 const SEEN_KEY = 'home-stock:coach-seen'
@@ -99,22 +100,6 @@ export function parseSnoozed(raw: string | null): Record<string, number> {
   }
 }
 
-function readItem(key: string): string | null {
-  try {
-    return localStorage.getItem(key)
-  } catch {
-    return null
-  }
-}
-
-function writeItem(key: string, value: string): void {
-  try {
-    localStorage.setItem(key, value)
-  } catch {
-    // хранилище недоступно — окно или совет покажутся снова после перезагрузки, это не страшно
-  }
-}
-
 export interface CoachPick {
   candidate: CoachCandidate | null
   /** Когда спросить снова, если сейчас показать нечего, но кто-то ждёт паузы. */
@@ -149,10 +134,10 @@ export function pickCoach(candidates: readonly CoachCandidate[], memory: CoachMe
 }
 
 const candidates = createStore<readonly CoachCandidate[]>([])
-const seen = createStore<ReadonlySet<string>>(new Set(parseSeen(readItem(SEEN_KEY))))
+const seen = createStore<ReadonlySet<string>>(new Set(parseSeen(readStored(SEEN_KEY))))
 const active = createStore<CoachRequest | null>(null)
-let snoozed = parseSnoozed(readItem(SNOOZED_KEY))
-let lastTipAt = Number(readItem(LAST_TIP_KEY)) || 0
+let snoozed = parseSnoozed(readStored(SNOOZED_KEY))
+let lastTipAt = Number(readStored(LAST_TIP_KEY)) || 0
 let lastClosedAt = 0
 
 /** Экран говорит: повод для окна есть. Повторный вызов обновляет тексты, но не время повода. */
@@ -195,14 +180,14 @@ export function finishCoach(id: string, { seen: wasSeen }: { seen: boolean }): v
   if (wasSeen && request.kind !== 'tour') {
     if (request.repeatDays) {
       snoozed = { ...snoozed, [id]: now + request.repeatDays * DAY_MS }
-      writeItem(SNOOZED_KEY, JSON.stringify(snoozed))
+      writeStored(SNOOZED_KEY, JSON.stringify(snoozed))
     } else {
       markCoachSeen(id)
     }
   }
   if (wasSeen && request.kind === 'tip') {
     lastTipAt = now
-    writeItem(LAST_TIP_KEY, String(now))
+    writeStored(LAST_TIP_KEY, String(now))
   }
   lastClosedAt = now
   active.set(null)
@@ -217,7 +202,7 @@ export function markCoachSeen(id: string): void {
   if (seen.get().has(id)) return
   const next = new Set(seen.get()).add(id)
   seen.set(next)
-  writeItem(SEEN_KEY, JSON.stringify([...next]))
+  writeStored(SEEN_KEY, JSON.stringify([...next]))
 }
 
 export const isCoachSeen = (id: string): boolean => seen.get().has(id)

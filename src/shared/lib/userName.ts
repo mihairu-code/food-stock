@@ -1,3 +1,5 @@
+import { readStored, writeStored } from './storage'
+
 /** Имя пользователя помнится на устройстве, чтобы подставлять его в новые дома. */
 const NAME_KEY = 'home-stock:name'
 
@@ -6,18 +8,7 @@ export function firstName(name: string | null): string {
   return name?.trim().split(/\s+/)[0] ?? ''
 }
 
-export function savedName(): string {
-  try {
-    return localStorage.getItem(NAME_KEY) ?? ''
-  } catch {
-    return ''
-  }
-}
+export const savedName = (): string => readStored(NAME_KEY) ?? ''
 
-export function saveName(name: string): void {
-  try {
-    localStorage.setItem(NAME_KEY, name)
-  } catch {
-    // хранилище недоступно — имя уже записано в дом, на устройстве его просто не будет
-  }
-}
+/** Без хранилища имя всё равно записано в дом — на устройстве его просто не будет. */
+export const saveName = (name: string): void => writeStored(NAME_KEY, name)
