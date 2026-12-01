@@ -30,6 +30,7 @@ interface ProductSheetProps {
  * Продукт с таким же названием второй раз не заводится: поле встряхивается и
  * подсказывает, в каком разделе он уже есть. Ручная позиция покупок с тем же названием
  * уступает место продукту: одно название — одна вещь.
+ * Из строки «+ Добавить продукт в „Раздел“» раздел уже выбран — шторка его только называет.
  */
 export function ProductSheet({ product, sectionId: openedFromSection, name: searchedName }: ProductSheetProps) {
   const t = useT()
@@ -41,6 +42,7 @@ export function ProductSheet({ product, sectionId: openedFromSection, name: sear
   const replaceItem = useReplaceItemWithProduct()
   const { name, icon, rejectName, fields } = useNameWithIcon(product?.name ?? searchedName, product?.icon)
   const [sectionId, setSectionId] = useState(product?.section_id ?? openedFromSection ?? sections[0]?.id ?? '')
+  const fixedSection = product ? undefined : sections.find((section) => section.id === openedFromSection)
 
   function saveProduct() {
     const trimmed = name.trim()
@@ -97,7 +99,13 @@ export function ProductSheet({ product, sectionId: openedFromSection, name: sear
   return (
     <FormSheet
       title={t(product ? 'productSheet.editTitle' : 'productSheet.title')}
-      description={product ? undefined : t('productSheet.description')}
+      description={
+        product
+          ? undefined
+          : fixedSection
+            ? t('productSheet.descriptionIn', { section: fixedSection.name })
+            : t('productSheet.description')
+      }
       submitLabel={t(product ? 'common.save' : 'common.add')}
       disabled={!name.trim() || !sectionId}
       onSubmit={saveProduct}
@@ -110,7 +118,7 @@ export function ProductSheet({ product, sectionId: openedFromSection, name: sear
         iconHint={t('emoji.hint')}
         {...fields}
       />
-      <SectionPicker sections={sections} value={sectionId} onChange={setSectionId} />
+      {!fixedSection && <SectionPicker sections={sections} value={sectionId} onChange={setSectionId} />}
     </FormSheet>
   )
 }

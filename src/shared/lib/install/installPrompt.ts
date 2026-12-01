@@ -24,10 +24,22 @@ export function trackInstallPrompt(): void {
 /** Можно ли установить приложение своей кнопкой, без инструкции. */
 export const useCanPromptInstall = () => useStore(store) !== null
 
-/** Показывает системное окно установки. Событие одноразовое: после ответа кнопка пропадает. */
+/** Событие, у которого уже открыли системное окно: второй раз prompt() у него не вызвать. */
+let asked: InstallPromptEvent | null = null
+
+/**
+ * Показывает системное окно установки. Кнопка остаётся, пока окно открыто, и уходит после
+ * ответа — любого: событие одноразовое, и после «Отмена» повторить его нельзя. Если
+ * браузер пришлёт новое событие, кнопка вернётся сама.
+ */
 export async function promptInstall(): Promise<void> {
   const event = store.get()
-  if (!event) return
-  store.set(null)
-  await event.prompt()
+  if (!event || event === asked) return
+  asked = event
+  try {
+    await event.prompt()
+    await event.userChoice
+  } finally {
+    if (store.get() === event) store.set(null)
+  }
 }

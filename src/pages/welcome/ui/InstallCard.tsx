@@ -1,23 +1,16 @@
 import { ChevronDown, Download, Monitor, Smartphone } from 'lucide-react'
 import { useState } from 'react'
 import { AppIconTiles } from '@/features/choose-app-icon'
-import { useT, type MessageKey } from '@/shared/i18n'
-import type { InstallMethod, InstallTarget } from '@/shared/lib/install/install'
+import { useT } from '@/shared/i18n'
+import type { InstallTarget } from '@/shared/lib/install/install'
 import { promptInstall, useCanPromptInstall } from '@/shared/lib/install/installPrompt'
+import { installLead } from '../model/installLead'
 import { InstallSteps } from './InstallSteps'
-
-const LEAD: Record<InstallMethod, MessageKey> = {
-  ios: 'install.leadIos',
-  'ios-other': 'install.leadIos',
-  android: 'install.leadAndroid',
-  desktop: 'install.leadDesktop',
-  'safari-mac': 'install.leadDesktop',
-  none: 'install.leadNone',
-}
 
 /**
  * Под входом: можно остаться в браузере, а можно поставить приложение. Где браузер
  * умеет ставить сам (Chrome, Edge), — кнопка «Установить»; иначе и в запас — шаги.
+ * Подпись к шагам одна и та же с кнопкой и без неё: когда кнопка уходит, остальное не прыгает.
  * Иконку выбирают здесь же: установленное приложение сменить её уже не может (решение 0021).
  */
 export function InstallCard({ target }: { target: InstallTarget }) {
@@ -32,7 +25,7 @@ export function InstallCard({ target }: { target: InstallTarget }) {
       <h2 className="install-title" id="install-title">
         <Icon size={18} aria-hidden="true" /> {t('install.title')}
       </h2>
-      <p className="install-lead">{t(LEAD[target.method])}</p>
+      <p className="install-lead">{t(installLead(target))}</p>
       {target.method !== 'none' && (
         <>
           <p className="install-icon-label" id="install-icon-label">
@@ -54,7 +47,7 @@ export function InstallCard({ target }: { target: InstallTarget }) {
           aria-controls="install-steps"
           onClick={() => setOpen(!open)}
         >
-          {canPrompt ? t('install.manual') : t('install.howTo', { device: t(`install.device.${target.device}`) })}
+          {t('install.howTo', { device: t(`install.device.${target.device}`) })}
           <ChevronDown size={16} aria-hidden="true" />
         </button>
       )}
