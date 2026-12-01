@@ -10,6 +10,9 @@
   translucent layer that lit up the dark theme. Decision 0027 updated.
 - Data and privacy page: a back arrow to Settings; the arrow and language row sticks to
   the top.
+- No white flash between the app and the Data and privacy page: `@view-transition` on both
+  sides, the app's `theme-color` on the static pages, the page opens in the same window in
+  the installed app.
 - An about page (`/about`, four languages, no scripts) as the Google consent screen home
   page, named Stockki; the Search Console verification file.
 

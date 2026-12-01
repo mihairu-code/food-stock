@@ -6,6 +6,9 @@
     <title>Stockki — a shared home pantry and shopping list</title>
     <meta name="description" content="Stockki: a shared list of the food at home and the shopping, for your phone." />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <!-- Цвет полосы над страницей — как у приложения (index.html), чтобы при переходе она не белела. -->
+    <meta name="theme-color" content="#f7f6f2" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#171815" media="(prefers-color-scheme: dark)" />
     <!-- Страница о приложении без скриптов и без входа: её адрес указан на экране согласия
          Google как главная (App home page), и проверка бренда читает её без JavaScript.
          Название Stockki — то же, что на экране согласия. Адрес /about ведёт сюда
@@ -31,6 +34,13 @@
         }
       }
       * { box-sizing: border-box; }
+      /* Переход из приложения и обратно — без белого кадра между экранами (как в index.html):
+         старый экран держится, пока новый не нарисован. Работает в Safari 18.2+, Chrome 126+. */
+      @view-transition { navigation: auto; }
+      @media (prefers-reduced-motion: reduce) {
+        ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
+      }
+      html { background: var(--bg); }
       body {
         margin: 0;
         background: var(--bg);
