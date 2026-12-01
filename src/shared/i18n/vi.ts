@@ -86,7 +86,6 @@ export const vi: Messages = {
   'search.add': 'Thêm “{name}”',
   'search.found': { other: 'Tìm thấy {count} món' },
   'search.nothing': 'Không tìm thấy gì',
-  'title.home': 'Trong nhà',
   'header.settingsLink': 'Thành viên và cài đặt',
   'homeMenu.open': 'Nhà: chuyển hoặc thêm',
   'homeMenu.close': 'Đóng menu nhà',

@@ -16,16 +16,21 @@
 }
 
 .header h1 {
+  min-width: 0;
+  overflow: hidden;
   font-size: 1.6875rem;
   font-weight: 600;
   letter-spacing: -0.04em;
   text-shadow: var(--halo);
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-/* Аватарка дома с меню домов и заголовок экрана рядом. */
+/* Заголовок экрана слева, аватарка дома с меню домов справа. */
 .header-row {
   display: flex;
   align-items: center;
+  justify-content: space-between;
   gap: var(--space-3);
 }
 

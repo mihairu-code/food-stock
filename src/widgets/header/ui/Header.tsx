@@ -8,8 +8,9 @@ import { useSession } from '@/shared/session'
 import { memberInitials, titleKey } from '../lib/headerText'
 
 /**
- * Шапка: дом и число участников, под ними аватарка дома с меню домов (решение 0027) и
- * заголовок экрана. На «Доме» заголовок только для скринридера: название дома и так сверху.
+ * Шапка (решение 0027): заголовок экрана слева, аватарка дома с меню домов справа. На «Доме»
+ * заголовок — название самого дома, а над ним число участников; на других вкладках —
+ * название вкладки, а над ним «Дом · участники», чтобы было видно, в каком ты доме.
  */
 export function Header() {
   const t = useT()
@@ -18,15 +19,15 @@ export function Header() {
   const members = useMembers().data
   const initials = memberInitials(members ?? [])
   const title = titleKey(pathname)
+  const count = t('n.members', { count: members?.length ?? 1 })
   // Аватарка дома; пока её не выбрали — инициалы участников.
   const face = household.icon || initials || <UserRound size={18} aria-hidden="true" />
 
   return (
     <header className="header">
-      <p className="kicker">
-        {household.name} · {t('n.members', { count: members?.length ?? 1 })}
-      </p>
+      <p className="kicker">{title ? `${household.name} · ${count}` : count}</p>
       <div className="header-row">
+        <h1>{title ? t(title) : household.name}</h1>
         {backend.mode === 'supabase' ? (
           <HomeMenu face={face} />
         ) : (
@@ -35,7 +36,6 @@ export function Header() {
             {face}
           </Link>
         )}
-        <h1 className={title === 'title.home' ? 'sr-only' : undefined}>{t(title)}</h1>
       </div>
     </header>
   )
