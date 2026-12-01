@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest'
-import { installTarget } from './install'
+import { installTarget, isAppleBrowser } from './install'
 
 const IPHONE_SAFARI =
   'Mozilla/5.0 (iPhone; CPU iPhone OS 26_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.1 Mobile/15E148 Safari/604.1'
@@ -44,4 +44,11 @@ it('компьютеры: Chromium ставит из адресной строк
 it('уже установленному приложению ничего не предлагается', () => {
   expect(installTarget(IPHONE_SAFARI, { standalone: true, touch: true })).toBeNull()
   expect(installTarget(WINDOWS_EDGE, { standalone: true, touch: false })).toBeNull()
+})
+
+it('iPhone и iPad в браузере — свои, Android и установленное приложение — нет', () => {
+  expect(isAppleBrowser({ device: 'iphone', method: 'ios' })).toBe(true)
+  expect(isAppleBrowser({ device: 'ipad', method: 'ios-other' })).toBe(true)
+  expect(isAppleBrowser({ device: 'android', method: 'android' })).toBe(false)
+  expect(isAppleBrowser(null)).toBe(false)
 })

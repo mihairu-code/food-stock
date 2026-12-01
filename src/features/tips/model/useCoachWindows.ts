@@ -8,7 +8,7 @@ import { useTipEvents, useTipsEnabled } from '@/shared/lib/coach/tips'
 import { completeTourStep, useTourStep } from '@/shared/lib/coach/tour'
 import { useCoachOffers } from '@/shared/lib/coach/useCoachOffers'
 import { useDaysSinceStart } from '@/shared/lib/coach/useDaysSinceStart'
-import { currentInstallTarget } from '@/shared/lib/install/install'
+import { currentInstallTarget, isAppleBrowser } from '@/shared/lib/install/install'
 import { useSession } from '@/shared/session'
 import { dueCoachRequests, HOME_WINDOWS, SHOPPING_WINDOWS } from './coachRegistry'
 import { firstOnBoard } from './firstOnBoard'
@@ -76,7 +76,7 @@ export function useHomeCoach({ sections, products, loaded, searchOpen, collapsed
       colorSafe,
       minimal,
       anonymous: user.isAnonymous,
-      appleBrowser: install?.device === 'iphone' || install?.device === 'ipad',
+      appleBrowser: isAppleBrowser(install),
       installMethod: install?.method,
       homes: memberships.length,
       supabase: backend.mode === 'supabase',
