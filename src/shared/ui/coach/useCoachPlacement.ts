@@ -35,12 +35,26 @@ export function useCoachPlacement(
     const box = frame.current
     if (!target || !card || !box) return
 
+    /**
+     * Где элемент стоит в раскладке: середина без его собственного сдвига (строка, которую
+     * «приподнимает» подсказка про перестановку, вырез за собой не тянет).
+     */
+    function position(): string {
+      if (!target) return ''
+      const { left, top, width, height } = target.getBoundingClientRect()
+      const transform = getComputedStyle(target).transform
+      const shift = transform && transform !== 'none' ? new DOMMatrixReadOnly(transform) : null
+      return `${Math.round(left + width / 2 - (shift?.e ?? 0))}:${Math.round(top + height / 2 - (shift?.f ?? 0))}`
+    }
+    let measuredAt = ''
+
     function measure() {
       if (!target || !card || !box) return
       if (!target.isConnected) {
         lost.current()
         return
       }
+      measuredAt = position()
       const style = getComputedStyle(box)
       const viewport = { width: box.clientWidth, height: box.clientHeight }
       // Панель вкладок помечена data-coach-floor: пузырь не встаёт на неё.
@@ -67,7 +81,15 @@ export function useCoachPlacement(
     removal.observe(document.body, { childList: true, subtree: true })
     window.addEventListener('resize', measure)
     window.visualViewport?.addEventListener('resize', measure)
+    // Элемент может съехать, не меняя размера: на iPhone, когда окно замораживает страницу,
+    // прокрутка обнуляется и то, что выше строки, перестраивается — строка уезжает, а вырез
+    // оставался на прежнем месте. Пока окно открыто, вырез следует за элементом.
+    let following = requestAnimationFrame(function follow() {
+      if (target.isConnected && position() !== measuredAt) measure()
+      following = requestAnimationFrame(follow)
+    })
     return () => {
+      cancelAnimationFrame(following)
       resize.disconnect()
       removal.disconnect()
       window.removeEventListener('resize', measure)
