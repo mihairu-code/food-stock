@@ -10,4 +10,13 @@
   pointer-events: none;
   image-rendering: crisp-edges;
   image-rendering: pixelated;
+  /* Пруд появляется после загрузки и при выборе фона «Карпы» — проявляется, а не
+     возникает разом. При «Уменьшить движение» анимации выключены (base.css): сразу. */
+  animation: koi-pond-in 0.6s ease-out both;
+}
+
+@keyframes koi-pond-in {
+  from {
+    opacity: 0;
+  }
 }
