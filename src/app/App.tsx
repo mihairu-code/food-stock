@@ -12,8 +12,8 @@ import { MergeGate } from './providers/MergeGate'
 export default function App() {
   return (
     <QueryClientProvider client={queryClient}>
-      {/* Пруд один на все экраны — от загрузки и приветствия до вкладок — и не
-          перезапускается при переходе между ними. */}
+      {/* Пруд один на все экраны — от приветствия до вкладок — и не перезапускается при
+          переходе между ними. Пока идёт загрузка, его нет: карпы проявляются после неё. */}
       <KoiPond />
       <CrashBoundary place="app">
         <AuthGate>

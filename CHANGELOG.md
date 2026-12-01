@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.8.2 — 2026-12-01
+
+- The koi appear after loading: while a loading screen is up the background is plain,
+  then the pond fades in over 0.6 s and stays (`pondHold`, decision 0025).
+
 ## 1.8.1 — 2026-12-01
 
 - Header: the screen heading on the left (the home's name on the main screen), the home

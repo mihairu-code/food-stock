@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from 'react'
 import { useT } from '@/shared/i18n'
 import { bootLoadingKind, nextLoadingKind } from '@/shared/lib/loadingKind'
+import { useHoldPond } from '@/shared/lib/pond/pondHold'
 import { LoadingPicture } from './LoadingPicture'
 
 /** Через сколько проявляется загрузка — как задержка в statusNote.css. */
@@ -27,6 +28,8 @@ export function StatusNote({ children, fullscreen = false, loading = false }: St
   const [kind] = useState(() => (!loading ? null : fullscreen ? bootLoadingKind() : nextLoadingKind()))
   // Если страница грузится дольше паузы, картинка уже на экране — новая пауза спрятала бы её.
   const [instant] = useState(() => fullscreen && performance.now() > APPEAR_DELAY_MS)
+  // Карпы не плавают вокруг картинки загрузки: пруд появится, когда загрузка кончится.
+  useHoldPond(loading)
   return (
     <div
       className={fullscreen ? 'status-note splash' : 'status-note'}

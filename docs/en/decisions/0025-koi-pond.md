@@ -66,6 +66,13 @@ Requirements:
   median of 26 ms or more means "saving power". The median, not the mean, so that a
   couple of long frames during loading don't stop the koi. In a browser tab the battery
   isn't checked: the author's call.
+- **Koi after loading** (v1.8.2). While a loading screen is up (fridge, shelves, list)
+  there is no pond and the background is plain: koi swimming around the loading picture
+  looked like two screens at once. Each loading screen holds the pond
+  (`shared/lib/pond/pondHold.ts`); when the last one goes, the pond fades in over 0.6 s
+  and stays, even if something loads again later. The pond code isn't deferred: it's
+  small, and nothing would flash anyway, since the `index.html` script already keeps
+  the dots away before the koi.
 - **Swipe and drag stay glass too.** The swipe buttons fill exactly the space the row
   moved out of and never slide under it, so the row needs no solid background. The
   strip's side spacing sits on the outer buttons, so the strip shrinks to zero with the
