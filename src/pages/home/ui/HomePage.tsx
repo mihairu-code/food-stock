@@ -1,14 +1,16 @@
 import { Plus } from 'lucide-react'
 import { useMemo } from 'react'
+import { inviteLink, useCreateInvite } from '@/entities/invite'
 import { useSortedSections } from '@/entities/section'
-import { matchProductsByName, normalizeQuery, useHomeSearch } from '@/features/home-search'
+import { useGoogleAvailable, useGoogleSignIn } from '@/features/account'
+import { matchProductsByName, normalizeQuery, SEARCH_MIN_PRODUCTS, useHomeSearch } from '@/features/home-search'
+import { useHomeCoach } from '@/features/tips'
 import { useHomeData } from '@/shared/api'
 import { useT } from '@/shared/i18n'
 import { rich } from '@/shared/i18n/rich'
 import { AddRow, EmptyState, openSheet, StatusNote, SummaryBar } from '@/shared/ui'
-import { useFeatureTips } from '../model/useFeatureTips'
-import { useHomeCoach } from '../model/useHomeCoach'
-import { useHomeTips } from '../model/useHomeTips'
+import { useCollapsedIds } from '../model/useCollapsedSections'
+import { useProductActions } from '../model/useProductActions'
 import { useSearchAnnouncement } from '../model/useSearchAnnouncement'
 import { ReadySections } from './ReadySections'
 import { SectionBoard } from './SectionBoard'
@@ -33,10 +35,24 @@ export function HomePage() {
     query ? (foundCount > 0 ? t('search.found', { count: foundCount }) : t('search.nothing')) : '',
   )
 
-  const loaded = !isLoading && !isError
-  useHomeCoach({ sections, products, loaded })
-  useHomeTips({ sections, products, loaded })
-  useFeatureTips({ sections, products, loaded })
+  const collapsed = useCollapsedIds()
+  const { deleteProduct } = useProductActions()
+  const googleAvailable = useGoogleAvailable()
+  const { mutate: signIn } = useGoogleSignIn()
+  const { mutate: createInvite } = useCreateInvite()
+  useHomeCoach({
+    sections,
+    products,
+    loaded: !isLoading && !isError,
+    searchOpen: search.open,
+    searchShown: products.length >= SEARCH_MIN_PRODUCTS,
+    collapsed,
+    googleAvailable,
+    signIn: () => signIn(),
+    deleteProduct,
+    invite: () =>
+      createInvite(undefined, { onSuccess: (token) => openSheet({ type: 'invite-link', link: inviteLink(token) }) }),
+  })
 
   if (isLoading) return <StatusNote loading>{t('home.loading')}</StatusNote>
   if (isError) return <StatusNote>{t('common.loadError')}</StatusNote>
