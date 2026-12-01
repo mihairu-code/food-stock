@@ -64,7 +64,8 @@ The fifth option.
 - The tour step and the tips shown are kept on the device (`home-stock:tour`,
   `home-stock:coach-seen`, `home-stock:tip-events`). There's no analytics.
 - A new element that needs explaining gets a `data-coach` mark. If the app can't be
-  understood without it, it's a tour step (`useHomeCoach`, `useShoppingCoach`);
-  otherwise it's a tip (`useFeatureTips`, `useHomeTips`).
+  understood without it, it's a tour step; otherwise it's a tip. Either way it's an entry
+  in the window registry `features/tips/model/coachRegistry.ts` (kind `tour`, `feature`,
+  `offer` or `tip`).
 - Every new step makes the tour longer for everyone. Steps are added only when the basics
   are unclear without them.
