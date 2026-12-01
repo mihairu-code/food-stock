@@ -1,6 +1,7 @@
 import { useEffect } from 'react'
 import { backend, queryClient, type Membership, type User } from '@/shared/api'
 import { currentDevice } from '@/shared/lib/device'
+import { readStored, writeStored } from '@/shared/lib/storage'
 
 /** Что уже записано на сервер с этого устройства: повторять тот же запрос при каждом запуске незачем. */
 const SYNCED_KEY = 'home-stock:profile-synced'
@@ -17,13 +18,10 @@ export function useProfileSync(user: User, memberships: Membership[] | undefined
     if (!homes) return
     const device = currentDevice()
     const signature = [user.id, user.email ?? '', user.avatarUrl ?? '', device, displayName, homes].join('|')
-    try {
-      if (localStorage.getItem(SYNCED_KEY) === signature) return
-      // Отметка ставится сразу: повторный вызов эффекта не отправит второй запрос.
-      localStorage.setItem(SYNCED_KEY, signature)
-    } catch {
-      // хранилище недоступно — подпись отправляется при каждом запуске, это не страшно
-    }
+    // Без хранилища подпись отправляется при каждом запуске — это не страшно.
+    if (readStored(SYNCED_KEY) === signature) return
+    // Отметка ставится сразу: повторный вызов эффекта не отправит второй запрос.
+    writeStored(SYNCED_KEY, signature)
     backend
       .syncProfile(device, displayName)
       .then(() =>
@@ -32,13 +30,7 @@ export function useProfileSync(user: User, memberships: Membership[] | undefined
           predicate: ({ queryKey }) => queryKey[0] === 'hh' && queryKey[2] === 'members',
         }),
       )
-      .catch(() => {
-        // Подпись — удобство, а не необходимость; попробуем при следующем запуске.
-        try {
-          localStorage.removeItem(SYNCED_KEY)
-        } catch {
-          // хранилище недоступно
-        }
-      })
+      // Подпись — удобство, а не необходимость; попробуем при следующем запуске.
+      .catch(() => writeStored(SYNCED_KEY, null))
   }, [user.id, user.email, user.avatarUrl, displayName, homes])
 }

@@ -1,4 +1,4 @@
-export { useReorderShopping, useReplaceItemWithProduct, type ItemReplacement } from './api/shoppingListApi'
+export { useReorderShopping, useReplaceItemWithProduct } from './api/shoppingListApi'
 export {
   buildShoppingList,
   findShoppingEntryNamed,

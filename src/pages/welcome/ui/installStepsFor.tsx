@@ -2,15 +2,17 @@ import { EllipsisVertical, Share } from 'lucide-react'
 import type { ReactNode } from 'react'
 import type { MessageKey } from '@/shared/i18n'
 import type { InstallTarget } from '@/shared/lib/install/install'
-import { AddHomePicture } from './pictures/AddHomePicture'
-import { AddressBarPicture } from './pictures/AddressBarPicture'
-import { BrowserMenuPicture } from './pictures/BrowserMenuPicture'
-import { DesktopBarPicture } from './pictures/DesktopBarPicture'
-import { DialogPicture } from './pictures/DialogPicture'
-import { DockPicture } from './pictures/DockPicture'
-import { MacFileMenuPicture } from './pictures/MacFileMenuPicture'
-import { SafariMenuPicture } from './pictures/SafariMenuPicture'
-import { ShareSheetPicture } from './pictures/ShareSheetPicture'
+import {
+  AddHomePicture,
+  AddressBarPicture,
+  BrowserMenuPicture,
+  DesktopBarPicture,
+  DialogPicture,
+  DockPicture,
+  MacFileMenuPicture,
+  SafariMenuPicture,
+  ShareSheetPicture,
+} from './pictures/installPictures'
 
 export interface InstallStep {
   text: MessageKey

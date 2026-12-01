@@ -43,6 +43,13 @@ export function installTarget(
   return { device, method: 'none' }
 }
 
+/**
+ * iPhone или iPad в браузере: у приложения с экрана «Домой» там своё хранилище
+ * (docs/ru/ios-notes.md). В установленном приложении цели установки нет — false.
+ */
+export const isAppleBrowser = (target: InstallTarget | null): boolean =>
+  target?.device === 'iphone' || target?.device === 'ipad'
+
 export function currentInstallTarget(): InstallTarget | null {
   return installTarget(navigator.userAgent, { standalone: isStandalone(), touch: navigator.maxTouchPoints > 1 })
 }

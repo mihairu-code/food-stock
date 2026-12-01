@@ -7,9 +7,10 @@ import {
   TIP_GAP_MS,
   type CoachCandidate,
   type CoachMemory,
+  type CoachRequest,
 } from './coach'
 
-const candidate = (id: string, order: number, since: number, kind?: 'tip' | 'feature'): CoachCandidate => ({
+const candidate = (id: string, order: number, since: number, kind?: CoachRequest['kind']): CoachCandidate => ({
   request: { id, order, steps: [{ text: id }], tap: 'none', kind },
   since,
 })
@@ -104,6 +105,21 @@ describe('советы по функциям', () => {
     expect(pickCoach([feature], memory({ lastClosedAt: closedAt }), closedAt + BACKLOG_GAP_MS).candidate?.request.id).toBe(
       'feature-drag',
     )
+  })
+})
+
+describe('предложения', () => {
+  it('со свежим поводом — сразу после прошлого окна, как подсказка, и без паузы советов', () => {
+    const closedAt = 1_000
+    const invite = candidate('invite', 10, closedAt + 1, 'offer')
+    const tipsJustShown = memory({ lastClosedAt: closedAt, lastTipAt: closedAt })
+    expect(pickCoach([invite], tipsJustShown, closedAt + 2).candidate?.request.id).toBe('invite')
+  })
+
+  it('с накопившимся поводом ждут минуту, как и подсказка', () => {
+    const closedAt = 1_000
+    const invite = candidate('invite', 10, closedAt - 1, 'offer')
+    expect(pickCoach([invite], memory({ lastClosedAt: closedAt }), closedAt + 2).retryAt).toBe(closedAt + BACKLOG_GAP_MS)
   })
 })
 

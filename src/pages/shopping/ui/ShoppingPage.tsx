@@ -1,9 +1,9 @@
 import { useShoppingList } from '@/entities/shopping-list'
+import { useShoppingCoach } from '@/features/tips'
 import { useHomeData } from '@/shared/api'
 import { useT } from '@/shared/i18n'
 import { rich } from '@/shared/i18n/rich'
 import { EmptyState, openSheet, StatusNote, SummaryBar } from '@/shared/ui'
-import { useShoppingCoach } from '../model/useShoppingCoach'
 import { ShoppingList } from './ShoppingList'
 
 export function ShoppingPage() {

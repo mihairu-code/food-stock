@@ -1,0 +1,10 @@
+/* Экран «Какой дом оставить?»: заголовок карточки — метка над домами. */
+
+.merge-option-title {
+  margin-bottom: var(--space-1);
+  color: var(--accent);
+  font-size: var(--text-2xs);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}

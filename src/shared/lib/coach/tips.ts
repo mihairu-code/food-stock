@@ -1,4 +1,5 @@
 import { createStore, useStore } from '../store'
+import { readStored, writeStored } from '../storage'
 
 /** Советы выключены — 'off', включены — ключа нет. */
 const ENABLED_KEY = 'home-stock:tips'
@@ -61,29 +62,12 @@ export function afterBought(events: TipEvents, id: string, now: number): TipEven
   return { ...events, outAt: rest, quickBuys: events.quickBuys + (quick ? 1 : 0) }
 }
 
-function read<T>(key: string, parse: (raw: string | null) => T): T {
-  try {
-    return parse(localStorage.getItem(key))
-  } catch {
-    return parse(null)
-  }
-}
-
-function write(key: string, value: string | null): void {
-  try {
-    if (value === null) localStorage.removeItem(key)
-    else localStorage.setItem(key, value)
-  } catch {
-    // хранилище недоступно — совет просто покажется позже или не покажется
-  }
-}
-
-const events = createStore<TipEvents>(read(EVENTS_KEY, parseTipEvents))
-const enabled = createStore<boolean>(read(ENABLED_KEY, (raw) => raw !== 'off'))
+const events = createStore<TipEvents>(parseTipEvents(readStored(EVENTS_KEY)))
+const enabled = createStore<boolean>(readStored(ENABLED_KEY) !== 'off')
 
 function update(next: TipEvents): void {
   events.set(next)
-  write(EVENTS_KEY, JSON.stringify(next))
+  writeStored(EVENTS_KEY, JSON.stringify(next))
 }
 
 export const noteAppOpen = () => update({ ...events.get(), opens: events.get().opens + 1 })
@@ -100,7 +84,7 @@ export function noteBought(id: string): void {
 /** Переключатель «Советы» в настройках. */
 export function setTipsEnabled(on: boolean): void {
   enabled.set(on)
-  write(ENABLED_KEY, on ? null : 'off')
+  writeStored(ENABLED_KEY, on ? null : 'off')
 }
 
 export const useTipEvents = () => useStore(events)

@@ -1,15 +1,14 @@
+import { readStored, writeStored } from '../storage'
+import { DAY_MS } from '../time'
+
 /** Когда приложение впервые открыли на этом устройстве — запасная точка отсчёта без аккаунта. */
 const FIRST_SEEN_KEY = 'home-stock:first-seen'
-const DAY_MS = 24 * 60 * 60 * 1000
 
+/** Без хранилища человек каждый раз новый. */
 function deviceFirstSeen(): number {
-  try {
-    const saved = Number(localStorage.getItem(FIRST_SEEN_KEY))
-    if (saved > 0) return saved
-    localStorage.setItem(FIRST_SEEN_KEY, String(Date.now()))
-  } catch {
-    // хранилище недоступно — считаем человека новым
-  }
+  const saved = Number(readStored(FIRST_SEEN_KEY))
+  if (saved > 0) return saved
+  writeStored(FIRST_SEEN_KEY, String(Date.now()))
   return Date.now()
 }
 

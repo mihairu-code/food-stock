@@ -1,18 +1,9 @@
+import { readStored, writeStored } from '@/shared/lib/storage'
+
 /** Дом, открытый на этом устройстве последним: с него приложение начинает следующий запуск. */
 const KEY = 'home-stock:household'
 
-export function preferredHousehold(): string | null {
-  try {
-    return localStorage.getItem(KEY)
-  } catch {
-    return null
-  }
-}
+export const preferredHousehold = (): string | null => readStored(KEY)
 
-export function rememberHousehold(householdId: string): void {
-  try {
-    localStorage.setItem(KEY, householdId)
-  } catch {
-    // хранилище недоступно — следующий запуск начнётся с первого дома
-  }
-}
+/** Без хранилища следующий запуск начнётся с первого дома. */
+export const rememberHousehold = (householdId: string): void => writeStored(KEY, householdId)

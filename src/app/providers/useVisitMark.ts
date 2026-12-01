@@ -1,5 +1,6 @@
 import { useEffect } from 'react'
 import { backend } from '@/shared/api'
+import { readStored, writeStored } from '@/shared/lib/storage'
 
 /** День, за который визит этого пользователя с этого устройства уже отмечен. */
 const MARKED_KEY = 'home-stock:visit-marked'
@@ -18,21 +19,12 @@ export function useVisitMark(userId: string): void {
     function markVisit() {
       if (document.visibilityState !== 'visible') return
       const mark = `${userId}|${today()}`
-      try {
-        if (localStorage.getItem(MARKED_KEY) === mark) return
-        // Отметка ставится сразу: второй вызов не отправит второй запрос.
-        localStorage.setItem(MARKED_KEY, mark)
-      } catch {
-        // хранилище недоступно — отмечаем при каждом открытии, это не страшно
-      }
-      backend.markVisit().catch(() => {
-        // Не вышло — попробуем при следующем открытии.
-        try {
-          localStorage.removeItem(MARKED_KEY)
-        } catch {
-          // хранилище недоступно
-        }
-      })
+      // Без хранилища отметка уходит при каждом открытии — это не страшно.
+      if (readStored(MARKED_KEY) === mark) return
+      // Отметка ставится сразу: второй вызов не отправит второй запрос.
+      writeStored(MARKED_KEY, mark)
+      // Не вышло — попробуем при следующем открытии.
+      backend.markVisit().catch(() => writeStored(MARKED_KEY, null))
     }
 
     markVisit()

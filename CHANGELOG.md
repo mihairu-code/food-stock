@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.8.5 — 2026-12-02
+
+- Choosing which homes to keep after Google sign-in is confirmed in the app's sheet
+  ("Keep “…”?", what happens to the other home, Cancel and Keep this one) instead of the
+  browser's `window.confirm`. The screen renders `ConfirmSheet` itself, since `SheetHost`
+  isn't mounted before the app layout.
+- Code cleanup after the audit, no behaviour change: all getting-started and tip windows in
+  one registry (`features/tips/model/coachRegistry.ts`, the invite window gets the `offer`
+  kind); `shared/lib/storage.ts` instead of try/catch around `localStorage` in 15 files;
+  `DAY_MS`, the one-off threshold, `isAppleBrowser` and `useNewInviteLink` in one place each;
+  one-off settings rows and install pictures merged into their parents (−12 files); unused
+  `WelcomePage` prop and public exports removed.
+
 ## 1.8.4 — 2026-12-02
 
 - Install card on a computer: the toggle always reads "How to install on {device}" (Mac,

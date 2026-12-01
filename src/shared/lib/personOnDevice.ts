@@ -1,3 +1,5 @@
+import { writeStored } from './storage'
+
 /**
  * Что лежит на устройстве о человеке, а не об устройстве: почта и id (подпись профиля), имя,
  * выбранный дом, свёрнутые разделы, отметка визита, билет слияния, отложенная ссылка.
@@ -20,11 +22,5 @@ export const PERSON_KEYS = [
 
 /** Стирает с устройства всё, что связано с вышедшим человеком. */
 export function forgetPersonOnDevice(): void {
-  for (const key of PERSON_KEYS) {
-    try {
-      localStorage.removeItem(key)
-    } catch {
-      // хранилище недоступно — там и нечего стирать
-    }
-  }
+  for (const key of PERSON_KEYS) writeStored(key, null)
 }

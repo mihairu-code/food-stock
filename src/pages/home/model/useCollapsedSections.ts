@@ -1,25 +1,14 @@
 import { useCallback } from 'react'
 import type { Section } from '@/shared/api'
 import { createStore, useStore } from '@/shared/lib/store'
+import { readStoredJson, writeStored } from '@/shared/lib/storage'
 import { useSession } from '@/shared/session'
 
 const KEY = 'home-stock:collapsed-sections'
 
 function readCollapsed(): string[] {
-  try {
-    const saved: unknown = JSON.parse(localStorage.getItem(KEY) ?? '[]')
-    return Array.isArray(saved) ? saved.filter((id): id is string => typeof id === 'string') : []
-  } catch {
-    return []
-  }
-}
-
-function saveCollapsed(ids: string[]): void {
-  try {
-    localStorage.setItem(KEY, JSON.stringify(ids))
-  } catch {
-    // хранилище недоступно — разделы свёрнуты до перезагрузки
-  }
+  const saved = readStoredJson(KEY)
+  return Array.isArray(saved) ? saved.filter((id): id is string => typeof id === 'string') : []
 }
 
 /**
@@ -54,7 +43,7 @@ export function useCollapsedSections(sections: readonly Section[]) {
     (sectionId: string) => {
       const next = toggleCollapsed(collapsed.get(), sectionId, singleHome ? new Set(sections.map(({ id }) => id)) : null)
       collapsed.set(next)
-      saveCollapsed(next)
+      writeStored(KEY, JSON.stringify(next))
     },
     [sections, singleHome],
   )

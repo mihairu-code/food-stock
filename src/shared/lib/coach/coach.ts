@@ -1,4 +1,6 @@
 import { createStore, useStore } from '../store'
+import { DAY_MS } from '../time'
+import { readStored, writeStored } from '../storage'
 
 /** Какие окна подсказок и советов уже показаны на этом устройстве. */
 const SEEN_KEY = 'home-stock:coach-seen'
@@ -6,7 +8,6 @@ const SEEN_KEY = 'home-stock:coach-seen'
 const SNOOZED_KEY = 'home-stock:coach-snoozed'
 /** Когда показан последний совет. */
 const LAST_TIP_KEY = 'home-stock:tip-last'
-const DAY_MS = 24 * 60 * 60 * 1000
 /**
  * Окно, повод для которого был ещё до закрытия прошлого (накопились, пока приложение было
  * закрыто, или человека позвали в заполненный дом), ждёт после прошлого окна столько.
@@ -48,10 +49,11 @@ export interface CoachRequest {
   /**
    * `tip` — совет по привычке: не чаще раза в сутки. `feature` — совет по функции
    * (перестановка, поиск): не раньше чем через минуту после прошлого окна, даже если повод
-   * свежий, — после обучения они не должны сыпаться подряд. `tour` — шаг обучения: не
-   * отмечается показанным навсегда (обучение можно пройти заново), а по закрытию зовёт `onDone`.
+   * свежий, — после обучения они не должны сыпаться подряд. `offer` — предложение (позвать
+   * в дом): как подсказка, сразу, как появился повод, без паузы советов. `tour` — шаг обучения:
+   * не отмечается показанным навсегда (обучение можно пройти заново), а по закрытию зовёт `onDone`.
    */
-  kind?: 'tip' | 'feature' | 'tour'
+  kind?: 'tip' | 'feature' | 'offer' | 'tour'
   /** Человек закрыл окно сам (кнопкой, Escape или нажав элемент в вырезе). */
   onDone?: () => void
   /** Закрытый совет вернётся через столько дней, а не исчезнет насовсем («Не напоминать» — насовсем). */
@@ -99,22 +101,6 @@ export function parseSnoozed(raw: string | null): Record<string, number> {
   }
 }
 
-function readItem(key: string): string | null {
-  try {
-    return localStorage.getItem(key)
-  } catch {
-    return null
-  }
-}
-
-function writeItem(key: string, value: string): void {
-  try {
-    localStorage.setItem(key, value)
-  } catch {
-    // хранилище недоступно — окно или совет покажутся снова после перезагрузки, это не страшно
-  }
-}
-
 export interface CoachPick {
   candidate: CoachCandidate | null
   /** Когда спросить снова, если сейчас показать нечего, но кто-то ждёт паузы. */
@@ -149,10 +135,10 @@ export function pickCoach(candidates: readonly CoachCandidate[], memory: CoachMe
 }
 
 const candidates = createStore<readonly CoachCandidate[]>([])
-const seen = createStore<ReadonlySet<string>>(new Set(parseSeen(readItem(SEEN_KEY))))
+const seen = createStore<ReadonlySet<string>>(new Set(parseSeen(readStored(SEEN_KEY))))
 const active = createStore<CoachRequest | null>(null)
-let snoozed = parseSnoozed(readItem(SNOOZED_KEY))
-let lastTipAt = Number(readItem(LAST_TIP_KEY)) || 0
+let snoozed = parseSnoozed(readStored(SNOOZED_KEY))
+let lastTipAt = Number(readStored(LAST_TIP_KEY)) || 0
 let lastClosedAt = 0
 
 /** Экран говорит: повод для окна есть. Повторный вызов обновляет тексты, но не время повода. */
@@ -195,14 +181,14 @@ export function finishCoach(id: string, { seen: wasSeen }: { seen: boolean }): v
   if (wasSeen && request.kind !== 'tour') {
     if (request.repeatDays) {
       snoozed = { ...snoozed, [id]: now + request.repeatDays * DAY_MS }
-      writeItem(SNOOZED_KEY, JSON.stringify(snoozed))
+      writeStored(SNOOZED_KEY, JSON.stringify(snoozed))
     } else {
       markCoachSeen(id)
     }
   }
   if (wasSeen && request.kind === 'tip') {
     lastTipAt = now
-    writeItem(LAST_TIP_KEY, String(now))
+    writeStored(LAST_TIP_KEY, String(now))
   }
   lastClosedAt = now
   active.set(null)
@@ -211,13 +197,14 @@ export function finishCoach(id: string, { seen: wasSeen }: { seen: boolean }): v
 
 /**
  * Отметить показанным насовсем: то, что показывается без окна (длинный текст тоста в первый
- * раз), или повторяющийся совет после «Не напоминать». «Показать заново» вернёт и его.
+ * раз), или повторяющийся совет после «Не напоминать». «Пройти обучение заново» сбрасывает
+ * только шаги обучения (tour.ts), показанное отсюда не возвращает.
  */
 export function markCoachSeen(id: string): void {
   if (seen.get().has(id)) return
   const next = new Set(seen.get()).add(id)
   seen.set(next)
-  writeItem(SEEN_KEY, JSON.stringify([...next]))
+  writeStored(SEEN_KEY, JSON.stringify([...next]))
 }
 
 export const isCoachSeen = (id: string): boolean => seen.get().has(id)

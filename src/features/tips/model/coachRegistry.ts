@@ -1,0 +1,373 @@
+import type { Product, Section } from '@/shared/api'
+import type { Translate } from '@/shared/i18n'
+import { setMinimal } from '@/shared/lib/appearance'
+import { markCoachSeen, type CoachRequest } from '@/shared/lib/coach/coach'
+import type { TipEvents } from '@/shared/lib/coach/tips'
+import { completeTourStep, TOUR_DONE, TOUR_STEPS } from '@/shared/lib/coach/tour'
+import type { InstallMethod } from '@/shared/lib/install/install'
+import { openSheet } from '@/shared/ui'
+import {
+  accountTipDue,
+  homesTipDue,
+  MINIMAL_AT,
+  oneOffDue,
+  QUICK_BUYS_FOR_TIP,
+  SHOP_ORDER_AT,
+  TIPS_FROM_DAY,
+  weeksSince,
+} from './tipRules'
+
+/**
+ * Все окна обучения и советов (ТЗ обучения и решение 0027) и условия, при которых экран
+ * их предлагает. Когда какое из предложенных показать, решает очередь в shared/lib/coach.
+ */
+
+/** Совет переставлять продукты — с семи: когда порядок в разделах уже начинает мешать. */
+const DRAG_PRODUCTS_AT = 7
+/** Совет переставлять разделы — с трёх разделов. */
+const DRAG_SECTIONS_AT = 3
+/** «Не потерять дом» закрыли — вернётся через столько дней, если не нажали «Не напоминать». */
+const ACCOUNT_REPEAT_DAYS = 30
+
+/** Общее для любого экрана. */
+interface CoachBase {
+  t: Translate
+  /** Экран открыт, данные загружены, поиск закрыт: окна предлагать можно. */
+  active: boolean
+  /** Следующий шаг обучения; TOUR_DONE — пройдено. */
+  step: number
+  /** Переключатель «Советы» в настройках. */
+  tipsEnabled: boolean
+  /** Сколько дней человек с приложением. */
+  days: number
+  events: TipEvents
+}
+
+export interface HomeCoachContext extends CoachBase {
+  /** Время для сроков советов: дни и недели, хватает момента открытия экрана. */
+  now: number
+  sections: readonly Section[]
+  products: readonly Product[]
+  /** Первый видимый продукт доски — на него встают окна. */
+  rowId: string | undefined
+  /** Первый видимый продукт не в покупках — для шага про плюс. */
+  plusId: string | undefined
+  /** Давно закончившийся продукт (совет 2). */
+  stale: Product | undefined
+  /** Самый тесный раздел (совет 6). */
+  crowded: { section: Section; count: number } | undefined
+  /** Лупа уже на экране: продуктов хватает для поиска. */
+  searchShown: boolean
+  colorSafe: boolean
+  minimal: boolean
+  anonymous: boolean
+  googleAvailable: boolean
+  /** iPhone или iPad в браузере. */
+  appleBrowser: boolean
+  installMethod: InstallMethod | undefined
+  /** Сколько домов у человека; меню домов есть только с общим домом (не в демо). */
+  homes: number
+  supabase: boolean
+  /** Владелец, один в доме, не демо: есть кого и как позвать. */
+  canInvite: boolean
+  signIn: () => void
+  deleteProduct: (product: Product) => void
+  invite: () => void
+}
+
+export interface ShoppingCoachContext extends CoachBase {
+  /** Строк в покупках. */
+  entries: number
+}
+
+type CoachKind = NonNullable<CoachRequest['kind']>
+
+export interface CoachWindow<C extends CoachBase> {
+  /** Строка — id окна; функция — для окон на конкретный продукт, у каждого свой id. */
+  id: string | ((ctx: C) => string)
+  /** Если поводов несколько сразу, первым идёт меньший номер. У шага обучения — номер шага. */
+  order: number
+  /**
+   * Вид окна задаёт и общий допуск: шаг обучения — только в свой черёд; совет по функции —
+   * после обучения и при включённых советах, как и предложение; совет по привычке — вдобавок
+   * с третьего дня.
+   */
+  kind?: CoachKind
+  /** Повод есть — сверх общего допуска. */
+  when: (ctx: C) => boolean
+  request: (ctx: C) => Omit<CoachRequest, 'id' | 'order' | 'kind'>
+}
+
+function admitted(kind: CoachKind | undefined, order: number, ctx: CoachBase): boolean {
+  if (!ctx.active) return false
+  // Советы — только после обучения: оно идёт подряд, и совет посреди него сбил бы с шага.
+  if (kind === 'tour') return ctx.step === order
+  const tipsOn = ctx.tipsEnabled && ctx.step === TOUR_DONE
+  return kind === 'tip' ? tipsOn && ctx.days >= TIPS_FROM_DAY : tipsOn
+}
+
+/** Окна, для которых сейчас есть повод. */
+export function dueCoachRequests<C extends CoachBase>(windows: readonly CoachWindow<C>[], ctx: C): CoachRequest[] {
+  return windows
+    .filter((window) => admitted(window.kind, window.order, ctx) && window.when(ctx))
+    .map((window) => ({
+      ...window.request(ctx),
+      id: typeof window.id === 'string' ? window.id : window.id(ctx),
+      order: window.order,
+      kind: window.kind,
+    }))
+}
+
+const tourProgress = ({ t, step }: CoachBase) => t('coach.tourProgress', { step, total: TOUR_STEPS })
+
+/** Окна «Дома»: шаги обучения 1, 2, 4, 5, советы по функциям и советы по привычкам. */
+export const HOME_WINDOWS: readonly CoachWindow<HomeCoachContext>[] = [
+  {
+    id: 'tour-1',
+    order: 1,
+    kind: 'tour',
+    when: ({ sections, products }) => sections.length > 0 && products.length === 0,
+    request: (ctx) => ({
+      tap: 'press',
+      progress: tourProgress(ctx),
+      steps: [{ target: 'add-product', text: ctx.t('coach.addFirst') }],
+      onDone: () => completeTourStep(1),
+    }),
+  },
+  {
+    id: 'tour-2',
+    order: 2,
+    kind: 'tour',
+    when: ({ plusId }) => plusId !== undefined,
+    request: (ctx) => ({
+      // Продукт и плюс касание в вырезе только листает: иначе продукт «закончился» бы,
+      // плюс сменился бы минусом, и второй шаг показал бы не то. Вкладку — нажимает.
+      tap: 'next',
+      progress: tourProgress(ctx),
+      steps: [
+        { target: `item-${ctx.plusId}-main`, title: ctx.t('coach.markOutTitle'), text: ctx.t('coach.markOut') },
+        {
+          target: `item-${ctx.plusId}-toggle`,
+          title: ctx.t('coach.plusTitle'),
+          text: ctx.t(ctx.colorSafe ? 'coach.plusSafe' : 'coach.plus'),
+        },
+        { target: 'tab-shopping', text: ctx.t('coach.shoppingTab'), tap: 'press' },
+      ],
+      onDone: () => completeTourStep(2),
+    }),
+  },
+  {
+    id: 'tour-4',
+    order: 4,
+    kind: 'tour',
+    when: ({ rowId }) => rowId !== undefined,
+    request: (ctx) => ({
+      tap: 'none',
+      progress: tourProgress(ctx),
+      steps: [{ target: `item-${ctx.rowId}-row`, text: ctx.t('coach.swipe'), motion: 'jiggle' }],
+      onDone: () => completeTourStep(4),
+    }),
+  },
+  {
+    id: 'tour-5',
+    order: 5,
+    kind: 'tour',
+    when: ({ sections }) => sections.length > 0,
+    request: (ctx) => ({
+      tap: 'next',
+      progress: tourProgress(ctx),
+      steps: [
+        { target: 'new-section', text: ctx.t('coach.newSection') },
+        { target: `section-edit-${ctx.sections[0].id}`, text: ctx.t('coach.editSection') },
+      ],
+      onDone: () => completeTourStep(5),
+    }),
+  },
+  // Приглашение — сразу после обучения (вид `offer`); советы по функциям — не чаще окна в минуту.
+  {
+    id: 'invite',
+    order: 10,
+    kind: 'offer',
+    when: ({ canInvite }) => canInvite,
+    request: ({ t, invite }) => ({
+      tap: 'none',
+      steps: [{ title: t('coach.inviteTitle'), text: t('coach.invite') }],
+      actions: [{ label: t('coach.later') }, { label: t('coach.inviteAction'), primary: true, run: invite }],
+    }),
+  },
+  {
+    id: 'feature-drag-products',
+    order: 11,
+    kind: 'feature',
+    when: ({ rowId, products }) => rowId !== undefined && products.length >= DRAG_PRODUCTS_AT,
+    request: ({ t, rowId }) => ({
+      tap: 'none',
+      steps: [{ target: `item-${rowId}-row`, title: t('tip.title'), text: t('coach.drag'), motion: 'lift' }],
+    }),
+  },
+  {
+    id: 'feature-drag-sections',
+    order: 12,
+    kind: 'feature',
+    when: ({ sections }) => sections.length >= DRAG_SECTIONS_AT,
+    request: ({ t, sections }) => ({
+      tap: 'none',
+      steps: [{ target: `section-${sections[0].id}`, title: t('tip.title'), text: t('coach.dragSections') }],
+    }),
+  },
+  {
+    id: 'feature-search',
+    order: 13,
+    kind: 'feature',
+    when: ({ searchShown }) => searchShown,
+    request: ({ t }) => ({
+      tap: 'press',
+      steps: [{ target: 'search', title: t('tip.title'), text: t('coach.search'), motion: 'shake' }],
+    }),
+  },
+  {
+    id: 'tip-one-off',
+    order: 101,
+    kind: 'tip',
+    when: ({ events, now }) => oneOffDue(events.oneOffDeletedAt, now),
+    request: ({ t }) => ({
+      tap: 'none',
+      steps: [{ target: 'tab-shopping', title: t('tip.title'), text: t('tip.oneOff') }],
+    }),
+  },
+  // У каждого давно закончившегося продукта свой совет: «Оставить» про «Кетчуп» не значит,
+  // что не нужно спросить про «Горчицу».
+  {
+    id: ({ stale }) => `tip-stale-${stale?.id}`,
+    order: 102,
+    kind: 'tip',
+    when: ({ stale }) => stale !== undefined,
+    request: ({ t, stale, now, deleteProduct }) => ({
+      tap: 'none',
+      steps: [
+        {
+          target: `item-${stale!.id}-row`,
+          title: t('tip.title'),
+          text: t('tip.stale', { name: stale!.name, count: weeksSince(stale!.updated_at, now) }),
+        },
+      ],
+      actions: [
+        { label: t('tip.keep') },
+        { label: t('common.delete'), primary: true, run: () => deleteProduct(stale!) },
+      ],
+    }),
+  },
+  {
+    id: 'tip-account',
+    order: 103,
+    kind: 'tip',
+    when: (ctx) =>
+      accountTipDue({
+        anonymous: ctx.anonymous,
+        googleAvailable: ctx.googleAvailable,
+        appleBrowser: ctx.appleBrowser,
+        opens: ctx.events.opens,
+        days: ctx.days,
+        products: ctx.products.length,
+      }),
+    request: ({ t, appleBrowser, installMethod, signIn }) => ({
+      repeatDays: ACCOUNT_REPEAT_DAYS,
+      tap: 'none',
+      steps: [
+        {
+          title: t('tip.title'),
+          text: !appleBrowser
+            ? t('tip.accountDevice')
+            : installMethod === 'ios'
+              ? t('tip.accountSafari')
+              : t('tip.accountBrowser'),
+        },
+      ],
+      actions: [
+        { label: t('tip.noRemind'), run: () => markCoachSeen('tip-account') },
+        { label: t('auth.google'), primary: true, run: signIn },
+      ],
+    }),
+  },
+  {
+    id: 'tip-crowded',
+    order: 106,
+    kind: 'tip',
+    when: ({ crowded }) => crowded !== undefined,
+    request: ({ t, crowded }) => ({
+      tap: 'none',
+      steps: [
+        {
+          target: `section-${crowded!.section.id}`,
+          title: t('tip.title'),
+          text: t('tip.crowded', { name: crowded!.section.name, count: crowded!.count }),
+        },
+      ],
+      actions: [
+        { label: t('common.ok') },
+        { label: t('section.newTitle'), primary: true, run: () => openSheet({ type: 'add-section' }) },
+      ],
+    }),
+  },
+  {
+    id: 'tip-minimal',
+    order: 107,
+    kind: 'tip',
+    when: ({ products, minimal }) => products.length >= MINIMAL_AT && !minimal,
+    request: ({ t }) => ({
+      tap: 'none',
+      steps: [{ title: t('tip.title'), text: t('tip.minimal') }],
+      actions: [{ label: t('common.ok') }, { label: t('tip.turnOn'), primary: true, run: () => setMinimal(true) }],
+    }),
+  },
+  {
+    id: 'tip-mark-early',
+    order: 108,
+    kind: 'tip',
+    when: ({ events }) => events.quickBuys >= QUICK_BUYS_FOR_TIP,
+    request: ({ t }) => ({ tap: 'none', steps: [{ title: t('tip.title'), text: t('tip.markEarly') }] }),
+  },
+  // Меню домов есть только с общим домом: в демо-режиме аватарка ведёт в настройки.
+  {
+    id: 'tip-homes',
+    order: 109,
+    kind: 'tip',
+    when: ({ supabase, homes, days, products }) => supabase && homesTipDue({ homes, days, products: products.length }),
+    request: ({ t }) => ({
+      tap: 'press',
+      steps: [{ target: 'home-avatar', title: t('tip.title'), text: t('tip.homes') }],
+    }),
+  },
+]
+
+/**
+ * Окна «Покупок»: шаг 3 обучения (галочка «Купили», потом «Добавить» прямо в покупках) и
+ * совет переставить список в порядке магазина. Шаг 3 ждёт, пока в покупках что-то появится.
+ */
+export const SHOPPING_WINDOWS: readonly CoachWindow<ShoppingCoachContext>[] = [
+  {
+    id: 'tour-3',
+    order: 3,
+    kind: 'tour',
+    when: ({ entries }) => entries > 0,
+    request: (ctx) => ({
+      tap: 'next',
+      progress: tourProgress(ctx),
+      steps: [
+        { target: 'shopping-toggle', text: ctx.t('coach.buy') },
+        { target: 'shopping-add', text: ctx.t('coach.shoppingAdd') },
+      ],
+      onDone: () => completeTourStep(3),
+    }),
+  },
+  {
+    id: 'tip-shop-order',
+    order: 105,
+    kind: 'tip',
+    when: ({ entries, events }) => entries >= SHOP_ORDER_AT && !events.shoppingReordered,
+    request: ({ t }) => ({
+      tap: 'none',
+      steps: [{ target: 'shopping-list', title: t('tip.title'), text: t('tip.shopOrder') }],
+    }),
+  },
+]

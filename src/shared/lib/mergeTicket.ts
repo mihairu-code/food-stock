@@ -1,3 +1,5 @@
+import { readStoredJson, writeStored } from './storage'
+
 /**
  * Билет слияния переживает уход на страницу Google: до входа им помечается
  * анонимный пользователь устройства, после входа он вливается в аккаунт.
@@ -11,12 +13,8 @@ export interface MergeTicket {
 }
 
 export function readMergeTicket(): MergeTicket | null {
-  try {
-    const ticket = JSON.parse(localStorage.getItem(KEY) ?? 'null') as Partial<MergeTicket> | null
-    return ticket?.token && ticket.userId ? { token: ticket.token, userId: ticket.userId } : null
-  } catch {
-    return null
-  }
+  const ticket = readStoredJson(KEY) as Partial<MergeTicket> | null
+  return ticket?.token && ticket.userId ? { token: ticket.token, userId: ticket.userId } : null
 }
 
 /**
@@ -27,10 +25,4 @@ export function saveMergeTicket(ticket: MergeTicket): void {
   localStorage.setItem(KEY, JSON.stringify(ticket))
 }
 
-export function clearMergeTicket(): void {
-  try {
-    localStorage.removeItem(KEY)
-  } catch {
-    // хранилище недоступно — там и нечего убирать
-  }
-}
+export const clearMergeTicket = (): void => writeStored(KEY, null)
