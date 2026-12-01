@@ -4,6 +4,8 @@ import { DAY_MS } from '@/shared/lib/time'
 
 /** Советы — про привычки, поэтому начинаются не раньше третьего дня: сначала обучение. */
 export const TIPS_FROM_DAY = 3
+/** Совет 1: продукт удалили меньше чем через столько дней после добавления — похоже на разовую покупку. */
+export const ONE_OFF_DAYS = 7
 /** Совет 1 — пока удаление свежее: через пару дней повод уже никто не вспомнит. */
 export const ONE_OFF_FRESH_DAYS = 2
 /** Совет 2: закончилось, не в покупках и не менялось столько дней. */
@@ -24,6 +26,9 @@ export const ACCOUNT_OPENS = 3
 /** Совет «Меню домов» без второго дома: дом обжит — столько дней и столько продуктов. */
 export const HOMES_TIP_DAYS = 14
 export const HOMES_TIP_PRODUCTS = 15
+
+/** Удалённый продукт похож на разовую покупку: добавлен меньше недели назад (повод для совета 1). */
+export const looksOneOff = (createdAt: string, now: number): boolean => now - Date.parse(createdAt) < ONE_OFF_DAYS * DAY_MS
 
 /** Совет 1: продукт, добавленный меньше недели назад, удалили недавно. */
 export const oneOffDue = (deletedAt: number, now: number): boolean =>
