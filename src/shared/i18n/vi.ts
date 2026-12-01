@@ -125,6 +125,7 @@ export const vi: Messages = {
   'productSheet.editTitle': 'Sửa món',
   'productSheet.duplicate': 'Món này đã có trong “{section}”',
   'productSheet.description': 'Ghi lại thứ đang có trong nhà',
+  'productSheet.descriptionIn': 'Món sẽ được thêm vào “{section}”',
   'productSheet.name': 'Tên món',
   'productSheet.placeholder': 'Ví dụ: sữa chua',
   'field.section': 'Khu vực',

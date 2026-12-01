@@ -127,6 +127,7 @@ export const en: Messages = {
   'productSheet.editTitle': 'Edit item',
   'productSheet.duplicate': 'This item is already in “{section}”',
   'productSheet.description': 'Add something you have at home',
+  'productSheet.descriptionIn': 'It goes into “{section}”',
   'productSheet.name': 'Item name',
   'productSheet.placeholder': 'For example, yogurt',
   'field.section': 'Section',

@@ -173,6 +173,7 @@ export const ru = {
   'productSheet.editTitle': 'Изменить продукт',
   'productSheet.duplicate': 'Такой продукт уже есть в разделе «{section}»',
   'productSheet.description': 'Внесите то, что есть дома',
+  'productSheet.descriptionIn': 'Продукт попадёт в раздел «{section}»',
   'productSheet.name': 'Название продукта',
   'productSheet.placeholder': 'Например, йогурт',
   'field.section': 'Раздел дома',

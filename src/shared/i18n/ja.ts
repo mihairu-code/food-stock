@@ -125,6 +125,7 @@ export const ja: Messages = {
   'productSheet.editTitle': 'アイテムを編集',
   'productSheet.duplicate': 'このアイテムはすでに「{section}」にあります',
   'productSheet.description': '家にあるものを登録します',
+  'productSheet.descriptionIn': '「{section}」に追加されます',
   'productSheet.name': '名前',
   'productSheet.placeholder': '例：ヨーグルト',
   'field.section': '置き場所',
