@@ -7,6 +7,7 @@ export const vi: Messages = {
 
   'common.add': 'Thêm',
   'common.cancel': 'Hủy',
+  'common.yes': 'Có',
   'common.save': 'Lưu',
   'common.create': 'Tạo',
   'common.delete': 'Xóa',
@@ -427,6 +428,8 @@ export const vi: Messages = {
   'confirm.removeMemberTitle': 'Xóa thành viên?',
   'confirm.removeMemberText':
     '{name} sẽ mất quyền vào nhà “{home}”. Bạn có thể mời lại bằng liên kết mới.',
+  'confirm.coachResetTitle': 'Hướng dẫn sẽ bắt đầu lại',
+  'confirm.coachResetText': 'Bạn có chắc không? Các cửa sổ hướng dẫn sẽ hiện lại từ bước đầu tiên.',
   'confirm.leaveTitle': 'Rời khỏi “{home}”?',
   'confirm.leaveText': 'Bạn sẽ mất quyền vào nhà này và các món đồ trong đó. Muốn quay lại, bạn cần một liên kết mời mới từ thành viên.',
   'confirm.leave': 'Rời khỏi',

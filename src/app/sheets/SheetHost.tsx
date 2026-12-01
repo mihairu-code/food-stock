@@ -64,6 +64,7 @@ export function SheetHost() {
           description={sheet.description}
           confirmLabel={sheet.confirmLabel}
           onConfirm={sheet.onConfirm}
+          tone={sheet.tone}
         />
       )
     default:

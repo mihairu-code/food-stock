@@ -7,6 +7,7 @@ export const ja: Messages = {
 
   'common.add': '追加',
   'common.cancel': 'キャンセル',
+  'common.yes': 'はい',
   'common.save': '保存',
   'common.create': '作成',
   'common.delete': '削除',
@@ -426,6 +427,8 @@ export const ja: Messages = {
   'confirm.removeMemberTitle': 'メンバーを削除しますか？',
   'confirm.removeMemberText':
     '{name}さんは「{home}」にアクセスできなくなります。新しいリンクでまた招待できます。',
+  'confirm.coachResetTitle': '使い方ガイドを最初からやり直します',
+  'confirm.coachResetText': 'よろしいですか？ガイドの画面が最初のステップからもう一度表示されます。',
   'confirm.leaveTitle': '「{home}」から抜けますか？',
   'confirm.leaveText': 'この家とアイテムにアクセスできなくなります。戻るには、メンバーから新しい招待リンクをもらう必要があります。',
   'confirm.leave': '抜ける',

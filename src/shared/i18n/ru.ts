@@ -19,6 +19,7 @@ export const ru = {
 
   'common.add': 'Добавить',
   'common.cancel': 'Отмена',
+  'common.yes': 'Да',
   'common.save': 'Сохранить',
   'common.create': 'Создать',
   'common.delete': 'Удалить',
@@ -500,6 +501,8 @@ export const ru = {
   'confirm.removeMemberTitle': 'Удалить участника?',
   'confirm.removeMemberText':
     '{name} потеряет доступ к дому «{home}». Вернуть его можно будет новой ссылкой.',
+  'confirm.coachResetTitle': 'Обучение начнётся заново',
+  'confirm.coachResetText': 'Вы уверены? Окна обучения покажутся снова, с первого шага.',
   'confirm.leaveTitle': 'Покинуть «{home}»?',
   'confirm.leaveText': 'Вы потеряете доступ к дому и его продуктам. Вернуться можно будет только по новой ссылке от участника.',
   'confirm.leave': 'Покинуть',
