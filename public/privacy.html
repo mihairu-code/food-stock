@@ -6,6 +6,9 @@
     <title>Данные и приватность — Stockki</title>
     <meta name="description" content="Какие данные хранит приложение «Домашние запасы», где, сколько и как их удалить." />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <!-- Цвет полосы над страницей — как у приложения (index.html), чтобы при переходе она не белела. -->
+    <meta name="theme-color" content="#f7f6f2" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#171815" media="(prefers-color-scheme: dark)" />
     <!-- Отдельная страница без скриптов: её открывают без входа, в том числе Google при
          проверке экрана согласия. Адрес /privacy ведёт сюда (vercel.json). Цвета — из
          src/app/styles/tokens.css. Тексты на четырёх языках приложения. -->
@@ -30,6 +33,13 @@
         }
       }
       * { box-sizing: border-box; }
+      /* Переход из приложения и обратно — без белого кадра между экранами (как в index.html):
+         старый экран держится, пока новый не нарисован. Работает в Safari 18.2+, Chrome 126+. */
+      @view-transition { navigation: auto; }
+      @media (prefers-reduced-motion: reduce) {
+        ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
+      }
+      html { background: var(--bg); }
       body {
         margin: 0;
         background: var(--bg);

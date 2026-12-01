@@ -48,6 +48,20 @@
       .boot {
         visibility: hidden;
       }
+      /* Переход на страницу «Данные и приватность» и обратно — это загрузка другого документа.
+         Без этого правила iPhone между старым и новым экраном показывает белый; с ним
+         (Safari 18.2+, Chrome 126+) старый экран держится, пока новый не нарисован. То же
+         правило стоит в public/privacy.html и public/about.html: переход нужен обеим сторонам. */
+      @view-transition {
+        navigation: auto;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        ::view-transition-group(*),
+        ::view-transition-old(*),
+        ::view-transition-new(*) {
+          animation: none !important;
+        }
+      }
     </style>
   </head>
   <body>

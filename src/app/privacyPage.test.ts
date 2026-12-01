@@ -16,6 +16,15 @@ describe('страница «Данные и приватность»', () => {
     expect(page).not.toMatch(/<script/i)
   })
 
+  it('переход в приложение и обратно — без белого кадра: обе стороны включают @view-transition', () => {
+    // Правило нужно и старому, и новому документу; в index.html оно встроено, чтобы работать
+    // до загрузки стилей приложения.
+    const app = readFileSync(join(ROOT, 'index.html'), 'utf8')
+    const about = readFileSync(join(ROOT, 'public/about.html'), 'utf8')
+    for (const html of [page, about, app]) expect(html).toMatch(/@view-transition\s*{\s*navigation:\s*auto;?\s*}/)
+    for (const html of [page, about]) expect(html).toContain('<meta name="theme-color" content="#171815"')
+  })
+
   it('стрелка назад ведёт в настройки приложения', () => {
     expect(page).toContain('<a class="back" href="/settings"')
   })
