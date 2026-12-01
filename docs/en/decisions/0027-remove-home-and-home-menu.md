@@ -50,16 +50,21 @@ and would create a new one right away. So the action is called "Clear home" ther
   who has been there longest is preselected.
 - The "You were removed from…" toast is replaced with a neutral "“…” is no longer in your
   homes". The app can't tell a removed member from a deleted home.
-- A homes menu from the avatar in the header. The avatar sits on the left under the
-  "Name · N members" line. Other homes' bubbles slide out to the right with a spring,
-  labels under them. The "+" bubble drops below the avatar, or slides right if there are no
-  other homes. Tapping a home opens it on this device only. Tapping the avatar again,
-  tapping outside or pressing Escape closes the menu. With "Reduce motion" the bubbles only
-  fade in.
+- Header (since v1.8.1): the screen heading on the left, the home avatar on the right. On
+  the main screen the heading is the home's own name, with "N members" above it. On other
+  tabs the heading is the tab name, with "Home · N members" above it. So the main screen has
+  its own heading without calling the tab "Home".
+- A homes menu from the avatar (since v1.8.1, the "veil" variant). A veil in the background
+  colour slides down from the top and hides the heading, the screen summary and "Add".
+  Other homes' bubbles slide out of the avatar to the left with a spring, and "+" drops
+  below the avatar. Labels show only if they fit at this screen width and number of homes
+  (`useMenuFit`). Tapping a home opens it on this device only. Tapping the avatar again,
+  tapping outside, scrolling, swiping or using the mouse wheel outside the menu, or Escape
+  closes it. With "Reduce motion" the veil and the bubbles only fade in. In v1.8 the avatar
+  sat on the left, the bubbles slid out to the right, and a translucent layer under the
+  menu lit up the screen in the dark theme.
 - "+" opens the same sheet as "Home name and avatar" and creates the home. With three own
   homes, the app shows the limit toast right away without asking the database.
-- The "At home" heading on the home screen is now for screen readers only. On Shopping and
-  Settings the heading sits next to the avatar.
 - The home switch in Settings is gone, so there is one way to switch.
 - A new "Homes menu" tip highlights the avatar. It shows as soon as there are two homes,
   or from day 14 with 15 products. It is the last tip in the queue (`homesTipDue`, order
