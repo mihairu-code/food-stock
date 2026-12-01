@@ -124,12 +124,12 @@ export const ru = {
     other: 'Найдено {count} продукта',
   },
   'search.nothing': 'Ничего не найдено',
-  'title.home': 'Дома',
   'header.settingsLink': 'Участники и настройки',
   'homeMenu.open': 'Дома: другие и новый',
   'homeMenu.close': 'Закрыть меню домов',
   'homeMenu.label': 'Другие дома',
   'homeMenu.add': 'Новый дом',
+  'homeMenu.addShort': 'Создать',
   'leave.heirLabel': 'Кто станет владельцем',
   'leave.longest': 'В доме дольше всех',
 

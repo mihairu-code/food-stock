@@ -86,12 +86,12 @@ export const ja: Messages = {
   'search.add': '「{name}」を追加',
   'search.found': { other: '{count}品見つかりました' },
   'search.nothing': '見つかりませんでした',
-  'title.home': '家にあるもの',
   'header.settingsLink': 'メンバーと設定',
   'homeMenu.open': '家：切り替え・追加',
   'homeMenu.close': '家のメニューを閉じる',
   'homeMenu.label': 'ほかの家',
   'homeMenu.add': '新しい家',
+  'homeMenu.addShort': '作成',
   'leave.heirLabel': '次のオーナー',
   'leave.longest': 'いちばん長くいるメンバー',
 

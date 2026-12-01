@@ -88,12 +88,12 @@ export const en: Messages = {
   'search.add': 'Add “{name}”',
   'search.found': { one: '{count} item found', other: '{count} items found' },
   'search.nothing': 'Nothing found',
-  'title.home': 'At home',
   'header.settingsLink': 'Members and settings',
   'homeMenu.open': 'Homes: switch or add',
   'homeMenu.close': 'Close the homes menu',
   'homeMenu.label': 'Other homes',
   'homeMenu.add': 'New home',
+  'homeMenu.addShort': 'Create',
   'leave.heirLabel': 'Who becomes the owner',
   'leave.longest': 'Longest in the home',
 

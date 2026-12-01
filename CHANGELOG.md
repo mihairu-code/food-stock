@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.8.1 — unreleased
+
+- Header: the screen heading on the left (the home's name on the main screen), the home
+  avatar on the right; "N members" above, or "Home · N members" on other tabs.
+- Homes menu: a veil in the background colour slides down, other homes slide out to the
+  left, "+" drops below the avatar; labels only when they fit (`useMenuFit`). The menu
+  closes on outside tap, scroll, swipe, wheel and Escape (`useCloseOnOutside`). No more
+  translucent layer that lit up the dark theme. Decision 0027 updated.
+
 ## 1.8.0 — unreleased
 
 - Removing an extra home and a homes menu — decision 0027. Migration `0022`:

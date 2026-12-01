@@ -86,12 +86,12 @@ export const vi: Messages = {
   'search.add': 'Thêm “{name}”',
   'search.found': { other: 'Tìm thấy {count} món' },
   'search.nothing': 'Không tìm thấy gì',
-  'title.home': 'Trong nhà',
   'header.settingsLink': 'Thành viên và cài đặt',
   'homeMenu.open': 'Nhà: chuyển hoặc thêm',
   'homeMenu.close': 'Đóng menu nhà',
   'homeMenu.label': 'Các nhà khác',
   'homeMenu.add': 'Nhà mới',
+  'homeMenu.addShort': 'Tạo',
   'leave.heirLabel': 'Ai sẽ làm chủ nhà',
   'leave.longest': 'Ở trong nhà lâu nhất',
 
