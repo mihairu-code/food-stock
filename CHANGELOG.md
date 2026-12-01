@@ -10,6 +10,8 @@
   translucent layer that lit up the dark theme. Decision 0027 updated.
 - Data and privacy page: a back arrow to Settings; the arrow and language row sticks to
   the top.
+- An about page (`/about`, four languages, no scripts) as the Google consent screen home
+  page, named Stockki; the Search Console verification file.
 
 ## 1.8.0 — unreleased
 
