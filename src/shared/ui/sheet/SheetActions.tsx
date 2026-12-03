@@ -3,8 +3,8 @@ import { useT } from '@/shared/i18n'
 import { closeSheet } from './sheetStore'
 
 interface SheetActionsProps {
-  /** Основная кнопка (или кнопки) справа от «Отмены». */
-  children: ReactNode
+  /** Основная кнопка (или кнопки) справа от «Отмены»; без них — только закрыть. */
+  children?: ReactNode
   /** Подпись кнопки, которая просто закрывает шторку; по умолчанию «Отмена». */
   closeLabel?: string
   /** Фокус сразу на закрывающей кнопке — в подтверждениях опасных действий. */

@@ -49,6 +49,8 @@ export const ja: Messages = {
   'tip.accountBrowser': '家のデータはこのブラウザに保存されています。ホーム画面のアプリからは見えません。Googleでログインすれば、どこでも同じ家を使えます。',
   'tip.accountDevice': '家のデータはこの端末だけに保存されています。Googleでログインすると、ほかのスマホでも開けます。',
   'tip.noRemind': '今後は表示しない',
+  'tip.install': 'アプリをインストールしましょう。ワンタップで、ブラウザのバーなしの自分のウィンドウで開きます。',
+  'tip.installHow': 'インストール方法',
   'tip.shopOrder': '買い物リストを、お店を回る順番に並べ替えましょう。行を長押ししてドラッグします。',
   'tip.crowded': {
     other: '「{name}」には{count}品あります。置き場所を2つに分けると探しやすくなります。',
@@ -314,8 +316,6 @@ export const ja: Messages = {
   'accent.violet': 'バイオレット',
   'accent.rose': 'ローズ',
   'accent.graphite': 'グラファイト',
-  'settings.appIcon': 'アプリのアイコン',
-  'settings.appIconMeta': 'インストール時にこのアイコンが使われます。インストール済みのアプリのアイコンは変わりません',
   'appIcon.checklist': 'チェックリスト',
   'appIcon.checklistDark': 'チェックリスト（ダーク）',
   'appIcon.boxLeaf': '箱と葉っぱ',

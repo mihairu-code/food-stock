@@ -66,6 +66,7 @@ export interface HomeCoachContext extends CoachBase {
   googleAvailable: boolean
   /** iPhone или iPad в браузере. */
   appleBrowser: boolean
+  /** Как поставить приложение на этом устройстве; undefined — оно уже установлено. */
   installMethod: InstallMethod | undefined
   /** Сколько домов у человека; меню домов есть только с общим домом (не в демо). */
   homes: number
@@ -309,6 +310,21 @@ export const HOME_WINDOWS: readonly CoachWindow<HomeCoachContext>[] = [
         { label: t('tip.noRemind'), run: () => markCoachSeen('tip-account') },
         { label: t('auth.google'), primary: true, run: signIn },
       ],
+    }),
+  },
+  // Карточка установки есть под входом, а вход видят не все (в демо-режиме его нет) и не
+  // всегда до неё дочитывают. На iPhone и iPad без аккаунта не зовём: у приложения с экрана
+  // «Домой» своё хранилище, и дом из браузера в нём не откроется — сначала «Не потерять дом».
+  {
+    id: 'tip-install',
+    order: 104,
+    kind: 'tip',
+    when: ({ installMethod, appleBrowser, anonymous }) =>
+      installMethod !== undefined && installMethod !== 'none' && !(appleBrowser && anonymous),
+    request: ({ t }) => ({
+      tap: 'none',
+      steps: [{ title: t('tip.title'), text: t('tip.install') }],
+      actions: [{ label: t('coach.later') }, { label: t('tip.installHow'), primary: true, run: () => openSheet({ type: 'install' }) }],
     }),
   },
   {

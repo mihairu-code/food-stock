@@ -50,6 +50,8 @@ export const en: Messages = {
   'tip.accountBrowser': 'Your home is stored in this browser. The Home Screen app won’t see it. Sign in with Google and your home is everywhere.',
   'tip.accountDevice': 'Your home is stored only on this device. Sign in with Google to open it on another phone.',
   'tip.noRemind': 'Don’t remind me',
+  'tip.install': 'Install the app: it opens with one tap, in its own window, without the browser bar.',
+  'tip.installHow': 'How to install',
   'tip.shopOrder': 'Arrange the shopping list in the order you walk through the shop: press and hold a row, then drag it.',
   'tip.crowded': {
     one: '“{name}” already has {count} item. Split the section in two — things will be easier to find.',
@@ -322,8 +324,6 @@ export const en: Messages = {
   'accent.violet': 'Violet',
   'accent.rose': 'Rose',
   'accent.graphite': 'Graphite',
-  'settings.appIcon': 'App icon',
-  'settings.appIconMeta': 'The app gets this icon when installed. An installed app keeps its icon',
   'appIcon.checklist': 'Checklist',
   'appIcon.checklistDark': 'Checklist, dark',
   'appIcon.boxLeaf': 'Box with leaf',

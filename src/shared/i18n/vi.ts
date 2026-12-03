@@ -49,6 +49,8 @@ export const vi: Messages = {
   'tip.accountBrowser': 'Nhà của bạn được lưu trong trình duyệt này. Ứng dụng trên Màn hình chính sẽ không thấy nhà này. Đăng nhập bằng Google để dùng nhà ở mọi nơi.',
   'tip.accountDevice': 'Nhà của bạn chỉ được lưu trên thiết bị này. Đăng nhập bằng Google để mở trên điện thoại khác.',
   'tip.noRemind': 'Không nhắc nữa',
+  'tip.install': 'Cài ứng dụng: mở bằng một chạm, trong cửa sổ riêng, không có thanh trình duyệt.',
+  'tip.installHow': 'Cách cài',
   'tip.shopOrder': 'Sắp xếp danh sách mua theo thứ tự bạn đi trong cửa hàng: nhấn giữ một dòng rồi kéo.',
   'tip.crowded': {
     other: '“{name}” đã có {count} món. Chia khu vực làm hai để dễ tìm hơn.',
@@ -314,8 +316,6 @@ export const vi: Messages = {
   'accent.violet': 'Tím',
   'accent.rose': 'Hồng',
   'accent.graphite': 'Xám than',
-  'settings.appIcon': 'Biểu tượng ứng dụng',
-  'settings.appIconMeta': 'Ứng dụng nhận biểu tượng này khi cài đặt. Ứng dụng đã cài sẽ giữ biểu tượng cũ',
   'appIcon.checklist': 'Danh sách',
   'appIcon.checklistDark': 'Danh sách, tối',
   'appIcon.boxLeaf': 'Hộp và lá',

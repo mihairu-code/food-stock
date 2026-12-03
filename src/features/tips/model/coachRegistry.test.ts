@@ -108,6 +108,7 @@ describe('реестр окон', () => {
       ['tip-one-off', 101, 'tip'],
       ['tip-stale-…', 102, 'tip'],
       ['tip-account', 103, 'tip'],
+      ['tip-install', 104, 'tip'],
       ['tip-shop-order', 105, 'tip'],
       ['tip-crowded', 106, 'tip'],
       ['tip-minimal', 107, 'tip'],
@@ -229,6 +230,17 @@ describe('советы', () => {
     expect(tip.id).toBe('tip-account')
     expect(tip.repeatDays).toBe(30)
     expect(tip.steps[0].text).toBe('tip.accountSafari')
+  })
+
+  it('«Установите приложение» — в браузере, который умеет ставить, и не на iPhone без аккаунта', () => {
+    expect(homeIds({ days: 3, installMethod: 'android' })).toEqual(['tip-install'])
+    expect(homeIds({ days: 2, installMethod: 'android' })).toEqual([])
+    // Уже установлено или браузер не умеет — звать некуда.
+    expect(homeIds({ days: 3, installMethod: undefined })).toEqual([])
+    expect(homeIds({ days: 3, installMethod: 'none' })).toEqual([])
+    // На iPhone без аккаунта установленное приложение не увидит дом из Safari.
+    expect(homeIds({ days: 3, installMethod: 'ios', appleBrowser: true, anonymous: true, googleAvailable: false })).toEqual([])
+    expect(homeIds({ days: 3, installMethod: 'ios', appleBrowser: true })).toEqual(['tip-install'])
   })
 
   it('меню домов — только с сервером', () => {

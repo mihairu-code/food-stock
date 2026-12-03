@@ -1,5 +1,6 @@
+import { useState } from 'react'
 import { StockDotSamples } from '@/entities/product'
-import { AppIconTiles } from '@/features/choose-app-icon'
+import { InstallCard } from '@/features/install-app'
 import { LANG_NAMES, LANGS, setLangSetting, useLang, useT, type LangSetting, type MessageKey } from '@/shared/i18n'
 import {
   ACCENTS,
@@ -16,7 +17,7 @@ import {
   type DotPlace,
   type ThemeSetting,
 } from '@/shared/lib/appearance'
-import { isStandalone } from '@/shared/lib/device'
+import { currentInstallTarget } from '@/shared/lib/install/install'
 import { RowText, SettingSelect, SettingsGroup, SettingToggle } from '@/shared/ui'
 
 const BACKGROUND_LABELS: Record<Background, MessageKey> = {
@@ -36,6 +37,8 @@ export function AppGroup() {
   const t = useT()
   const { setting } = useLang()
   const { theme, background, accent, colorSafe, dotPlace, minimal } = useAppearance()
+  // Под какое устройство показать установку; null — приложение уже установлено.
+  const [install] = useState(currentInstallTarget)
 
   return (
     <SettingsGroup label={t('settings.groupApp')}>
@@ -123,12 +126,12 @@ export function AppGroup() {
         checked={minimal}
         onChange={setMinimal}
       />
-      {/* Иконка приложения — только в браузере: её берут в момент установки, а установленное
-          приложение сменить её не может (решение 0021). */}
-      {!isStandalone() && (
-        <div className="setting-row app-icon-row">
-          <RowText title={t('settings.appIcon')} meta={t('settings.appIconMeta')} titleId="app-icon-label" />
-          <AppIconTiles labelledBy="app-icon-label" />
+      {/* Установка и иконка — только в браузере: иконку берут в момент установки, а
+          установленное приложение сменить её не может (решение 0021). Та же карточка, что под
+          входом: в демо-режиме входа нет, а поставить приложение можно и позже. */}
+      {install && (
+        <div className="setting-row install-row">
+          <InstallCard target={install} place="settings" />
         </div>
       )}
     </SettingsGroup>

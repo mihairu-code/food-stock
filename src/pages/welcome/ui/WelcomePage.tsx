@@ -2,10 +2,10 @@ import { useState } from 'react'
 import { rememberInviteToken } from '@/entities/invite'
 import { backend } from '@/shared/api'
 import { useT } from '@/shared/i18n'
+import { InstallCard } from '@/features/install-app'
 import { currentInstallTarget } from '@/shared/lib/install/install'
 import { notify } from '@/shared/lib/toast'
 import { AuthScreen } from '@/shared/ui'
-import { InstallCard } from './InstallCard'
 
 interface WelcomeProps {
   invited: boolean
@@ -41,7 +41,7 @@ export function WelcomePage({ invited, onContinue }: WelcomeProps) {
         </button>
         <p className="welcome-note">{t('welcome.later')}</p>
       </div>
-      {install && <InstallCard target={install} />}
+      {install && <InstallCard target={install} place="welcome" />}
     </AuthScreen>
   )
 }
