@@ -59,6 +59,8 @@ export interface HomeCoachContext extends CoachBase {
   /** Лупа уже на экране: продуктов хватает для поиска. */
   searchShown: boolean
   colorSafe: boolean
+  /** У строк карандаш и крестик при наведении (мышь): свайпа мышью нет. */
+  hoverActions: boolean
   minimal: boolean
   anonymous: boolean
   googleAvailable: boolean
@@ -177,7 +179,12 @@ export const HOME_WINDOWS: readonly CoachWindow<HomeCoachContext>[] = [
       reveal: revealProduct(ctx, ctx.row!),
       tap: 'none',
       progress: tourProgress(ctx),
-      steps: [{ target: `item-${ctx.row!.id}-row`, text: ctx.t('coach.swipe'), motion: 'jiggle' }],
+      // Мышью свайпа нет: на компьютере шаг показывает карандаш и крестик на самой строке.
+      steps: [
+        ctx.hoverActions
+          ? { target: `item-${ctx.row!.id}-row`, text: ctx.t('coach.hoverActions'), motion: 'actions' }
+          : { target: `item-${ctx.row!.id}-row`, text: ctx.t('coach.swipe'), motion: 'jiggle' },
+      ],
       onDone: () => completeTourStep(4),
     }),
   },

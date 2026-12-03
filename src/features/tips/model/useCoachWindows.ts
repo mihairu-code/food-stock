@@ -9,6 +9,7 @@ import { completeTourStep, useTourStep } from '@/shared/lib/coach/tour'
 import { useCoachOffers } from '@/shared/lib/coach/useCoachOffers'
 import { daysSinceStart } from '@/shared/lib/coach/daysSinceStart'
 import { useCoachClock } from '@/shared/lib/coach/useCoachClock'
+import { rowActionsOnHover } from '@/shared/lib/device'
 import { currentInstallTarget, isAppleBrowser } from '@/shared/lib/install/install'
 import { useSession } from '@/shared/session'
 import { dueCoachRequests, HOME_WINDOWS, SHOPPING_WINDOWS } from './coachRegistry'
@@ -76,6 +77,7 @@ export function useHomeCoach({ sections, products, loaded, searchOpen, collapsed
       stale: staleProduct(products, base.now),
       crowded: crowdedSection(sections, products),
       colorSafe,
+      hoverActions: rowActionsOnHover(),
       minimal,
       anonymous: user.isAnonymous,
       appleBrowser: isAppleBrowser(install),

@@ -57,6 +57,7 @@ const home = (patch: Partial<HomeCoachContext> = {}): HomeCoachContext => ({
   crowded: undefined,
   searchShown: false,
   colorSafe: false,
+  hoverActions: false,
   minimal: false,
   anonymous: false,
   googleAvailable: true,
@@ -140,6 +141,13 @@ describe('обучение', () => {
     expect(homeIds({ step: 4, row: undefined })).toEqual([])
     const [tour2] = dueCoachRequests(HOME_WINDOWS, home({ step: 2, plus: product('bread') }))
     expect(tour2.steps.map(({ target }) => target)).toEqual(['item-bread-main', 'item-bread-toggle', 'tab-shopping'])
+  })
+
+  it('шаг 4: пальцем — свайп, мышью — карандаш и крестик на строке', () => {
+    const [touch] = dueCoachRequests(HOME_WINDOWS, home({ step: 4 }))
+    expect([touch.steps[0].text, touch.steps[0].motion]).toEqual(['coach.swipe', 'jiggle'])
+    const [mouse] = dueCoachRequests(HOME_WINDOWS, home({ step: 4, hoverActions: true }))
+    expect([mouse.steps[0].text, mouse.steps[0].motion]).toEqual(['coach.hoverActions', 'actions'])
   })
 
   it('шаг 3 — в покупках: со строками галочка и «Добавить», в пустых — только «Добавить»', () => {

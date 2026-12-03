@@ -25,6 +25,7 @@ export const vi: Messages = {
   'coach.plus': 'Chạm dấu cộng. Món vào danh sách mua nhưng vẫn còn trong nhà — chấm chuyển sang màu cam.',
   'coach.plusSafe': 'Chạm dấu cộng. Món vào danh sách mua nhưng vẫn còn trong nhà — chấm chuyển sang màu xanh dương.',
   'coach.swipe': 'Kéo nhẹ món sang trái để hiện “Sửa” và “Xóa”. Vuốt hết cỡ thì món bị xóa ngay.',
+  'coach.hoverActions': 'Di chuột lên món — bên phải hiện bút chì và dấu X: sửa và xoá.',
   'coach.drag': 'Nhấn giữ một dòng rồi kéo — lên, xuống hoặc sang khu vực khác.',
   'coach.dragSections': 'Khu vực cũng sắp xếp được: nhấn giữ tiêu đề khu vực rồi kéo.',
   'coach.buy': 'Đã mua? Chạm dấu tích để món quay về nhà.',

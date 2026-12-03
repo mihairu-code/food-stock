@@ -32,7 +32,8 @@ The fifth option.
 
 - **Onboarding is five steps in a row at the start.** Add an item; the item, the plus and
   the Shopping tab (one window, three cutouts); in Shopping, the tick and "+ Add"; the
-  swipe on Home; "New section" and a section's pencil. The counter is the step number:
+  swipe on Home (on a computer with a mouse, the row's pencil and cross: there is no mouse
+  swipe); "New section" and a section's pencil. The counter is the step number:
   "Getting started · 3 of 5".
 - **How it differs from the tour in option 2.** A step opens only when its element is on
   screen: no highlighting of emptiness. Step 3 waits until the person opens Shopping. If

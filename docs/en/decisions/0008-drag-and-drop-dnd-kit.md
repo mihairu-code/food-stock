@@ -40,3 +40,7 @@ things at home shouldn't shuffle it.
 
 - The delete swipe and dragging share one finger — they need to be kept apart carefully.
 - A new dependency in the bundle (~30 KB), but the job can't be done properly without it.
+- Later (decision 0023, the onboarding work): a row isn't swiped with a mouse where it has a
+  pencil and a cross on hover (`hover: hover` and `pointer: fine`). A mouse only ever
+  deleted a row by an accidental flick, and the buttons edit and delete it. Horizontal mouse
+  movement now does nothing; a finger on a touch screen swipes as before.

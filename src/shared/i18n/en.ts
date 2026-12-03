@@ -25,6 +25,7 @@ export const en: Messages = {
   'coach.plus': 'Tap the plus. The item goes on the shopping list but stays at home for now — the dot turns orange.',
   'coach.plusSafe': 'Tap the plus. The item goes on the shopping list but stays at home for now — the dot turns blue.',
   'coach.swipe': 'Pull an item a little to the left to see “Edit” and “Delete”. Swipe it all the way and it is deleted at once.',
+  'coach.hoverActions': 'Hover over an item — a pencil and a cross appear on the right: edit and delete.',
   'coach.drag': 'Press and hold a row, then drag it — up, down or into another section.',
   'coach.dragSections': 'Sections can be rearranged too: press and hold a section header, then drag it.',
   'coach.buy': 'Bought it? Tap the tick and the item goes back home.',
