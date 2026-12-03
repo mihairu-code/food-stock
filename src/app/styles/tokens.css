@@ -222,15 +222,27 @@
   --on-accent: #ffffff;
 }
 
-[data-accent='teal'] {
-  --accent: #2c6e6a;
-  --accent-soft: #e2f0ee;
+[data-accent='forest'] {
+  --accent: #1f4d33;
+  --accent-soft: #e6ebe9;
+  --on-accent: #ffffff;
+}
+
+[data-accent='petrol'] {
+  --accent: #1d5a6b;
+  --accent-soft: #e6edef;
   --on-accent: #ffffff;
 }
 
 [data-accent='blue'] {
   --accent: #3a62a8;
   --accent-soft: #e6ecf7;
+  --on-accent: #ffffff;
+}
+
+[data-accent='slate'] {
+  --accent: #4a5b6e;
+  --accent-soft: #ebedef;
   --on-accent: #ffffff;
 }
 
@@ -243,6 +255,18 @@
 [data-accent='rose'] {
   --accent: #a6456a;
   --accent-soft: #f7e8ed;
+  --on-accent: #ffffff;
+}
+
+[data-accent='coral'] {
+  --accent: #b5432a;
+  --accent-soft: #f7eae8;
+  --on-accent: #ffffff;
+}
+
+[data-accent='mustard'] {
+  --accent: #6e5f12;
+  --accent-soft: #efede5;
   --on-accent: #ffffff;
 }
 
@@ -259,11 +283,18 @@
   --on-accent: #142017;
 }
 
-[data-theme='dark'][data-accent='teal'],
-[data-theme='dark'] [data-accent='teal'] {
-  --accent: #86c7c1;
-  --accent-soft: #233735;
-  --on-accent: #0e2422;
+[data-theme='dark'][data-accent='forest'],
+[data-theme='dark'] [data-accent='forest'] {
+  --accent: #5fb383;
+  --accent-soft: #233228;
+  --on-accent: #0d1912;
+}
+
+[data-theme='dark'][data-accent='petrol'],
+[data-theme='dark'] [data-accent='petrol'] {
+  --accent: #4fb0bd;
+  --accent-soft: #213232;
+  --on-accent: #0b191a;
 }
 
 [data-theme='dark'][data-accent='blue'],
@@ -271,6 +302,13 @@
   --accent: #9bb9ee;
   --accent-soft: #263249;
   --on-accent: #101c33;
+}
+
+[data-theme='dark'][data-accent='slate'],
+[data-theme='dark'] [data-accent='slate'] {
+  --accent: #a9b8c8;
+  --accent-soft: #2c3239;
+  --on-accent: #181a1c;
 }
 
 [data-theme='dark'][data-accent='violet'],
@@ -285,6 +323,20 @@
   --accent: #eea4be;
   --accent-soft: #40282f;
   --on-accent: #33121f;
+}
+
+[data-theme='dark'][data-accent='coral'],
+[data-theme='dark'] [data-accent='coral'] {
+  --accent: #ff6e4e;
+  --accent-soft: #3e271f;
+  --on-accent: #240f0b;
+}
+
+[data-theme='dark'][data-accent='mustard'],
+[data-theme='dark'] [data-accent='mustard'] {
+  --accent: #d6c26a;
+  --accent-soft: #373523;
+  --on-accent: #1e1b0f;
 }
 
 [data-theme='dark'][data-accent='graphite'],

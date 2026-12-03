@@ -6,9 +6,14 @@ import { createStore, useStore } from './store'
 export const THEMES = ['auto', 'light', 'dark'] as const
 export type ThemeSetting = (typeof THEMES)[number]
 
-/** Акцентные цвета; сами оттенки для светлой и тёмной темы описаны в index.css. */
-export const ACCENTS = ['green', 'teal', 'blue', 'violet', 'rose', 'graphite'] as const
+/** Акцентные цвета в порядке кружков в настройках: соседние оттенки рядом. Сами цвета для
+    светлой и тёмной темы описаны в app/styles/tokens.css. */
+export const ACCENTS = ['green', 'forest', 'petrol', 'blue', 'slate', 'violet', 'rose', 'coral', 'mustard', 'graphite'] as const
 export type Accent = (typeof ACCENTS)[number]
+
+/* Убранные акценты и чем их заменить: бирюзовый (до 1.9.0) — петролем, самым близким из
+   оставшихся. Ту же замену делает скрипт в index.html до первой отрисовки. */
+const RETIRED_ACCENTS = new Map<string, Accent>([['teal', 'petrol']])
 
 /** Где у строки продукта точка наличия: в правом или левом верхнем углу иконки или после названия. */
 export const DOT_PLACES = ['icon-right', 'icon-left', 'after-name'] as const
@@ -48,16 +53,26 @@ const BACKGROUND_KEY = 'home-stock:background'
 
 const systemDark = window.matchMedia('(prefers-color-scheme: dark)')
 
+/** Сохранённый акцент. Убранный заменяется и перезаписывается, чтобы замена случилась один раз. */
+function readAccent(): Accent {
+  const stored = readStored(ACCENT_KEY)
+  const replacement = stored === null ? undefined : RETIRED_ACCENTS.get(stored)
+  if (replacement) {
+    writeStored(ACCENT_KEY, replacement)
+    return replacement
+  }
+  return ACCENTS.includes(stored as Accent) ? (stored as Accent) : 'green'
+}
+
 /** Без хранилища — оформление по умолчанию. */
 function read(): Appearance {
   const theme = readStored(THEME_KEY)
-  const accent = readStored(ACCENT_KEY)
   const icon = readStored(ICON_KEY)
   const dotPlace = readStored(DOT_PLACE_KEY)
   const background = readStored(BACKGROUND_KEY)
   return {
     theme: theme === 'light' || theme === 'dark' ? theme : 'auto',
-    accent: ACCENTS.includes(accent as Accent) ? (accent as Accent) : 'green',
+    accent: readAccent(),
     icon: APP_ICONS.includes(icon as AppIcon) ? (icon as AppIcon) : DEFAULT_APP_ICON,
     colorSafe: readStored(COLOR_SAFE_KEY) === 'on',
     dotPlace: DOT_PLACES.includes(dotPlace as DotPlace) ? (dotPlace as DotPlace) : 'icon-right',
