@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect } from 'react'
 import { useLocation } from 'react-router'
 import { useMembers } from '@/entities/member'
 import { backend, type Product, type Section } from '@/shared/api'
@@ -7,20 +7,24 @@ import { useAppearance } from '@/shared/lib/appearance'
 import { useTipEvents, useTipsEnabled } from '@/shared/lib/coach/tips'
 import { completeTourStep, useTourStep } from '@/shared/lib/coach/tour'
 import { useCoachOffers } from '@/shared/lib/coach/useCoachOffers'
-import { useDaysSinceStart } from '@/shared/lib/coach/useDaysSinceStart'
+import { daysSinceStart } from '@/shared/lib/coach/daysSinceStart'
+import { useCoachClock } from '@/shared/lib/coach/useCoachClock'
 import { currentInstallTarget, isAppleBrowser } from '@/shared/lib/install/install'
 import { useSession } from '@/shared/session'
 import { dueCoachRequests, HOME_WINDOWS, SHOPPING_WINDOWS } from './coachRegistry'
 import { firstOnBoard } from './firstOnBoard'
 import { crowdedSection, staleProduct } from './tipRules'
 
-/** Общее для окон любого экрана: обучение, советы и сколько дней человек с приложением. */
+/** Общее для окон любого экрана: обучение, советы, время и сколько дней человек с приложением. */
 function useCoachBase() {
+  const now = useCoachClock()
+  const { user } = useSession()
   return {
     t: useT(),
     step: useTourStep(),
     tipsEnabled: useTipsEnabled(),
-    days: useDaysSinceStart(),
+    now,
+    days: daysSinceStart(user.createdAt, now),
     events: useTipEvents(),
   }
 }
@@ -49,8 +53,6 @@ export function useHomeCoach({ sections, products, loaded, searchOpen, collapsed
   const { colorSafe, minimal } = useAppearance()
   const { user, memberships, role } = useSession()
   const alone = useMembers().data?.length === 1
-  // Сроки советов — дни и недели: время на момент открытия экрана точно хватает.
-  const [now] = useState(() => Date.now())
   const install = currentInstallTarget()
 
   // У того, у кого продукты уже есть (пользуется приложением давно), шаг «добавьте
@@ -65,14 +67,13 @@ export function useHomeCoach({ sections, products, loaded, searchOpen, collapsed
       ...base,
       ...input,
       active: loaded && pathname === '/' && !searchOpen,
-      now,
       sections,
       products,
       // Окна встают на первый продукт доски (с плюсом — для шага про плюс): он у верха
       // экрана, а у нового человека это и есть только что добавленный продукт.
       row: firstOnBoard(sections, products, collapsed),
       plus: firstOnBoard(sections, products, collapsed, (item) => !item.to_buy),
-      stale: staleProduct(products, now),
+      stale: staleProduct(products, base.now),
       crowded: crowdedSection(sections, products),
       colorSafe,
       minimal,

@@ -38,14 +38,14 @@ interface CoachBase {
   step: number
   /** Переключатель «Советы» в настройках. */
   tipsEnabled: boolean
+  /** Время для сроков советов: обновляется раз в час и когда приложение снова на экране. */
+  now: number
   /** Сколько дней человек с приложением. */
   days: number
   events: TipEvents
 }
 
 export interface HomeCoachContext extends CoachBase {
-  /** Время для сроков советов: дни и недели, хватает момента открытия экрана. */
-  now: number
   sections: readonly Section[]
   products: readonly Product[]
   /** Первый продукт доски — на него встают окна (firstOnBoard). */

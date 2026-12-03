@@ -77,6 +77,7 @@ const shopping = (patch: Partial<ShoppingCoachContext> = {}): ShoppingCoachConte
   active: true,
   step: TOUR_DONE,
   tipsEnabled: true,
+  now: NOW,
   days: 0,
   events: { oneOffDeletedAt: 0, shoppingReordered: false, outAt: {}, quickBuys: 0, opens: 0 },
   entries: 0,

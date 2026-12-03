@@ -13,7 +13,7 @@ function deviceFirstSeen(): number {
 }
 
 /** Сколько дней человек с приложением: от создания аккаунта, а без него — от первого запуска на устройстве. */
-export function daysSinceStart(userCreatedAt: string | null): number {
+export function daysSinceStart(userCreatedAt: string | null, now: number): number {
   const since = userCreatedAt ? Date.parse(userCreatedAt) : deviceFirstSeen()
-  return (Date.now() - since) / DAY_MS
+  return (now - since) / DAY_MS
 }
