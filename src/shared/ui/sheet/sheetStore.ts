@@ -1,4 +1,4 @@
-import type { Product, Section, ShoppingItem } from '@/shared/api'
+import type { Household, Product, Section, ShoppingItem } from '@/shared/api'
 import { createStore, useStore } from '@/shared/lib/store'
 import type { ConfirmSheetProps } from './ConfirmSheet'
 
@@ -28,8 +28,8 @@ export type SheetRequest =
   | { type: 'edit-home' }
   /** Ещё один свой дом: название и аватарка, как у «edit-home». */
   | { type: 'new-home' }
-  /** Владелец покидает общий дом и выбирает наследника. */
-  | { type: 'leave-home' }
+  /** Владелец покидает общий дом и выбирает наследника; `home` — дом из меню домов. */
+  | { type: 'leave-home'; home?: Household }
   | { type: 'feedback' }
   /** Установка приложения — из совета «Установите приложение». */
   | { type: 'install' }

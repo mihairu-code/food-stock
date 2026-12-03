@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useLeaveHousehold } from '@/entities/household'
 import { MemberAvatar, memberLabel, nextOwner, useMembers } from '@/entities/member'
+import type { Household } from '@/shared/api'
 import { useT } from '@/shared/i18n'
 import { useSession } from '@/shared/session'
 import { closeSheet, FormSheet } from '@/shared/ui'
@@ -8,11 +9,13 @@ import { closeSheet, FormSheet } from '@/shared/ui'
 /**
  * Владелец покидает общий дом и сам выбирает, кто станет владельцем (решение 0027).
  * Заранее выбран тот, кто в доме дольше всех, — его назначила бы и база без выбора.
+ * `home` — дом из меню домов; по умолчанию открытый.
  */
-export function LeaveHomeSheet() {
+export function LeaveHomeSheet({ home }: { home?: Household }) {
   const t = useT()
-  const { user, household } = useSession()
-  const members = useMembers().data ?? []
+  const { user, household: current } = useSession()
+  const household = home ?? current
+  const members = useMembers(household.id).data ?? []
   const leave = useLeaveHousehold()
   const longest = nextOwner(members, user.id)
   const [picked, setPicked] = useState<string | null>(null)
@@ -28,7 +31,7 @@ export function LeaveHomeSheet() {
       disabled={!heir || leave.isPending}
       onSubmit={() => {
         if (!heir) return
-        leave.mutate(heir)
+        leave.mutate({ home: household, heirId: heir })
         closeSheet()
       }}
     >
