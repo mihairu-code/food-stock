@@ -133,6 +133,13 @@ describe('предел дома (миграция 0017)', () => {
     expect(limitMessage(error)).toEqual({ key: 'limit.household_invites', params: { count: 20 } })
   })
 
+  it('шестой дом по ссылке — предел пяти домов (0023)', async () => {
+    const backend = createSupabaseBackend('https://example.test', 'public-key')
+    rpcError = { code: 'LM429', message: 'Предел: не больше 5 домов', hint: 'memberships:5' }
+    const error = await backend.joinHousehold('a'.repeat(32), '').catch((caught: unknown) => caught)
+    expect(limitMessage(error)).toEqual({ key: 'limit.memberships', params: { count: 5 } })
+  })
+
   it('другие ошибки — не предел: остаётся обычный тост', async () => {
     const backend = createSupabaseBackend('https://example.test', 'public-key')
     rpcError = { code: '42501', message: 'Приглашать может только владелец дома' }

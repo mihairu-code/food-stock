@@ -305,6 +305,7 @@ export const ru = {
   'limit.shopping_items': 'В покупках может быть не больше {count} строк, добавленных вручную',
   'limit.household_invites': 'Действующих ссылок может быть не больше {count} — отзовите ненужные',
   'limit.households': 'Своих домов может быть не больше {count}',
+  'limit.memberships': 'Домов может быть не больше {count} — своих и чужих вместе',
 
   'settings.demoLabel': 'Демо-режим',
   'settings.demoText':

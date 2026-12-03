@@ -118,7 +118,10 @@ export interface Backend {
   /** Отмечает, что пользователь открыл приложение: по этой дате удаляются заброшенные анонимные. */
   markVisit(): Promise<void>
 
+  /** Дома пользователя в его порядке: переставленные, затем остальные по времени вступления. */
   listMemberships(): Promise<Membership[]>
+  /** Свой порядок домов после перетаскивания в меню домов (миграция 0023). */
+  reorderHouseholds(householdIds: string[]): Promise<void>
   createHousehold(name: string, displayName: string): Promise<string>
   /** Название и аватарка дома; меняет владелец. */
   updateHousehold(householdId: string, patch: HouseholdPatch): Promise<void>

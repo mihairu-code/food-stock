@@ -157,6 +157,8 @@ export function createLocalBackend(store: KeyValueStore = globalThis.localStorag
     markVisit: async () => {},
 
     listMemberships: async () => [{ household: readState().household, role: 'owner' }],
+    // В демо-режиме дом один: переставлять нечего.
+    reorderHouseholds: async () => undefined,
     createHousehold: async (name) => {
       updateState((s) => ({ ...s, household: { ...s.household, name } }))
       return readState().household.id

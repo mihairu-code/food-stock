@@ -236,6 +236,7 @@ export const ja: Messages = {
   'limit.shopping_items': '手で追加した買い物は最大{count}件です',
   'limit.household_invites': '有効なリンクは最大{count}件です。不要なものを取り消してください',
   'limit.households': '自分の家は最大{count}軒です',
+  'limit.memberships': '家は自分のものと参加中のものを合わせて最大{count}軒です',
 
   'settings.demoLabel': 'デモモード',
   'settings.demoText':

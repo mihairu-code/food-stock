@@ -236,6 +236,7 @@ export const vi: Messages = {
   'limit.shopping_items': 'Danh sách mua có tối đa {count} mục thêm thủ công',
   'limit.household_invites': 'Tối đa {count} liên kết còn hiệu lực — hãy thu hồi những liên kết không cần',
   'limit.households': 'Bạn chỉ có thể sở hữu tối đa {count} nhà',
+  'limit.memberships': 'Tối đa {count} nhà, tính cả nhà của bạn và nhà bạn tham gia',
 
   'settings.demoLabel': 'Chế độ dùng thử',
   'settings.demoText':

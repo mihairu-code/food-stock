@@ -39,6 +39,7 @@ const APP_FUNCTIONS = [
   'public.mark_visit()',
   'public.preview_merge(text)',
   'public.purchase_shopping_item(uuid,uuid,boolean)',
+  'public.reorder_households(uuid[])',
   'public.reorder_products(uuid,uuid[])',
   'public.reorder_sections(uuid[])',
   'public.reorder_shopping(uuid[])',
@@ -779,6 +780,89 @@ describe('удаление дома и наследник владельца (00
     await as(owner, () => rows(`select public.leave_household($1, $2)`, [home, heir.id]))
 
     expect(await membersOf(home)).toEqual([{ user_id: heir.id, role: 'owner' }])
+  })
+})
+
+describe('порядок домов и предел пяти домов (0023)', () => {
+  const myOrder = (user: TestUser) =>
+    as(user, () =>
+      rows<{ household_id: string }>(
+        `select household_id from public.household_members
+         where user_id = $1 order by sort_order nulls last, created_at`,
+        [user.id],
+      ),
+    ).then((list) => list.map((row) => row.household_id))
+
+  it('человек переставляет свои дома; новый дом встаёт в конец', async () => {
+    const person = await newUser()
+    const first = await createHousehold(person, 'Первый')
+    const second = await createHousehold(person, 'Второй')
+    await as(person, () => rows(`select public.reorder_households($1)`, [[second, first]]))
+    expect(await myOrder(person)).toEqual([second, first])
+
+    const third = await createHousehold(person, 'Третий')
+    expect(await myOrder(person)).toEqual([second, first, third])
+  })
+
+  it('порядок свой у каждого участника: чужой порядок не меняется', async () => {
+    const owner = await newUser()
+    const guest = await newUser()
+    const shared = await createHousehold(owner, 'Общий')
+    const own = await createHousehold(owner, 'Свой')
+    await createSection(guest, await createHousehold(guest, 'Гостевой'), 'Полка')
+    await inviteTo(owner, shared, guest)
+
+    await as(guest, () => rows(`select public.reorder_households($1)`, [[shared]]))
+    // Гость поставил общий дом первым у себя, у владельца порядок прежний.
+    expect((await myOrder(guest))[0]).toBe(shared)
+    expect(await myOrder(owner)).toEqual([shared, own])
+    expect(
+      await rows(`select sort_order from public.household_members where household_id = $1 and user_id = $2`, [shared, owner.id]),
+    ).toEqual([{ sort_order: null }])
+  })
+
+  it('без входа переставить нельзя, а напрямую порядок не записать', async () => {
+    const person = await newUser()
+    const home = await createHousehold(person, 'Дом')
+    await expect(as(null, () => rows(`select public.reorder_households($1)`, [[home]]))).rejects.toThrow()
+    await expect(
+      as(person, () => rows(`update public.household_members set sort_order = 1 where household_id = $1`, [home])),
+    ).rejects.toThrow(/permission denied/)
+  })
+
+  it('всего не больше 5 домов: шестой не вступить и не создать', async () => {
+    const person = await newUser()
+    // В своих домах есть разделы: пустой дом при вступлении в чужой удаляется сам (0003).
+    await createSection(person, await createHousehold(person, 'Свой'), 'Полка')
+    for (const name of ['Чужой 1', 'Чужой 2', 'Чужой 3', 'Чужой 4']) {
+      const host = await newUser()
+      await inviteTo(host, await createHousehold(host, name), person)
+    }
+    expect(await myOrder(person)).toHaveLength(5)
+
+    const host = await newUser()
+    const sixth = await createHousehold(host, 'Шестой')
+    const [{ token }] = await as(host, () => rows<{ token: string }>(`select public.create_invite($1) as token`, [sixth]))
+    await as(person, () => expectLimit(db.query(`select public.join_household($1)`, [token]), 'memberships:5'))
+    // Ссылка не израсходована: ею сможет воспользоваться другой.
+    expect(await as(host, () => rows(`select 1 from public.household_invites where household_id = $1`, [sixth]))).toHaveLength(1)
+    await as(person, () => expectLimit(db.query(`select public.create_household('Ещё один', '')`), 'memberships:5'))
+  })
+
+  it('при пяти домах ссылка в дом, где человек уже есть, работает как раньше', async () => {
+    const person = await newUser()
+    const mine = await createHousehold(person, 'Свой')
+    await createSection(person, mine, 'Полка')
+    const homes: string[] = []
+    for (const name of ['A', 'B', 'C', 'D']) {
+      const host = await newUser()
+      const home = await createHousehold(host, name)
+      homes.push(home)
+      await inviteTo(host, home, person)
+    }
+    const [{ token }] = await as(person, () => rows<{ token: string }>(`select public.create_invite($1) as token`, [mine]))
+    const [row] = await as(person, () => rows<{ id: string }>(`select public.join_household($1) as id`, [token]))
+    expect(row.id).toBe(mine)
   })
 })
 

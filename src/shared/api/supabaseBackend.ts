@@ -160,11 +160,15 @@ export function createSupabaseBackend(url: string, publicKey: string): Backend {
           .from('household_members')
           .select('role, created_at, household:households(id, name, icon, created_at)')
           .eq('user_id', userId)
+          .order('sort_order', { nullsFirst: false })
           .order('created_at'),
       ) as unknown as { role: Role; household: Household | null }[]
       return rows.flatMap((row): Membership[] =>
         row.household ? [{ household: row.household, role: row.role }] : [],
       )
+    },
+    reorderHouseholds: async (householdIds) => {
+      throwIfFailed(await supabase.rpc('reorder_households', { p_household_ids: householdIds }))
     },
     createHousehold: async (name, displayName) =>
       dataOrThrow(

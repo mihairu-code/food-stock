@@ -244,6 +244,7 @@ export const en: Messages = {
   'limit.shopping_items': 'The shopping list can have at most {count} items added by hand',
   'limit.household_invites': 'At most {count} active links — revoke the ones you don’t need',
   'limit.households': 'You can own at most {count} homes',
+  'limit.memberships': 'You can be in at most {count} homes, your own included',
 
   'settings.demoLabel': 'Demo mode',
   'settings.demoText':

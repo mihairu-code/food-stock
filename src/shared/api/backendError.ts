@@ -19,6 +19,7 @@ const LIMIT_MESSAGES: Record<string, MessageKey> = {
   shopping_items: 'limit.shopping_items',
   household_invites: 'limit.household_invites',
   households: 'limit.households',
+  memberships: 'limit.memberships',
 }
 
 /**
