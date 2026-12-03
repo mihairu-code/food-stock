@@ -103,6 +103,7 @@ describe('реестр окон', () => {
       ['feature-drag-products', 11, 'feature'],
       ['feature-drag-sections', 12, 'feature'],
       ['feature-search', 13, 'feature'],
+      ['tip-homes', 14, 'offer'],
       ['tip-one-off', 101, 'tip'],
       ['tip-stale-…', 102, 'tip'],
       ['tip-account', 103, 'tip'],
@@ -219,6 +220,21 @@ describe('советы', () => {
   it('меню домов — только с сервером', () => {
     expect(homeIds({ days: 3, homes: 2 })).toEqual(['tip-homes'])
     expect(homeIds({ days: 3, homes: 2, supabase: false })).toEqual([])
+  })
+
+  it('меню домов при втором доме — сразу после обучения, без третьего дня', () => {
+    const [tip] = dueCoachRequests(HOME_WINDOWS, home({ days: 0, homes: 2 }))
+    expect([tip.id, tip.kind]).toEqual(['tip-homes', 'offer'])
+    // Второй дом в обжитом доме — всё равно один совет, а не два.
+    const many = Array.from({ length: 15 }, (_, i) => product(`p${i}`))
+    expect(homeIds({ days: 20, homes: 2, products: many }).filter((id) => id === 'tip-homes')).toEqual(['tip-homes'])
+  })
+
+  it('меню домов с одним домом — совет по привычке, когда дом обжит', () => {
+    const many = Array.from({ length: 15 }, (_, i) => product(`p${i}`))
+    expect(homeIds({ days: 13, products: many })).not.toContain('tip-homes')
+    const [tip] = dueCoachRequests(HOME_WINDOWS, home({ days: 14, products: many })).filter(({ id }) => id === 'tip-homes')
+    expect(tip.kind).toBe('tip')
   })
 
   it('порядок магазина — с восьми строк, если ещё не переставляли', () => {

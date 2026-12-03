@@ -80,10 +80,9 @@ export function accountTipDue({ anonymous, googleAvailable, appleBrowser, opens,
 }
 
 /**
- * Совет «Меню домов» (решение 0027): сразу, как домов стало два (вступили по ссылке, слили
- * аккаунты), — переключаться теперь есть между чем. Иначе — когда дом обжит: с 14-го дня
- * и при 15 продуктах, чтобы узнать, что можно завести ещё один.
+ * Совет «Меню домов» с одним домом (решение 0027): дом обжит — с 14-го дня и при 15 продуктах,
+ * пора узнать, что можно завести ещё один. Со вторым домом совет приходит сразу, без этих сроков.
  */
-export function homesTipDue({ homes, days, products }: { homes: number; days: number; products: number }): boolean {
-  return homes >= 2 || (days >= HOMES_TIP_DAYS && products >= HOMES_TIP_PRODUCTS)
+export function homeSettled({ days, products }: { days: number; products: number }): boolean {
+  return days >= HOMES_TIP_DAYS && products >= HOMES_TIP_PRODUCTS
 }

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { Product, Section } from '@/shared/api'
-import { accountTipDue, crowdedSection, homesTipDue, looksOneOff, oneOffDue, staleProduct, weeksSince } from './tipRules'
+import { accountTipDue, crowdedSection, homeSettled, looksOneOff, oneOffDue, staleProduct, weeksSince } from './tipRules'
 
 const DAY = 24 * 60 * 60 * 1000
 const NOW = Date.parse('2026-12-01T12:00:00Z')
@@ -110,15 +110,11 @@ describe('совет 3+4: не потерять дом', () => {
   })
 })
 
-describe('совет «Меню домов»', () => {
-  it('сразу, как домов стало два, даже в первые дни и в пустом доме', () => {
-    expect(homesTipDue({ homes: 2, days: 3, products: 0 })).toBe(true)
-  })
-
-  it('с одним домом — только когда он обжит: с 14-го дня и при 15 продуктах', () => {
-    expect(homesTipDue({ homes: 1, days: 13, products: 40 })).toBe(false)
-    expect(homesTipDue({ homes: 1, days: 30, products: 14 })).toBe(false)
-    expect(homesTipDue({ homes: 1, days: 14, products: 15 })).toBe(true)
+describe('совет «Меню домов» с одним домом', () => {
+  it('только когда дом обжит: с 14-го дня и при 15 продуктах', () => {
+    expect(homeSettled({ days: 13, products: 40 })).toBe(false)
+    expect(homeSettled({ days: 30, products: 14 })).toBe(false)
+    expect(homeSettled({ days: 14, products: 15 })).toBe(true)
   })
 })
 

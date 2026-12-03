@@ -8,7 +8,7 @@ import type { InstallMethod } from '@/shared/lib/install/install'
 import { openSheet } from '@/shared/ui'
 import {
   accountTipDue,
-  homesTipDue,
+  homeSettled,
   MINIMAL_AT,
   oneOffDue,
   QUICK_BUYS_FOR_TIP,
@@ -121,6 +121,12 @@ export function dueCoachRequests<C extends CoachBase>(windows: readonly CoachWin
 }
 
 const tourProgress = ({ t, step }: CoachBase) => t('coach.tourProgress', { step, total: TOUR_STEPS })
+
+/** Совет «Меню домов»: подсветить аватарку дома. */
+const homesTip = ({ t }: HomeCoachContext) => ({
+  tap: 'press' as const,
+  steps: [{ target: 'home-avatar', title: t('tip.title'), text: t('tip.homes') }],
+})
 
 /** Окно на продукте открывает его раздел, если тот свёрнут. */
 const revealProduct = ({ expandSection }: HomeCoachContext, product: Product) => () => expandSection(product.section_id)
@@ -336,16 +342,24 @@ export const HOME_WINDOWS: readonly CoachWindow<HomeCoachContext>[] = [
     when: ({ events }) => events.quickBuys >= QUICK_BUYS_FOR_TIP,
     request: ({ t }) => ({ tap: 'none', steps: [{ title: t('tip.title'), text: t('tip.markEarly') }] }),
   },
-  // Меню домов есть только с общим домом: в демо-режиме аватарка ведёт в настройки.
+  // Меню домов есть только с общим домом: в демо-режиме аватарка ведёт в настройки. Совет
+  // один, повода два. Домов стало два (вступили по ссылке, слили аккаунты) — сразу после
+  // действия, как предложение: переключаться теперь есть между чем, и ждать третьего дня
+  // незачем. Дом один, но обжит — обычный совет по привычке, последний в очереди.
+  {
+    id: 'tip-homes',
+    order: 14,
+    kind: 'offer',
+    when: ({ supabase, homes }) => supabase && homes >= 2,
+    request: homesTip,
+  },
   {
     id: 'tip-homes',
     order: 109,
     kind: 'tip',
-    when: ({ supabase, homes, days, products }) => supabase && homesTipDue({ homes, days, products: products.length }),
-    request: ({ t }) => ({
-      tap: 'press',
-      steps: [{ target: 'home-avatar', title: t('tip.title'), text: t('tip.homes') }],
-    }),
+    when: ({ supabase, homes, days, products }) =>
+      supabase && homes < 2 && homeSettled({ days, products: products.length }),
+    request: homesTip,
   },
 ]
 
