@@ -33,8 +33,9 @@ interface HomeCoachInput {
   searchOpen: boolean
   /** Лупа на экране — продуктов хватает для поиска. */
   searchShown: boolean
-  /** Свёрнутые разделы: окна встают только на видимые продукты. */
+  /** Свёрнутые разделы: окна встают сначала на видимые продукты, а свёрнутый раздел разворачивают. */
   collapsed: readonly string[]
+  expandSection: (sectionId: string) => void
   googleAvailable: boolean
   signIn: () => void
   deleteProduct: (product: Product) => void
@@ -67,10 +68,10 @@ export function useHomeCoach({ sections, products, loaded, searchOpen, collapsed
       now,
       sections,
       products,
-      // Окна встают на первый видимый продукт доски (с плюсом — для шага про плюс): он у верха
+      // Окна встают на первый продукт доски (с плюсом — для шага про плюс): он у верха
       // экрана, а у нового человека это и есть только что добавленный продукт.
-      rowId: firstOnBoard(sections, products, collapsed)?.id,
-      plusId: firstOnBoard(sections, products, collapsed, (item) => !item.to_buy)?.id,
+      row: firstOnBoard(sections, products, collapsed),
+      plus: firstOnBoard(sections, products, collapsed, (item) => !item.to_buy),
       stale: staleProduct(products, now),
       crowded: crowdedSection(sections, products),
       colorSafe,

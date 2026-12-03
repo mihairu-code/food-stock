@@ -51,8 +51,8 @@ const home = (patch: Partial<HomeCoachContext> = {}): HomeCoachContext => ({
   now: NOW,
   sections: [section('s1')],
   products: [product('milk')],
-  rowId: 'milk',
-  plusId: 'milk',
+  row: product('milk'),
+  plus: product('milk'),
   stale: undefined,
   crowded: undefined,
   searchShown: false,
@@ -65,6 +65,7 @@ const home = (patch: Partial<HomeCoachContext> = {}): HomeCoachContext => ({
   homes: 1,
   supabase: true,
   canInvite: false,
+  expandSection: vi.fn(),
   signIn: vi.fn(),
   deleteProduct: vi.fn(),
   invite: vi.fn(),
@@ -132,10 +133,10 @@ describe('обучение', () => {
 
   it('шаг 2 встаёт на продукт не в покупках, шаг 4 — на первый видимый', () => {
     expect(homeIds({ step: 2 })).toEqual(['tour-2'])
-    expect(homeIds({ step: 2, plusId: undefined })).toEqual([])
+    expect(homeIds({ step: 2, plus: undefined })).toEqual([])
     expect(homeIds({ step: 4 })).toEqual(['tour-4'])
-    expect(homeIds({ step: 4, rowId: undefined })).toEqual([])
-    const [tour2] = dueCoachRequests(HOME_WINDOWS, home({ step: 2, plusId: 'bread' }))
+    expect(homeIds({ step: 4, row: undefined })).toEqual([])
+    const [tour2] = dueCoachRequests(HOME_WINDOWS, home({ step: 2, plus: product('bread') }))
     expect(tour2.steps.map(({ target }) => target)).toEqual(['item-bread-main', 'item-bread-toggle', 'tab-shopping'])
   })
 
@@ -178,7 +179,7 @@ describe('советы', () => {
   it('пороги советов по функциям', () => {
     expect(homeIds({ products: many.slice(0, 6) })).toEqual([])
     expect(homeIds({ products: many.slice(0, 7) })).toEqual(['feature-drag-products'])
-    expect(homeIds({ products: many.slice(0, 7), rowId: undefined })).toEqual([])
+    expect(homeIds({ products: many.slice(0, 7), row: undefined })).toEqual([])
     expect(homeIds({ sections: ['a', 'b'].map(section) })).toEqual([])
   })
 
@@ -187,6 +188,21 @@ describe('советы', () => {
     const due = dueCoachRequests(HOME_WINDOWS, home({ days: 3, stale }))
     expect(due.map(({ id }) => id)).toEqual(['tip-stale-ketchup'])
     expect(due[0].steps[0].target).toBe('item-ketchup-row')
+  })
+
+  it('окно на продукте разворачивает его раздел', () => {
+    const expandSection = vi.fn()
+    const bread = product('bread', { section_id: 'cupboard' })
+    for (const ctx of [
+      home({ step: 2, plus: bread, expandSection }),
+      home({ step: 4, row: bread, expandSection }),
+      home({ row: bread, products: many.slice(0, 7), expandSection }),
+      home({ days: 3, stale: { ...bread, is_available: false }, expandSection }),
+    ]) {
+      const [request] = dueCoachRequests(HOME_WINDOWS, ctx)
+      request.reveal?.()
+    }
+    expect(expandSection.mock.calls).toEqual([['cupboard'], ['cupboard'], ['cupboard'], ['cupboard']])
   })
 
   it('«Не потерять дом» повторяется через 30 дней, на iPhone — свой текст', () => {

@@ -29,6 +29,13 @@ describe('очередь окон подсказок', () => {
     expect(pick.candidate?.request.id).toBe('row')
   })
 
+  it('окно, которое сейчас не показать, уступает следующему и не держит очередь', () => {
+    const hidden = (request: CoachRequest) => request.id !== 'stale'
+    const pick = pickCoach([candidate('stale', 102, 10), candidate('mark-early', 108, 10)], memory(), 20, hidden)
+    expect(pick.candidate?.request.id).toBe('mark-early')
+    expect(pickCoach([candidate('stale', 102, 10)], memory(), 20, hidden)).toEqual({ candidate: null, retryAt: null })
+  })
+
   it('показанное окно второй раз не выбирается', () => {
     const pick = pickCoach([candidate('row', 3, 10)], memory({ seen: new Set(['row']) }), 20)
     expect(pick).toEqual({ candidate: null, retryAt: null })

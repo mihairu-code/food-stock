@@ -39,6 +39,10 @@ The fifth option.
   list and the person opens it — that is, until they've tried it themselves. There is no
   "Skip", and a stray tap outside the window does nothing, so one extra touch doesn't
   break anything. A window closes only by its own button (or Escape, counted as "Got it").
+- **An item in a collapsed section.** A tour or tip window that points at an item expands
+  that item's section itself and opens once the row has settled. A window whose element is
+  not on screen and cannot be revealed gives way to the next one instead of holding the
+  queue.
 - **Everyone goes through it,** including long-time users: they already have items, so
   the tour starts at step 2. "Go through getting started again" is in the settings.
 - **Pressing the lit element.** Under a modal dialog the element can't be tapped, so the

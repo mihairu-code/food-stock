@@ -9,7 +9,7 @@ import { useHomeData } from '@/shared/api'
 import { useT } from '@/shared/i18n'
 import { rich } from '@/shared/i18n/rich'
 import { AddRow, EmptyState, openSheet, StatusNote, SummaryBar } from '@/shared/ui'
-import { useCollapsedIds } from '../model/useCollapsedSections'
+import { expandSection, useCollapsedIds } from '../model/useCollapsedSections'
 import { useProductActions } from '../model/useProductActions'
 import { useSearchAnnouncement } from '../model/useSearchAnnouncement'
 import { ReadySections } from './ReadySections'
@@ -41,6 +41,7 @@ export function HomePage() {
     searchOpen: search.open,
     searchShown: products.length >= SEARCH_MIN_PRODUCTS,
     collapsed,
+    expandSection,
     googleAvailable,
     signIn: () => signIn(),
     deleteProduct,

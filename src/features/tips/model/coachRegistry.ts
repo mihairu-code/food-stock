@@ -48,10 +48,10 @@ export interface HomeCoachContext extends CoachBase {
   now: number
   sections: readonly Section[]
   products: readonly Product[]
-  /** Первый видимый продукт доски — на него встают окна. */
-  rowId: string | undefined
-  /** Первый видимый продукт не в покупках — для шага про плюс. */
-  plusId: string | undefined
+  /** Первый продукт доски — на него встают окна (firstOnBoard). */
+  row: Product | undefined
+  /** Первый продукт доски не в покупках — для шага про плюс. */
+  plus: Product | undefined
   /** Давно закончившийся продукт (совет 2). */
   stale: Product | undefined
   /** Самый тесный раздел (совет 6). */
@@ -70,6 +70,8 @@ export interface HomeCoachContext extends CoachBase {
   supabase: boolean
   /** Владелец, один в доме, не демо: есть кого и как позвать. */
   canInvite: boolean
+  /** Развернуть свёрнутый раздел, чтобы окно встало на продукт в нём. */
+  expandSection: (sectionId: string) => void
   signIn: () => void
   deleteProduct: (product: Product) => void
   invite: () => void
@@ -120,6 +122,9 @@ export function dueCoachRequests<C extends CoachBase>(windows: readonly CoachWin
 
 const tourProgress = ({ t, step }: CoachBase) => t('coach.tourProgress', { step, total: TOUR_STEPS })
 
+/** Окно на продукте открывает его раздел, если тот свёрнут. */
+const revealProduct = ({ expandSection }: HomeCoachContext, product: Product) => () => expandSection(product.section_id)
+
 /** Окна «Дома»: шаги обучения 1, 2, 4, 5, советы по функциям и советы по привычкам. */
 export const HOME_WINDOWS: readonly CoachWindow<HomeCoachContext>[] = [
   {
@@ -138,16 +143,17 @@ export const HOME_WINDOWS: readonly CoachWindow<HomeCoachContext>[] = [
     id: 'tour-2',
     order: 2,
     kind: 'tour',
-    when: ({ plusId }) => plusId !== undefined,
+    when: ({ plus }) => plus !== undefined,
     request: (ctx) => ({
+      reveal: revealProduct(ctx, ctx.plus!),
       // Продукт и плюс касание в вырезе только листает: иначе продукт «закончился» бы,
       // плюс сменился бы минусом, и второй шаг показал бы не то. Вкладку — нажимает.
       tap: 'next',
       progress: tourProgress(ctx),
       steps: [
-        { target: `item-${ctx.plusId}-main`, title: ctx.t('coach.markOutTitle'), text: ctx.t('coach.markOut') },
+        { target: `item-${ctx.plus!.id}-main`, title: ctx.t('coach.markOutTitle'), text: ctx.t('coach.markOut') },
         {
-          target: `item-${ctx.plusId}-toggle`,
+          target: `item-${ctx.plus!.id}-toggle`,
           title: ctx.t('coach.plusTitle'),
           text: ctx.t(ctx.colorSafe ? 'coach.plusSafe' : 'coach.plus'),
         },
@@ -160,11 +166,12 @@ export const HOME_WINDOWS: readonly CoachWindow<HomeCoachContext>[] = [
     id: 'tour-4',
     order: 4,
     kind: 'tour',
-    when: ({ rowId }) => rowId !== undefined,
+    when: ({ row }) => row !== undefined,
     request: (ctx) => ({
+      reveal: revealProduct(ctx, ctx.row!),
       tap: 'none',
       progress: tourProgress(ctx),
-      steps: [{ target: `item-${ctx.rowId}-row`, text: ctx.t('coach.swipe'), motion: 'jiggle' }],
+      steps: [{ target: `item-${ctx.row!.id}-row`, text: ctx.t('coach.swipe'), motion: 'jiggle' }],
       onDone: () => completeTourStep(4),
     }),
   },
@@ -199,10 +206,11 @@ export const HOME_WINDOWS: readonly CoachWindow<HomeCoachContext>[] = [
     id: 'feature-drag-products',
     order: 11,
     kind: 'feature',
-    when: ({ rowId, products }) => rowId !== undefined && products.length >= DRAG_PRODUCTS_AT,
-    request: ({ t, rowId }) => ({
+    when: ({ row, products }) => row !== undefined && products.length >= DRAG_PRODUCTS_AT,
+    request: (ctx) => ({
+      reveal: revealProduct(ctx, ctx.row!),
       tap: 'none',
-      steps: [{ target: `item-${rowId}-row`, title: t('tip.title'), text: t('coach.drag'), motion: 'lift' }],
+      steps: [{ target: `item-${ctx.row!.id}-row`, title: ctx.t('tip.title'), text: ctx.t('coach.drag'), motion: 'lift' }],
     }),
   },
   {
@@ -242,18 +250,19 @@ export const HOME_WINDOWS: readonly CoachWindow<HomeCoachContext>[] = [
     order: 102,
     kind: 'tip',
     when: ({ stale }) => stale !== undefined,
-    request: ({ t, stale, now, deleteProduct }) => ({
+    request: (ctx) => ({
+      reveal: revealProduct(ctx, ctx.stale!),
       tap: 'none',
       steps: [
         {
-          target: `item-${stale!.id}-row`,
-          title: t('tip.title'),
-          text: t('tip.stale', { name: stale!.name, count: weeksSince(stale!.updated_at, now) }),
+          target: `item-${ctx.stale!.id}-row`,
+          title: ctx.t('tip.title'),
+          text: ctx.t('tip.stale', { name: ctx.stale!.name, count: weeksSince(ctx.stale!.updated_at, ctx.now) }),
         },
       ],
       actions: [
-        { label: t('tip.keep') },
-        { label: t('common.delete'), primary: true, run: () => deleteProduct(stale!) },
+        { label: ctx.t('tip.keep') },
+        { label: ctx.t('common.delete'), primary: true, run: () => ctx.deleteProduct(ctx.stale!) },
       ],
     }),
   },
