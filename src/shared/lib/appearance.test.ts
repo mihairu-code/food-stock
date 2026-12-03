@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 const BACKGROUND_KEY = 'home-stock:background'
+const ACCENT_KEY = 'home-stock:accent'
 
 function fakeStorage() {
   const items = new Map<string, string>()
@@ -64,5 +65,38 @@ describe('фон', () => {
     storage.setItem(BACKGROUND_KEY, 'bento')
     await launch()
     expect(root.dataset.background).toBe('koi')
+  })
+})
+
+describe('акцент', () => {
+  it('по умолчанию — зелёный, ключ не хранится', async () => {
+    const appearance = await launch()
+    expect(root.dataset.accent).toBe('green')
+    appearance.setAccent('forest')
+    appearance.setAccent('green')
+    expect(storage.getItem(ACCENT_KEY)).toBeNull()
+  })
+
+  it('выбор сохраняется на устройстве и действует при следующем запуске', async () => {
+    const first = await launch()
+    first.setAccent('mustard')
+    expect(storage.getItem(ACCENT_KEY)).toBe('mustard')
+
+    await launch()
+    expect(root.dataset.accent).toBe('mustard')
+  })
+
+  it('убранный бирюзовый становится петролем, и замена записывается один раз', async () => {
+    storage.setItem(ACCENT_KEY, 'teal')
+    const appearance = await launch()
+    expect(appearance.ACCENTS).not.toContain('teal')
+    expect(root.dataset.accent).toBe('petrol')
+    expect(storage.getItem(ACCENT_KEY)).toBe('petrol')
+  })
+
+  it('неизвестное значение в хранилище — зелёный', async () => {
+    storage.setItem(ACCENT_KEY, 'constructor')
+    await launch()
+    expect(root.dataset.accent).toBe('green')
   })
 })
