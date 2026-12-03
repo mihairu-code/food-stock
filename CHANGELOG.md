@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.9.0 — 2026-12-04
+
+- Ten accents: forest, petrol, slate, coral and mustard added, teal removed. A stored `teal`
+  becomes `petrol` (`RETIRED_ACCENTS` in `appearance.ts`, the same swap in `index.html`
+  before the first paint; its CSP hash in `vercel.json` updated).
+- The accent circles in the settings are a sideways-scrolling strip with a fading right
+  edge; the picked circle is centred on open.
+- Accent palette and the rules for a new accent in `docs/design/style-guide.md`.
+
 ## 1.8.6 — 2026-12-04
 
 - Install from the settings and from a tip: the install card (`features/install-app`, now

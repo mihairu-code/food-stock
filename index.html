@@ -26,7 +26,8 @@
         var dark = theme === 'dark' || (theme !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches)
         document.documentElement.dataset.theme = dark ? 'dark' : 'light'
         var accent = localStorage.getItem('home-stock:accent')
-        if (accent) document.documentElement.dataset.accent = accent
+        // Бирюзовый убран в 1.9.0 — вместо него петроль, как в appearance.ts.
+        if (accent) document.documentElement.dataset.accent = accent === 'teal' ? 'petrol' : accent
         if (localStorage.getItem('home-stock:color-safe') === 'on') document.documentElement.dataset.colorSafe = ''
         var background = localStorage.getItem('home-stock:background')
         document.documentElement.dataset.background = background === 'dots' || background === 'plain' ? background : 'koi'
