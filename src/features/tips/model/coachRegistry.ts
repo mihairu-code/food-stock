@@ -365,21 +365,27 @@ export const HOME_WINDOWS: readonly CoachWindow<HomeCoachContext>[] = [
 
 /**
  * Окна «Покупок»: шаг 3 обучения (галочка «Купили», потом «Добавить» прямо в покупках) и
- * совет переставить список в порядке магазина. Шаг 3 ждёт, пока в покупках что-то появится.
+ * совет переставить список в порядке магазина.
  */
 export const SHOPPING_WINDOWS: readonly CoachWindow<ShoppingCoachContext>[] = [
+  // Касание на шаге 2 только листает, поэтому человек часто приходит в пустые «Покупки».
+  // Ждать, пока он сам что-то положит, — значит остановить и обучение, и все советы: тогда
+  // шаг — одним вырезом на «Добавить», а про галочку — словами.
   {
     id: 'tour-3',
     order: 3,
     kind: 'tour',
-    when: ({ entries }) => entries > 0,
+    when: () => true,
     request: (ctx) => ({
       tap: 'next',
       progress: tourProgress(ctx),
-      steps: [
-        { target: 'shopping-toggle', text: ctx.t('coach.buy') },
-        { target: 'shopping-add', text: ctx.t('coach.shoppingAdd') },
-      ],
+      steps:
+        ctx.entries > 0
+          ? [
+              { target: 'shopping-toggle', text: ctx.t('coach.buy') },
+              { target: 'shopping-add', text: ctx.t('coach.shoppingAdd') },
+            ]
+          : [{ target: 'shopping-add', text: ctx.t('coach.buyLater') }],
       onDone: () => completeTourStep(3),
     }),
   },

@@ -30,6 +30,7 @@ export const vi: Messages = {
   'coach.buy': 'Đã mua? Chạm dấu tích để món quay về nhà.',
   'coach.shoppingTab': 'Mọi thứ đã hết hoặc cần mua sẽ vào đây. Hãy mở “Mua sắm”.',
   'coach.shoppingAdd': 'Cần mua thứ dùng một lần? Thêm ngay tại đây: mua xong bạn chọn có đưa vào nhà hay không.',
+  'coach.buyLater': 'Mua xong, chạm dấu tích ở dòng đó để món quay về nhà. Thứ dùng một lần thì thêm ngay tại đây.',
   'coach.newSection': 'Thiếu khu vực? Tạo khu vực mới.',
   'coach.editSection': 'Đổi tên hoặc xóa khu vực tại đây.',
   'coach.inviteTitle': 'Cùng nhau tiện hơn',

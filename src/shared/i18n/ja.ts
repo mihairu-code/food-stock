@@ -30,6 +30,7 @@ export const ja: Messages = {
   'coach.buy': '買いましたか？チェックをタップすると家に戻ります。',
   'coach.shoppingTab': '使い切ったものや買うものはここに入ります。「買い物」を開いてみましょう。',
   'coach.shoppingAdd': '一度だけ買うものは、ここに直接追加できます。買ったあとで家に入れるか決められます。',
+  'coach.buyLater': '買ったら、その行のチェックをタップすると家に戻ります。一度だけ買うものは、ここに直接追加できます。',
   'coach.newSection': '置き場所が足りなければ、新しく作れます。',
   'coach.editSection': '置き場所の名前の変更や削除はここからできます。',
   'coach.inviteTitle': 'ふたりならもっと便利',

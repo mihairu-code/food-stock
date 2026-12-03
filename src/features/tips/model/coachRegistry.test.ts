@@ -142,9 +142,15 @@ describe('обучение', () => {
     expect(tour2.steps.map(({ target }) => target)).toEqual(['item-bread-main', 'item-bread-toggle', 'tab-shopping'])
   })
 
-  it('шаг 3 — в покупках, когда там есть строки', () => {
-    expect(shoppingIds({ step: 3, entries: 0 })).toEqual([])
-    expect(shoppingIds({ step: 3, entries: 1 })).toEqual(['tour-3'])
+  it('шаг 3 — в покупках: со строками галочка и «Добавить», в пустых — только «Добавить»', () => {
+    const steps = (entries: number) =>
+      dueCoachRequests(SHOPPING_WINDOWS, shopping({ step: 3, entries }))[0].steps.map(({ target, text }) => [target, text])
+    expect(steps(1)).toEqual([
+      ['shopping-toggle', 'coach.buy'],
+      ['shopping-add', 'coach.shoppingAdd'],
+    ])
+    // В пустых «Покупках» обучение не останавливается: про галочку — словами.
+    expect(steps(0)).toEqual([['shopping-add', 'coach.buyLater']])
   })
 
   it('шаг 5 — на первом разделе', () => {

@@ -35,8 +35,10 @@ The fifth option.
   swipe on Home; "New section" and a section's pencil. The counter is the step number:
   "Getting started · 3 of 5".
 - **How it differs from the tour in option 2.** A step opens only when its element is on
-  screen: no highlighting of emptiness. Step 3 waits until something is on the shopping
-  list and the person opens it — that is, until they've tried it themselves. There is no
+  screen: no highlighting of emptiness. Step 3 waits until the person opens Shopping. If
+  something is there, the cut-outs are the tick and "+ Add"; if the list is empty, there is
+  one cut-out on "+ Add", and the tick is explained in words. The step used to wait until the
+  person put something on the list themselves, and every tip waited with it. There is no
   "Skip", and a stray tap outside the window does nothing, so one extra touch doesn't
   break anything. A window closes only by its own button (or Escape, counted as "Got it").
 - **An item in a collapsed section.** A tour or tip window that points at an item expands

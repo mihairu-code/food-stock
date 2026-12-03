@@ -30,6 +30,7 @@ export const en: Messages = {
   'coach.buy': 'Bought it? Tap the tick and the item goes back home.',
   'coach.shoppingTab': 'Everything that ran out or needs buying ends up here. Open Shopping.',
   'coach.shoppingAdd': 'Need something one-off? Add it right here: after buying, you decide whether it goes home.',
+  'coach.buyLater': 'Once you buy something, tap the tick on its row and the item goes back home. Anything one-off can be added right here.',
   'coach.newSection': 'Need more sections? Create a new one.',
   'coach.editSection': 'You can rename or delete a section here.',
   'coach.inviteTitle': 'Better together',
