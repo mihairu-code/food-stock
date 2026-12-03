@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.10.0 — 2026-12-04
+
+- Homes menu: a link button left of "+" stretches into a "Join with a link" field (the
+  placeholder fits the width; "×" collapses it without closing the menu). The "+" label is
+  "Add"; minimal view hides the menu labels.
+- Limits: three own homes hide "+", five homes in all hide the link button too. Migration
+  0023 adds the five-homes limit to `create_household` and `join_household`
+  (`memberships:5`).
+- Homes are reordered by dragging in the menu; the order is per member in the database
+  (`household_members.sort_order`, `reorder_households`). Dropping a home on the avatar,
+  which turns into a trash can, leaves it, leaves it with an heir, or deletes it.
+- Shared `useJoinByLink`; leave and delete hooks take any home.
+
 ## 1.9.0 — 2026-12-04
 
 - Ten accents: forest, petrol, slate, coral and mustard added, teal removed. A stored `teal`
