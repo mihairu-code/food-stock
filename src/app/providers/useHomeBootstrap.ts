@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { clearInviteToken, onInviteLinkOpened, readInviteToken } from '@/entities/invite'
-import { backend, queryClient } from '@/shared/api'
+import { backend, limitMessage, queryClient } from '@/shared/api'
 import { translate } from '@/shared/i18n'
 import { notify } from '@/shared/lib/toast'
 
@@ -41,8 +41,16 @@ export function useHomeBootstrap({ ready, hasHome, displayName, onHome }: Bootst
         if (step === 'joining') notify('toast.joined')
         await queryClient.invalidateQueries()
         setStatus('idle')
-      } catch {
-        setStatus(step === 'joining' ? 'join-failed' : 'create-failed')
+      } catch (error) {
+        // В пятый дом вступить можно, в шестой — нет (0023): человек остаётся в своих домах,
+        // а предел объясняет тост, а не экран «Ссылка не сработала».
+        const limit = step === 'joining' ? limitMessage(error) : null
+        if (limit) {
+          notify(limit.key, limit.params)
+          setStatus('idle')
+        } else {
+          setStatus(step === 'joining' ? 'join-failed' : 'create-failed')
+        }
       } finally {
         if (step === 'joining') {
           clearInviteToken()

@@ -1,7 +1,9 @@
-import { backend, qk, queryClient, useAction, type HouseholdPatch } from '@/shared/api'
+import { useMutation } from '@tanstack/react-query'
+import { backend, qk, queryClient, useAction, type Household, type HouseholdPatch, type Membership } from '@/shared/api'
 import { notify } from '@/shared/lib/toast'
 import { useHouseholdId, useSession } from '@/shared/session'
 import { markLeftHousehold, unmarkLeftHousehold } from '../lib/leftHouseholds'
+import { placeMemberships } from '../lib/placeMemberships'
 
 /** Название и аватарка дома; меняет их владелец. */
 export function useUpdateHousehold() {
@@ -13,37 +15,45 @@ export function useUpdateHousehold() {
 }
 
 /**
- * Уйти из текущего дома самому — выйти или удалить его. Дом пропадёт из списка, и отметка
- * не даст сказать о нём «Дома больше нет в вашем списке». Дальше открывается другой дом;
- * если других нет, новый пустой создаст HouseholdGate, как при первом запуске.
+ * Уйти из дома самому — выйти или удалить его. Дом пропадёт из списка, и отметка не даст
+ * сказать о нём «Дома больше нет в вашем списке». Если это был открытый дом, дальше
+ * открывается другой; если других нет, новый пустой создаст HouseholdGate, как при первом
+ * запуске. Другой дом из меню домов уходит, а открытый остаётся.
  */
 function useGoneFromHousehold() {
-  const { household, memberships, selectHousehold } = useSession()
-  return async (remove: () => Promise<void>) => {
+  const { household: current, memberships, selectHousehold } = useSession()
+  return async (home: Household, remove: () => Promise<void>) => {
     // Отметка — до запроса: событие Realtime о выходе может прийти раньше ответа.
-    markLeftHousehold(household.id)
+    markLeftHousehold(home.id)
     try {
       await remove()
     } catch (error) {
-      unmarkLeftHousehold(household.id)
+      unmarkLeftHousehold(home.id)
       throw error
     }
-    const next = memberships.find((membership) => membership.household.id !== household.id)
-    if (next) selectHousehold(next.household.id)
-    return { name: household.name, last: !next }
+    const next = memberships.find((membership) => membership.household.id !== home.id)
+    if (next && home.id === current.id) selectHousehold(next.household.id)
+    return { name: home.name, last: !next }
   }
 }
 
+interface LeaveRequest {
+  /** Какой дом покинуть; по умолчанию — открытый. */
+  home?: Household
+  /** Наследник владельца общего дома. */
+  heirId?: string
+}
+
 /**
- * Покинуть текущий дом. Владелец общего дома передаёт его `heirId`; без наследника
- * владельцем станет тот, кто в доме дольше всех (решение 0027).
+ * Покинуть дом. Владелец общего дома передаёт его `heirId`; без наследника владельцем
+ * станет тот, кто в доме дольше всех (решение 0027).
  */
 export function useLeaveHousehold() {
-  const { household } = useSession()
+  const { household: current } = useSession()
   const gone = useGoneFromHousehold()
   return useAction(
-    async (heirId?: string) => {
-      const { name } = await gone(() => backend.leaveHousehold(household.id, heirId))
+    async ({ home = current, heirId }: LeaveRequest) => {
+      const { name } = await gone(home, () => backend.leaveHousehold(home.id, heirId))
       notify('toast.leftHome', { name })
     },
     { refresh: qk.memberships },
@@ -51,20 +61,41 @@ export function useLeaveHousehold() {
 }
 
 /**
- * Удалить текущий дом со всеми данными — у всех участников (решение 0027). Последний дом
- * человека так «очищается»: после удаления приложение создаёт ему новый пустой.
+ * Удалить дом со всеми данными — у всех участников (решение 0027); по умолчанию открытый.
+ * Последний дом человека так «очищается»: после удаления приложение создаёт ему новый пустой.
  */
 export function useDeleteHousehold() {
-  const { household } = useSession()
+  const { household: current } = useSession()
   const gone = useGoneFromHousehold()
   return useAction(
-    async () => {
-      const { name, last } = await gone(() => backend.deleteHousehold(household.id))
+    async (home: Household = current) => {
+      const { name, last } = await gone(home, () => backend.deleteHousehold(home.id))
       if (last) notify('toast.homeCleared')
       else notify('toast.homeDeleted', { name })
     },
     { refresh: qk.memberships },
   )
+}
+
+/**
+ * Свой порядок домов после перетаскивания в меню домов (миграция 0023). Список домов
+ * меняется сразу, без ожидания сервера; если сохранить не вышло, порядок возвращается.
+ */
+export function useReorderHouseholds() {
+  return useMutation({
+    mutationFn: (householdIds: string[]) => backend.reorderHouseholds(householdIds),
+    onMutate: async (householdIds) => {
+      await queryClient.cancelQueries({ queryKey: qk.memberships })
+      const before = queryClient.getQueryData<Membership[]>(qk.memberships)
+      if (before) queryClient.setQueryData(qk.memberships, placeMemberships(before, householdIds))
+      return { before }
+    },
+    onError: (_error, _ids, context) => {
+      if (context?.before) queryClient.setQueryData(qk.memberships, context.before)
+      notify('common.actionError')
+    },
+    onSettled: () => queryClient.invalidateQueries({ queryKey: qk.memberships }),
+  })
 }
 
 interface NewHousehold {

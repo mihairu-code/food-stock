@@ -55,7 +55,7 @@ export function SheetHost() {
     case 'new-home':
       return <HouseholdSheet create />
     case 'leave-home':
-      return <LeaveHomeSheet />
+      return <LeaveHomeSheet home={sheet.home} />
     case 'feedback':
       return <FeedbackSheet />
     case 'install':

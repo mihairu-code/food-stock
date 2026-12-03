@@ -56,7 +56,8 @@ export const ja: Messages = {
     other: '「{name}」には{count}品あります。置き場所を2つに分けると探しやすくなります。',
   },
   'tip.minimal': 'ミニマル表示をオンにすると、画面に多く表示できます。',
-  'tip.homes': '家のアイコンをタップすると、ほかの家に切り替えたり、新しい家を作ったりできます。自分の家は3軒まで持てます。',
+  'tip.homes':
+    '家のアイコンをタップすると、家の切り替え、新しい家の作成、リンクでの参加ができます。家はドラッグで並べ替えたり、ゴミ箱に入れたりできます。自分の家は3軒、全部で5軒までです。',
   'tip.turnOn': 'オンにする',
   'tip.markEarly': '最後の1つを使ったときに印をつけましょう。買い物に行くころにはリストができています。',
   'common.continue': '続ける',
@@ -96,7 +97,12 @@ export const ja: Messages = {
   'homeMenu.close': '家のメニューを閉じる',
   'homeMenu.label': 'ほかの家',
   'homeMenu.add': '新しい家',
-  'homeMenu.addShort': '作成',
+  'homeMenu.addLabel': '追加',
+  'homeMenu.joinLabel': 'リンクで',
+  'homeMenu.joinShort': 'リンクを貼る',
+  'homeMenu.joinTiny': 'リンク',
+  'homeMenu.joinCollapse': '閉じる',
+  'homeMenu.trash': 'ゴミ箱：ここで離すと家を外します',
   'leave.heirLabel': '次のオーナー',
   'leave.longest': 'いちばん長くいるメンバー',
 
@@ -236,6 +242,7 @@ export const ja: Messages = {
   'limit.shopping_items': '手で追加した買い物は最大{count}件です',
   'limit.household_invites': '有効なリンクは最大{count}件です。不要なものを取り消してください',
   'limit.households': '自分の家は最大{count}軒です',
+  'limit.memberships': '家は自分のものと参加中のものを合わせて最大{count}軒です',
 
   'settings.demoLabel': 'デモモード',
   'settings.demoText':
@@ -445,6 +452,7 @@ export const ja: Messages = {
   'confirm.leave': '抜ける',
   'confirm.deleteHomeTitle': '「{home}」を削除しますか？',
   'confirm.deleteHomeText': '置き場所、品物、買い物リストが削除されます。元に戻すことはできません。次に「{next}」が開きます。',
+  'confirm.deleteOtherHomeText': '置き場所、品物、買い物リストが削除されます。元に戻すことはできません。',
   'confirm.deleteHomeAllTitle': '「{home}」を全員から削除しますか？',
   'confirm.deleteHomeAllText': 'この家はメンバー全員（{members}）の一覧から消えます。置き場所、買い物リスト、{products}が削除されます。元に戻すことはできません。',
   'confirm.deleteHome': '削除する',

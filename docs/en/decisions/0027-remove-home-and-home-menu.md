@@ -64,7 +64,8 @@ and would create a new one right away. So the action is called "Clear home" ther
   sat on the left, the bubbles slid out to the right, and a translucent layer under the
   menu lit up the screen in the dark theme.
 - "+" opens the same sheet as "Home name and avatar" and creates the home. With three own
-  homes, the app shows the limit toast right away without asking the database.
+  homes, the app shows the limit toast right away without asking the database. Since v1.10
+  there's simply no "+" then — see "Addendum" below.
 - The home switch in Settings is gone, so there is one way to switch.
 - A new "Homes menu" tip highlights the avatar. It shows as soon as there are two homes,
   or from day 14 with 15 products. With a second home it is an offer (kind `offer`, order
@@ -91,3 +92,35 @@ and would create a new one right away. So the action is called "Clear home" ther
   (0018).
 - If creating the new home after "Clear home" fails, the usual "Couldn’t create the home"
   screen with "Retry" appears.
+
+## Addendum (v1.10, December 2026): join by link, order and trash in the menu
+
+Joining someone else's home with a pasted link was only possible from Settings, and at the
+own-homes limit "+" led to a dead-end toast. The owner picked a separate button in the menu.
+
+- **The link button** sits left of "+", labelled "By link" and "Add". Tapping it stretches it
+  to the left into a "Join with a link" field, like the search magnifier. The placeholder is
+  the longest one that fits whole ("Join with a link", "Paste link", "Link"). The round "×"
+  inside an empty field, Escape and leaving the field collapse it; with text the same button
+  is "→" and submits. The menu stays open. The joining logic is shared with the Settings
+  sheet (`useJoinByLink`).
+- **Limits.** At most three own homes (0017) and at most five in all (migration 0023:
+  `create_household` and `join_household` answer LM429 with the hint `memberships:5`). With
+  three own homes there's no "+"; with five in all there's no link button either. Merging
+  with a Google account doesn't check the limit: the person picks which homes to keep.
+- **Home order** changes by dragging the bubbles, like products: the home under the finger
+  takes its place, the others spring aside, and a home carried out of the row leaves it
+  closed up. The order is per member and shared by their devices: the
+  `household_members.sort_order` column and `reorder_households` (0023). A new home goes last.
+- **Trash.** While a home is held, the avatar turns into a red trash can that twitches now and
+  then; "+" and the link button hide. A home dropped into it: a member gets "Leave “…”?", the
+  owner of a shared home gets the heir picker (there's no other way here), an owner alone in
+  the home gets "Delete “…”?". The open home is the avatar itself, so the last home can't be
+  removed this way; "Clear home" in Settings stays for it.
+- **Without a mouse or a finger** there's no dragging in the menu: with a keyboard or a screen
+  reader a home is removed in Settings. Homes can't be reordered from the keyboard — the order
+  is a convenience only.
+- **Minimal view** hides the labels in the homes menu too.
+
+Rollout order: migration 0023 first, then the app — the homes list is sorted by the new
+column.

@@ -2,7 +2,7 @@ import type { DragOverEvent } from '@dnd-kit/core'
 import { useState } from 'react'
 import { haptic } from '@/shared/lib/haptics'
 import { setDragActive } from './dragState'
-import { useDragSensors } from './useDragSensors'
+import { useDragSensors, type DragSensorOptions } from './useDragSensors'
 
 /**
  * Черновик расположения на время перетаскивания. Пока идёт жест, расположение живёт
@@ -11,14 +11,14 @@ import { useDragSensors } from './useDragSensors'
  * ни на кадр. Что именно переставили и как сохранить — решает экран.
  *
  * `saved` — расположение из данных; новое значение (по ссылке) означает, что данные
- * обновились.
+ * обновились. `sensorOptions` — чем начинать перетаскивание (по умолчанию как в списках).
  */
-export function useDragDraft<Layout, Active>(saved: Layout) {
+export function useDragDraft<Layout, Active>(saved: Layout, sensorOptions?: DragSensorOptions) {
   const [draft, setDraft] = useState<Layout | null>(null)
   const [active, setActive] = useState<Active | null>(null)
   // Данные, которые были на экране в момент отпускания. Пока они не сменились, показываем черновик.
   const [dropped, setDropped] = useState<Layout | null>(null)
-  const sensors = useDragSensors()
+  const sensors = useDragSensors(sensorOptions)
 
   // Данные обновились (оптимистично или с сервера) — дальше показываем их, а не черновик.
   // Сбрасывать черновик раньше нельзя: до этого момента в `saved` ещё старый порядок.

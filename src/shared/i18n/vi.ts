@@ -56,7 +56,8 @@ export const vi: Messages = {
     other: '“{name}” đã có {count} món. Chia khu vực làm hai để dễ tìm hơn.',
   },
   'tip.minimal': 'Bật giao diện tối giản để màn hình hiển thị được nhiều hơn.',
-  'tip.homes': 'Chạm vào ảnh đại diện của nhà để chuyển sang nhà khác hoặc tạo nhà mới. Bạn có thể sở hữu tối đa ba nhà.',
+  'tip.homes':
+    'Chạm vào ảnh đại diện của nhà để chuyển nhà, tạo nhà mới hoặc tham gia bằng liên kết. Kéo nhà để đổi chỗ hoặc thả vào thùng rác. Bạn sở hữu tối đa ba nhà và ở tối đa năm nhà.',
   'tip.turnOn': 'Bật',
   'tip.markEarly': 'Đánh dấu ngay khi dùng món cuối cùng — đến lúc đi chợ danh sách đã sẵn sàng.',
   'common.continue': 'Tiếp tục',
@@ -96,7 +97,12 @@ export const vi: Messages = {
   'homeMenu.close': 'Đóng menu nhà',
   'homeMenu.label': 'Các nhà khác',
   'homeMenu.add': 'Nhà mới',
-  'homeMenu.addShort': 'Tạo',
+  'homeMenu.addLabel': 'Thêm',
+  'homeMenu.joinLabel': 'Qua liên kết',
+  'homeMenu.joinShort': 'Dán liên kết',
+  'homeMenu.joinTiny': 'Liên kết',
+  'homeMenu.joinCollapse': 'Thu gọn',
+  'homeMenu.trash': 'Thùng rác: thả nhà vào đây để bỏ',
   'leave.heirLabel': 'Ai sẽ làm chủ nhà',
   'leave.longest': 'Ở trong nhà lâu nhất',
 
@@ -236,6 +242,7 @@ export const vi: Messages = {
   'limit.shopping_items': 'Danh sách mua có tối đa {count} mục thêm thủ công',
   'limit.household_invites': 'Tối đa {count} liên kết còn hiệu lực — hãy thu hồi những liên kết không cần',
   'limit.households': 'Bạn chỉ có thể sở hữu tối đa {count} nhà',
+  'limit.memberships': 'Tối đa {count} nhà, tính cả nhà của bạn và nhà bạn tham gia',
 
   'settings.demoLabel': 'Chế độ dùng thử',
   'settings.demoText':
@@ -446,6 +453,7 @@ export const vi: Messages = {
   'confirm.leave': 'Rời khỏi',
   'confirm.deleteHomeTitle': 'Xóa “{home}”?',
   'confirm.deleteHomeText': 'Các khu vực, món và danh sách mua sắm sẽ bị xóa. Không thể hoàn tác. Tiếp theo sẽ mở “{next}”.',
+  'confirm.deleteOtherHomeText': 'Các khu vực, món và danh sách mua sắm sẽ bị xóa. Không thể hoàn tác.',
   'confirm.deleteHomeAllTitle': 'Xóa “{home}” cho mọi người?',
   'confirm.deleteHomeAllText': 'Nhà sẽ biến mất với tất cả: {members}. Các khu vực, danh sách mua sắm và {products} sẽ bị xóa. Không thể hoàn tác.',
   'confirm.deleteHome': 'Xóa nhà',

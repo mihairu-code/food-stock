@@ -26,7 +26,7 @@ export function LeaveHomeRow() {
       title: t('confirm.leaveTitle', { home: household.name }),
       description: t('confirm.leaveText'),
       confirmLabel: t('confirm.leave'),
-      onConfirm: () => leave.mutate(undefined),
+      onConfirm: () => leave.mutate({}),
     })
   }
 
