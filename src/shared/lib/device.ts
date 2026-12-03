@@ -52,6 +52,15 @@ export function isStandalone(): boolean {
   return nav.standalone === true || window.matchMedia('(display-mode: standalone)').matches
 }
 
+/**
+ * У строк списков есть карандаш и крестик при наведении: мышь или тачпад — главный способ
+ * указывать (то же условие, что в list.css). Тогда свайп мышью не нужен, а обучение говорит
+ * про кнопки, а не про свайп.
+ */
+export function rowActionsOnHover(): boolean {
+  return window.matchMedia('(hover: hover) and (pointer: fine)').matches
+}
+
 export function currentDevice(): string {
   const nav = navigator as Navigator & { brave?: unknown }
   return describeDevice(nav.userAgent, { standalone: isStandalone(), brave: nav.brave !== undefined })

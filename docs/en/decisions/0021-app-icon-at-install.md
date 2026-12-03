@@ -18,10 +18,13 @@ reinstalling without Google sign-in loses the home.
 
 The icon is chosen before installing, where it actually matters.
 
-- The icon tiles (`features/choose-app-icon`) sit in the install card on the welcome
-  screen, captioned "Choose an icon first: it can’t be changed after installing". If the
-  browser can't install apps, there are no tiles.
-- The settings keep the picker only when the app is open in a browser.
+- The icon tiles sit in the install card (`features/install-app`), captioned "Choose an
+  icon first: it can’t be changed after installing". If the browser can't install apps,
+  there are no tiles.
+- The card is the same in three places: the welcome screen, "Settings → App" and the sheet
+  from the "Install the app" tip (from the third day; on iPhone and iPad in a browser only
+  with an account, since installing there without signing in loses the home). In the
+  settings it shows only when the app is open in a browser.
 - The installed app has no picker on any platform. On Android Chrome may update the
   icon by itself, but this couldn't be confirmed on a device, so the picker is hidden
   everywhere.

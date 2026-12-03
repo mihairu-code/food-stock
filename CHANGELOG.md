@@ -1,5 +1,21 @@
 # Changelog
 
+## 1.8.6 — 2026-12-04
+
+- Install from the settings and from a tip: the install card (`features/install-app`, now
+  with the icon tiles) stands on the welcome screen, in "Settings → App" instead of the icon
+  row, and in a sheet from the "Install the app" tip (day three; on iPhone and iPad in a
+  browser only with an account).
+- Getting started: step 3 with an empty Shopping tab lights "+ Add" and explains the tick
+  in words; windows on an item in a collapsed section expand it and wait for the row; a
+  window that can't be shown gives way to the next one. On a computer with a mouse there is
+  no row swipe, and step 4 shows the hover pencil and cross.
+- Tips: feature tips at most once every 4 hours (`home-stock:feature-last`); "Homes menu"
+  right away with a second home; an undone deletion isn't a one-off purchase; deadlines
+  follow an hourly coach clock; the sections tip mentions collapsing.
+- An invite link opened in an already open tab joins the home (`hashchange`); "device
+  language" follows `languagechange`.
+
 ## 1.8.5 — 2026-12-02
 
 - Choosing which homes to keep after Google sign-in is confirmed in the app's sheet

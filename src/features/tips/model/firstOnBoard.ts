@@ -2,9 +2,9 @@ import { groupProductsBySection } from '@/entities/product'
 import type { Product, Section } from '@/shared/api'
 
 /**
- * Первый продукт, который виден на доске: в первом развёрнутом разделе, где такой есть, —
- * на него встают окна обучения и советов. Он у верха экрана, поэтому на заполненном доме
- * вырез не уезжает вниз, а у нового человека это и есть только что добавленный продукт.
+ * Первый продукт доски — на него встают окна обучения и советов. Сначала ищем в развёрнутых
+ * разделах: продукт уже на экране, у верха, а у нового человека это и есть только что
+ * добавленный. Если там подходящего нет — в свёрнутых: окно развернёт его раздел.
  */
 export function firstOnBoard(
   sections: readonly Section[],
@@ -13,8 +13,9 @@ export function firstOnBoard(
   fits: (product: Product) => boolean = () => true,
 ): Product | undefined {
   const groups = groupProductsBySection([...products])
-  for (const section of sections) {
-    if (collapsed.includes(section.id)) continue
+  const expanded = sections.filter((section) => !collapsed.includes(section.id))
+  const folded = sections.filter((section) => collapsed.includes(section.id))
+  for (const section of [...expanded, ...folded]) {
     const found = groups.get(section.id)?.find(fits)
     if (found) return found
   }

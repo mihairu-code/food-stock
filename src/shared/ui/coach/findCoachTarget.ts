@@ -9,3 +9,16 @@ export function findCoachTarget(name: string | undefined): HTMLElement | null {
   }
   return null
 }
+
+/**
+ * Элемент ещё едет: раздел над ним разворачивается (CSS-переход у него или у предка).
+ * Окно, открытое в этот момент, прокрутило бы к месту, откуда строка тут же уедет.
+ */
+export function isMoving(element: HTMLElement): boolean {
+  for (let node: Element | null = element; node; node = node.parentElement) {
+    if (node.getAnimations().some((animation) => animation instanceof CSSTransition && animation.playState === 'running')) {
+      return true
+    }
+  }
+  return false
+}

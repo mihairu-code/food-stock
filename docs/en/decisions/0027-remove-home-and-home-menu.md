@@ -67,8 +67,9 @@ and would create a new one right away. So the action is called "Clear home" ther
   homes, the app shows the limit toast right away without asking the database.
 - The home switch in Settings is gone, so there is one way to switch.
 - A new "Homes menu" tip highlights the avatar. It shows as soon as there are two homes,
-  or from day 14 with 15 products. It is the last tip in the queue (`homesTipDue`, order
-  109).
+  or from day 14 with 15 products. With a second home it is an offer (kind `offer`, order
+  14): right after the tour, without waiting for day 3. With one settled home it is the last
+  habit tip in the queue (`homeSettled`, order 109).
 - In demo mode there is one home: the avatar still leads to Settings, and there are no
   delete rows.
 

@@ -198,6 +198,13 @@
   opacity: 1;
 }
 
+/* Окно обучения про карандаш и крестик: на подсвеченной строке они видны и без наведения. */
+[data-coach-motion='actions'] .row-hover-action {
+  width: var(--tap-size);
+  margin-left: 0;
+  opacity: 1;
+}
+
 @media (hover: hover) and (pointer: fine) {
   .row:hover .row-hover-action {
       width: var(--tap-size);

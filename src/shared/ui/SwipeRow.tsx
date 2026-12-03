@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type PointerEvent, type ReactNode } from 'react'
+import { rowActionsOnHover } from '@/shared/lib/device'
 import { isDragActive } from '@/shared/lib/drag/dragState'
 import { haptic } from '@/shared/lib/haptics'
 import { openSwipeRow } from './openSwipeRow'
@@ -232,7 +233,10 @@ export function SwipeRow({ actions, disabled = false, coach, children }: SwipeRo
   }
 
   function handlePointerDown(event: PointerEvent<HTMLDivElement>) {
-    if (disabled || deleting.current || (event.pointerType === 'mouse' && event.button !== 0)) return
+    if (disabled || deleting.current) return
+    // Мышью строку не тянут: изменить и удалить можно карандашом и крестиком при наведении,
+    // а свайп мышью только удалял по случайному рывку. Где этих кнопок нет, свайп остаётся.
+    if (event.pointerType === 'mouse' && (event.button !== 0 || rowActionsOnHover())) return
     gesture.current = {
       x: event.clientX,
       y: event.clientY,

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { clearInviteToken, readInviteToken } from '@/entities/invite'
+import { clearInviteToken, onInviteLinkOpened, readInviteToken } from '@/entities/invite'
 import { backend, queryClient } from '@/shared/api'
 import { translate } from '@/shared/i18n'
 import { notify } from '@/shared/lib/toast'
@@ -26,6 +26,9 @@ export function useHomeBootstrap({ ready, hasHome, displayName, onHome }: Bootst
   const [status, setStatus] = useState<Bootstrap>('idle')
   // Ref, а не состояние: двойной вызов эффекта в StrictMode не должен создать два дома.
   const busy = useRef(false)
+
+  // Человек уже в приложении и открыл ссылку-приглашение в этой же вкладке.
+  useEffect(() => (backend.mode === 'supabase' ? onInviteLinkOpened(setInviteToken) : undefined), [])
 
   useEffect(() => {
     if (!ready || busy.current) return

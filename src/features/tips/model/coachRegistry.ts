@@ -8,7 +8,7 @@ import type { InstallMethod } from '@/shared/lib/install/install'
 import { openSheet } from '@/shared/ui'
 import {
   accountTipDue,
-  homesTipDue,
+  homeSettled,
   MINIMAL_AT,
   oneOffDue,
   QUICK_BUYS_FOR_TIP,
@@ -38,20 +38,20 @@ interface CoachBase {
   step: number
   /** Переключатель «Советы» в настройках. */
   tipsEnabled: boolean
+  /** Время для сроков советов: обновляется раз в час и когда приложение снова на экране. */
+  now: number
   /** Сколько дней человек с приложением. */
   days: number
   events: TipEvents
 }
 
 export interface HomeCoachContext extends CoachBase {
-  /** Время для сроков советов: дни и недели, хватает момента открытия экрана. */
-  now: number
   sections: readonly Section[]
   products: readonly Product[]
-  /** Первый видимый продукт доски — на него встают окна. */
-  rowId: string | undefined
-  /** Первый видимый продукт не в покупках — для шага про плюс. */
-  plusId: string | undefined
+  /** Первый продукт доски — на него встают окна (firstOnBoard). */
+  row: Product | undefined
+  /** Первый продукт доски не в покупках — для шага про плюс. */
+  plus: Product | undefined
   /** Давно закончившийся продукт (совет 2). */
   stale: Product | undefined
   /** Самый тесный раздел (совет 6). */
@@ -59,17 +59,22 @@ export interface HomeCoachContext extends CoachBase {
   /** Лупа уже на экране: продуктов хватает для поиска. */
   searchShown: boolean
   colorSafe: boolean
+  /** У строк карандаш и крестик при наведении (мышь): свайпа мышью нет. */
+  hoverActions: boolean
   minimal: boolean
   anonymous: boolean
   googleAvailable: boolean
   /** iPhone или iPad в браузере. */
   appleBrowser: boolean
+  /** Как поставить приложение на этом устройстве; undefined — оно уже установлено. */
   installMethod: InstallMethod | undefined
   /** Сколько домов у человека; меню домов есть только с общим домом (не в демо). */
   homes: number
   supabase: boolean
   /** Владелец, один в доме, не демо: есть кого и как позвать. */
   canInvite: boolean
+  /** Развернуть свёрнутый раздел, чтобы окно встало на продукт в нём. */
+  expandSection: (sectionId: string) => void
   signIn: () => void
   deleteProduct: (product: Product) => void
   invite: () => void
@@ -120,6 +125,15 @@ export function dueCoachRequests<C extends CoachBase>(windows: readonly CoachWin
 
 const tourProgress = ({ t, step }: CoachBase) => t('coach.tourProgress', { step, total: TOUR_STEPS })
 
+/** Совет «Меню домов»: подсветить аватарку дома. */
+const homesTip = ({ t }: HomeCoachContext) => ({
+  tap: 'press' as const,
+  steps: [{ target: 'home-avatar', title: t('tip.title'), text: t('tip.homes') }],
+})
+
+/** Окно на продукте открывает его раздел, если тот свёрнут. */
+const revealProduct = ({ expandSection }: HomeCoachContext, product: Product) => () => expandSection(product.section_id)
+
 /** Окна «Дома»: шаги обучения 1, 2, 4, 5, советы по функциям и советы по привычкам. */
 export const HOME_WINDOWS: readonly CoachWindow<HomeCoachContext>[] = [
   {
@@ -138,16 +152,17 @@ export const HOME_WINDOWS: readonly CoachWindow<HomeCoachContext>[] = [
     id: 'tour-2',
     order: 2,
     kind: 'tour',
-    when: ({ plusId }) => plusId !== undefined,
+    when: ({ plus }) => plus !== undefined,
     request: (ctx) => ({
+      reveal: revealProduct(ctx, ctx.plus!),
       // Продукт и плюс касание в вырезе только листает: иначе продукт «закончился» бы,
       // плюс сменился бы минусом, и второй шаг показал бы не то. Вкладку — нажимает.
       tap: 'next',
       progress: tourProgress(ctx),
       steps: [
-        { target: `item-${ctx.plusId}-main`, title: ctx.t('coach.markOutTitle'), text: ctx.t('coach.markOut') },
+        { target: `item-${ctx.plus!.id}-main`, title: ctx.t('coach.markOutTitle'), text: ctx.t('coach.markOut') },
         {
-          target: `item-${ctx.plusId}-toggle`,
+          target: `item-${ctx.plus!.id}-toggle`,
           title: ctx.t('coach.plusTitle'),
           text: ctx.t(ctx.colorSafe ? 'coach.plusSafe' : 'coach.plus'),
         },
@@ -160,11 +175,17 @@ export const HOME_WINDOWS: readonly CoachWindow<HomeCoachContext>[] = [
     id: 'tour-4',
     order: 4,
     kind: 'tour',
-    when: ({ rowId }) => rowId !== undefined,
+    when: ({ row }) => row !== undefined,
     request: (ctx) => ({
+      reveal: revealProduct(ctx, ctx.row!),
       tap: 'none',
       progress: tourProgress(ctx),
-      steps: [{ target: `item-${ctx.rowId}-row`, text: ctx.t('coach.swipe'), motion: 'jiggle' }],
+      // Мышью свайпа нет: на компьютере шаг показывает карандаш и крестик на самой строке.
+      steps: [
+        ctx.hoverActions
+          ? { target: `item-${ctx.row!.id}-row`, text: ctx.t('coach.hoverActions'), motion: 'actions' }
+          : { target: `item-${ctx.row!.id}-row`, text: ctx.t('coach.swipe'), motion: 'jiggle' },
+      ],
       onDone: () => completeTourStep(4),
     }),
   },
@@ -183,7 +204,7 @@ export const HOME_WINDOWS: readonly CoachWindow<HomeCoachContext>[] = [
       onDone: () => completeTourStep(5),
     }),
   },
-  // Приглашение — сразу после обучения (вид `offer`); советы по функциям — не чаще окна в минуту.
+  // Приглашение — сразу после обучения (вид `offer`); советы по функциям — не чаще раза в 4 часа.
   {
     id: 'invite',
     order: 10,
@@ -199,10 +220,11 @@ export const HOME_WINDOWS: readonly CoachWindow<HomeCoachContext>[] = [
     id: 'feature-drag-products',
     order: 11,
     kind: 'feature',
-    when: ({ rowId, products }) => rowId !== undefined && products.length >= DRAG_PRODUCTS_AT,
-    request: ({ t, rowId }) => ({
+    when: ({ row, products }) => row !== undefined && products.length >= DRAG_PRODUCTS_AT,
+    request: (ctx) => ({
+      reveal: revealProduct(ctx, ctx.row!),
       tap: 'none',
-      steps: [{ target: `item-${rowId}-row`, title: t('tip.title'), text: t('coach.drag'), motion: 'lift' }],
+      steps: [{ target: `item-${ctx.row!.id}-row`, title: ctx.t('tip.title'), text: ctx.t('coach.drag'), motion: 'lift' }],
     }),
   },
   {
@@ -242,18 +264,19 @@ export const HOME_WINDOWS: readonly CoachWindow<HomeCoachContext>[] = [
     order: 102,
     kind: 'tip',
     when: ({ stale }) => stale !== undefined,
-    request: ({ t, stale, now, deleteProduct }) => ({
+    request: (ctx) => ({
+      reveal: revealProduct(ctx, ctx.stale!),
       tap: 'none',
       steps: [
         {
-          target: `item-${stale!.id}-row`,
-          title: t('tip.title'),
-          text: t('tip.stale', { name: stale!.name, count: weeksSince(stale!.updated_at, now) }),
+          target: `item-${ctx.stale!.id}-row`,
+          title: ctx.t('tip.title'),
+          text: ctx.t('tip.stale', { name: ctx.stale!.name, count: weeksSince(ctx.stale!.updated_at, ctx.now) }),
         },
       ],
       actions: [
-        { label: t('tip.keep') },
-        { label: t('common.delete'), primary: true, run: () => deleteProduct(stale!) },
+        { label: ctx.t('tip.keep') },
+        { label: ctx.t('common.delete'), primary: true, run: () => ctx.deleteProduct(ctx.stale!) },
       ],
     }),
   },
@@ -287,6 +310,21 @@ export const HOME_WINDOWS: readonly CoachWindow<HomeCoachContext>[] = [
         { label: t('tip.noRemind'), run: () => markCoachSeen('tip-account') },
         { label: t('auth.google'), primary: true, run: signIn },
       ],
+    }),
+  },
+  // Карточка установки есть под входом, а вход видят не все (в демо-режиме его нет) и не
+  // всегда до неё дочитывают. На iPhone и iPad без аккаунта не зовём: у приложения с экрана
+  // «Домой» своё хранилище, и дом из браузера в нём не откроется — сначала «Не потерять дом».
+  {
+    id: 'tip-install',
+    order: 104,
+    kind: 'tip',
+    when: ({ installMethod, appleBrowser, anonymous }) =>
+      installMethod !== undefined && installMethod !== 'none' && !(appleBrowser && anonymous),
+    request: ({ t }) => ({
+      tap: 'none',
+      steps: [{ title: t('tip.title'), text: t('tip.install') }],
+      actions: [{ label: t('coach.later') }, { label: t('tip.installHow'), primary: true, run: () => openSheet({ type: 'install' }) }],
     }),
   },
   {
@@ -327,36 +365,50 @@ export const HOME_WINDOWS: readonly CoachWindow<HomeCoachContext>[] = [
     when: ({ events }) => events.quickBuys >= QUICK_BUYS_FOR_TIP,
     request: ({ t }) => ({ tap: 'none', steps: [{ title: t('tip.title'), text: t('tip.markEarly') }] }),
   },
-  // Меню домов есть только с общим домом: в демо-режиме аватарка ведёт в настройки.
+  // Меню домов есть только с общим домом: в демо-режиме аватарка ведёт в настройки. Совет
+  // один, повода два. Домов стало два (вступили по ссылке, слили аккаунты) — сразу после
+  // действия, как предложение: переключаться теперь есть между чем, и ждать третьего дня
+  // незачем. Дом один, но обжит — обычный совет по привычке, последний в очереди.
+  {
+    id: 'tip-homes',
+    order: 14,
+    kind: 'offer',
+    when: ({ supabase, homes }) => supabase && homes >= 2,
+    request: homesTip,
+  },
   {
     id: 'tip-homes',
     order: 109,
     kind: 'tip',
-    when: ({ supabase, homes, days, products }) => supabase && homesTipDue({ homes, days, products: products.length }),
-    request: ({ t }) => ({
-      tap: 'press',
-      steps: [{ target: 'home-avatar', title: t('tip.title'), text: t('tip.homes') }],
-    }),
+    when: ({ supabase, homes, days, products }) =>
+      supabase && homes < 2 && homeSettled({ days, products: products.length }),
+    request: homesTip,
   },
 ]
 
 /**
  * Окна «Покупок»: шаг 3 обучения (галочка «Купили», потом «Добавить» прямо в покупках) и
- * совет переставить список в порядке магазина. Шаг 3 ждёт, пока в покупках что-то появится.
+ * совет переставить список в порядке магазина.
  */
 export const SHOPPING_WINDOWS: readonly CoachWindow<ShoppingCoachContext>[] = [
+  // Касание на шаге 2 только листает, поэтому человек часто приходит в пустые «Покупки».
+  // Ждать, пока он сам что-то положит, — значит остановить и обучение, и все советы: тогда
+  // шаг — одним вырезом на «Добавить», а про галочку — словами.
   {
     id: 'tour-3',
     order: 3,
     kind: 'tour',
-    when: ({ entries }) => entries > 0,
+    when: () => true,
     request: (ctx) => ({
       tap: 'next',
       progress: tourProgress(ctx),
-      steps: [
-        { target: 'shopping-toggle', text: ctx.t('coach.buy') },
-        { target: 'shopping-add', text: ctx.t('coach.shoppingAdd') },
-      ],
+      steps:
+        ctx.entries > 0
+          ? [
+              { target: 'shopping-toggle', text: ctx.t('coach.buy') },
+              { target: 'shopping-add', text: ctx.t('coach.shoppingAdd') },
+            ]
+          : [{ target: 'shopping-add', text: ctx.t('coach.buyLater') }],
       onDone: () => completeTourStep(3),
     }),
   },

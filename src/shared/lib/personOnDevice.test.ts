@@ -13,6 +13,7 @@ const DEVICE_KEYS = [
   'home-stock:coach-snoozed',
   'home-stock:color-safe',
   'home-stock:dot-place',
+  'home-stock:feature-last',
   'home-stock:first-seen',
   'home-stock:koi-seed',
   'home-stock:lang',

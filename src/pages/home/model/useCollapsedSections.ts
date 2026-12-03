@@ -30,6 +30,15 @@ const collapsed = createStore<readonly string[]>(readCollapsed())
 /** Какие разделы свёрнуты — для тех, кому нужно только знать, а не сворачивать. */
 export const useCollapsedIds = () => useStore(collapsed)
 
+/** Развернуть раздел, если он свёрнут: окно обучения или совета встаёт на продукт внутри него. */
+export function expandSection(sectionId: string): void {
+  const current = collapsed.get()
+  if (!current.includes(sectionId)) return
+  const next = current.filter((id) => id !== sectionId)
+  collapsed.set(next)
+  writeStored(KEY, JSON.stringify(next))
+}
+
 /**
  * Свёрнутые разделы главного экрана; выбор помнится на устройстве.
  * Список один на все дома устройства, поэтому id разделов, которых больше нет, убираются

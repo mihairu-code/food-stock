@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   BACKLOG_GAP_MS,
+  FEATURE_GAP_MS,
   parseSeen,
   parseSnoozed,
   pickCoach,
@@ -20,6 +21,7 @@ const memory = (patch: Partial<CoachMemory> = {}): CoachMemory => ({
   snoozed: {},
   lastClosedAt: 0,
   lastTipAt: 0,
+  lastFeatureAt: 0,
   ...patch,
 })
 
@@ -27,6 +29,36 @@ describe('очередь окон подсказок', () => {
   it('из готовых первым идёт меньший номер', () => {
     const pick = pickCoach([candidate('swipe', 5, 10), candidate('row', 3, 10)], memory(), 20)
     expect(pick.candidate?.request.id).toBe('row')
+  })
+
+  it('окно, которое сейчас не показать, уступает следующему и не держит очередь', () => {
+    const hidden = (request: CoachRequest) => request.id !== 'stale'
+    const pick = pickCoach([candidate('stale', 102, 10), candidate('mark-early', 108, 10)], memory(), 20, hidden)
+    expect(pick.candidate?.request.id).toBe('mark-early')
+    expect(pickCoach([candidate('stale', 102, 10)], memory(), 20, hidden)).toEqual({ candidate: null, retryAt: null })
+  })
+
+  it('совет по функции ждёт 4 часа после прошлого совета по функции', () => {
+    const shownAt = 1_000_000
+    const next = [candidate('feature-drag-sections', 12, 0, 'feature')]
+    const after = (ms: number) =>
+      pickCoach(next, memory({ lastClosedAt: shownAt, lastFeatureAt: shownAt }), shownAt + ms).candidate?.request.id
+    expect(after(BACKLOG_GAP_MS)).toBeUndefined()
+    expect(pickCoach(next, memory({ lastClosedAt: shownAt, lastFeatureAt: shownAt }), shownAt).retryAt).toBe(
+      shownAt + FEATURE_GAP_MS,
+    )
+    expect(after(FEATURE_GAP_MS)).toBe('feature-drag-sections')
+  })
+
+  it('пауза советов по функциям не держит ни предложения, ни советы по привычкам', () => {
+    const shownAt = 1_000_000
+    const state = memory({ lastClosedAt: shownAt, lastFeatureAt: shownAt })
+    expect(pickCoach([candidate('tip-homes', 14, shownAt + 1, 'offer')], state, shownAt + 2).candidate?.request.id).toBe(
+      'tip-homes',
+    )
+    expect(pickCoach([candidate('tip-crowded', 106, shownAt + 1, 'tip')], state, shownAt + 2).candidate?.request.id).toBe(
+      'tip-crowded',
+    )
   })
 
   it('показанное окно второй раз не выбирается', () => {

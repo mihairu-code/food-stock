@@ -37,9 +37,15 @@ describe('первый продукт на доске', () => {
     expect(firstOnBoard(sections, products, [])?.id).toBe('old-milk')
   })
 
-  it('свёрнутый раздел пропускается: его продукта не видно', () => {
+  it('сначала развёрнутые разделы: продукт свёрнутого раздела не на экране', () => {
     const products = [product('milk', 'fridge'), product('rice', 'cupboard')]
     expect(firstOnBoard(sections, products, ['fridge'])?.id).toBe('rice')
+  })
+
+  it('в развёрнутых нет — продукт свёрнутого раздела: окно его развернёт', () => {
+    const products = [product('milk', 'fridge'), product('rice', 'cupboard', { to_buy: true })]
+    expect(firstOnBoard(sections, products, ['fridge'], (item) => !item.to_buy)?.id).toBe('milk')
+    expect(firstOnBoard(sections, products, ['fridge', 'cupboard'])?.id).toBe('milk')
   })
 
   it('с условием — первый подходящий, даже если он во втором разделе', () => {
@@ -48,6 +54,6 @@ describe('первый продукт на доске', () => {
   })
 
   it('подходящего нет — ничего', () => {
-    expect(firstOnBoard(sections, [product('milk', 'fridge')], ['fridge'])).toBeUndefined()
+    expect(firstOnBoard(sections, [product('milk', 'fridge', { to_buy: true })], [], (item) => !item.to_buy)).toBeUndefined()
   })
 })

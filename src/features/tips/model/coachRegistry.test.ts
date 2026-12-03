@@ -51,12 +51,13 @@ const home = (patch: Partial<HomeCoachContext> = {}): HomeCoachContext => ({
   now: NOW,
   sections: [section('s1')],
   products: [product('milk')],
-  rowId: 'milk',
-  plusId: 'milk',
+  row: product('milk'),
+  plus: product('milk'),
   stale: undefined,
   crowded: undefined,
   searchShown: false,
   colorSafe: false,
+  hoverActions: false,
   minimal: false,
   anonymous: false,
   googleAvailable: true,
@@ -65,6 +66,7 @@ const home = (patch: Partial<HomeCoachContext> = {}): HomeCoachContext => ({
   homes: 1,
   supabase: true,
   canInvite: false,
+  expandSection: vi.fn(),
   signIn: vi.fn(),
   deleteProduct: vi.fn(),
   invite: vi.fn(),
@@ -76,6 +78,7 @@ const shopping = (patch: Partial<ShoppingCoachContext> = {}): ShoppingCoachConte
   active: true,
   step: TOUR_DONE,
   tipsEnabled: true,
+  now: NOW,
   days: 0,
   events: { oneOffDeletedAt: 0, shoppingReordered: false, outAt: {}, quickBuys: 0, opens: 0 },
   entries: 0,
@@ -101,9 +104,11 @@ describe('реестр окон', () => {
       ['feature-drag-products', 11, 'feature'],
       ['feature-drag-sections', 12, 'feature'],
       ['feature-search', 13, 'feature'],
+      ['tip-homes', 14, 'offer'],
       ['tip-one-off', 101, 'tip'],
       ['tip-stale-…', 102, 'tip'],
       ['tip-account', 103, 'tip'],
+      ['tip-install', 104, 'tip'],
       ['tip-shop-order', 105, 'tip'],
       ['tip-crowded', 106, 'tip'],
       ['tip-minimal', 107, 'tip'],
@@ -132,16 +137,29 @@ describe('обучение', () => {
 
   it('шаг 2 встаёт на продукт не в покупках, шаг 4 — на первый видимый', () => {
     expect(homeIds({ step: 2 })).toEqual(['tour-2'])
-    expect(homeIds({ step: 2, plusId: undefined })).toEqual([])
+    expect(homeIds({ step: 2, plus: undefined })).toEqual([])
     expect(homeIds({ step: 4 })).toEqual(['tour-4'])
-    expect(homeIds({ step: 4, rowId: undefined })).toEqual([])
-    const [tour2] = dueCoachRequests(HOME_WINDOWS, home({ step: 2, plusId: 'bread' }))
+    expect(homeIds({ step: 4, row: undefined })).toEqual([])
+    const [tour2] = dueCoachRequests(HOME_WINDOWS, home({ step: 2, plus: product('bread') }))
     expect(tour2.steps.map(({ target }) => target)).toEqual(['item-bread-main', 'item-bread-toggle', 'tab-shopping'])
   })
 
-  it('шаг 3 — в покупках, когда там есть строки', () => {
-    expect(shoppingIds({ step: 3, entries: 0 })).toEqual([])
-    expect(shoppingIds({ step: 3, entries: 1 })).toEqual(['tour-3'])
+  it('шаг 4: пальцем — свайп, мышью — карандаш и крестик на строке', () => {
+    const [touch] = dueCoachRequests(HOME_WINDOWS, home({ step: 4 }))
+    expect([touch.steps[0].text, touch.steps[0].motion]).toEqual(['coach.swipe', 'jiggle'])
+    const [mouse] = dueCoachRequests(HOME_WINDOWS, home({ step: 4, hoverActions: true }))
+    expect([mouse.steps[0].text, mouse.steps[0].motion]).toEqual(['coach.hoverActions', 'actions'])
+  })
+
+  it('шаг 3 — в покупках: со строками галочка и «Добавить», в пустых — только «Добавить»', () => {
+    const steps = (entries: number) =>
+      dueCoachRequests(SHOPPING_WINDOWS, shopping({ step: 3, entries }))[0].steps.map(({ target, text }) => [target, text])
+    expect(steps(1)).toEqual([
+      ['shopping-toggle', 'coach.buy'],
+      ['shopping-add', 'coach.shoppingAdd'],
+    ])
+    // В пустых «Покупках» обучение не останавливается: про галочку — словами.
+    expect(steps(0)).toEqual([['shopping-add', 'coach.buyLater']])
   })
 
   it('шаг 5 — на первом разделе', () => {
@@ -178,7 +196,7 @@ describe('советы', () => {
   it('пороги советов по функциям', () => {
     expect(homeIds({ products: many.slice(0, 6) })).toEqual([])
     expect(homeIds({ products: many.slice(0, 7) })).toEqual(['feature-drag-products'])
-    expect(homeIds({ products: many.slice(0, 7), rowId: undefined })).toEqual([])
+    expect(homeIds({ products: many.slice(0, 7), row: undefined })).toEqual([])
     expect(homeIds({ sections: ['a', 'b'].map(section) })).toEqual([])
   })
 
@@ -187,6 +205,21 @@ describe('советы', () => {
     const due = dueCoachRequests(HOME_WINDOWS, home({ days: 3, stale }))
     expect(due.map(({ id }) => id)).toEqual(['tip-stale-ketchup'])
     expect(due[0].steps[0].target).toBe('item-ketchup-row')
+  })
+
+  it('окно на продукте разворачивает его раздел', () => {
+    const expandSection = vi.fn()
+    const bread = product('bread', { section_id: 'cupboard' })
+    for (const ctx of [
+      home({ step: 2, plus: bread, expandSection }),
+      home({ step: 4, row: bread, expandSection }),
+      home({ row: bread, products: many.slice(0, 7), expandSection }),
+      home({ days: 3, stale: { ...bread, is_available: false }, expandSection }),
+    ]) {
+      const [request] = dueCoachRequests(HOME_WINDOWS, ctx)
+      request.reveal?.()
+    }
+    expect(expandSection.mock.calls).toEqual([['cupboard'], ['cupboard'], ['cupboard'], ['cupboard']])
   })
 
   it('«Не потерять дом» повторяется через 30 дней, на iPhone — свой текст', () => {
@@ -199,9 +232,35 @@ describe('советы', () => {
     expect(tip.steps[0].text).toBe('tip.accountSafari')
   })
 
+  it('«Установите приложение» — в браузере, который умеет ставить, и не на iPhone без аккаунта', () => {
+    expect(homeIds({ days: 3, installMethod: 'android' })).toEqual(['tip-install'])
+    expect(homeIds({ days: 2, installMethod: 'android' })).toEqual([])
+    // Уже установлено или браузер не умеет — звать некуда.
+    expect(homeIds({ days: 3, installMethod: undefined })).toEqual([])
+    expect(homeIds({ days: 3, installMethod: 'none' })).toEqual([])
+    // На iPhone без аккаунта установленное приложение не увидит дом из Safari.
+    expect(homeIds({ days: 3, installMethod: 'ios', appleBrowser: true, anonymous: true, googleAvailable: false })).toEqual([])
+    expect(homeIds({ days: 3, installMethod: 'ios', appleBrowser: true })).toEqual(['tip-install'])
+  })
+
   it('меню домов — только с сервером', () => {
     expect(homeIds({ days: 3, homes: 2 })).toEqual(['tip-homes'])
     expect(homeIds({ days: 3, homes: 2, supabase: false })).toEqual([])
+  })
+
+  it('меню домов при втором доме — сразу после обучения, без третьего дня', () => {
+    const [tip] = dueCoachRequests(HOME_WINDOWS, home({ days: 0, homes: 2 }))
+    expect([tip.id, tip.kind]).toEqual(['tip-homes', 'offer'])
+    // Второй дом в обжитом доме — всё равно один совет, а не два.
+    const many = Array.from({ length: 15 }, (_, i) => product(`p${i}`))
+    expect(homeIds({ days: 20, homes: 2, products: many }).filter((id) => id === 'tip-homes')).toEqual(['tip-homes'])
+  })
+
+  it('меню домов с одним домом — совет по привычке, когда дом обжит', () => {
+    const many = Array.from({ length: 15 }, (_, i) => product(`p${i}`))
+    expect(homeIds({ days: 13, products: many })).not.toContain('tip-homes')
+    const [tip] = dueCoachRequests(HOME_WINDOWS, home({ days: 14, products: many })).filter(({ id }) => id === 'tip-homes')
+    expect(tip.kind).toBe('tip')
   })
 
   it('порядок магазина — с восьми строк, если ещё не переставляли', () => {

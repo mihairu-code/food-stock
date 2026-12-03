@@ -2,6 +2,7 @@ import { useEffect } from 'react'
 import { useLocation } from 'react-router'
 import { DisplayNameSheet } from '@/features/display-name'
 import { HouseholdSheet } from '@/features/household-form'
+import { InstallSheet } from '@/features/install-app'
 import { InviteLinkSheet } from '@/features/invite-member'
 import { JoinHouseholdSheet } from '@/features/join-household'
 import { LeaveHomeSheet } from '@/features/leave-home'
@@ -57,6 +58,8 @@ export function SheetHost() {
       return <LeaveHomeSheet />
     case 'feedback':
       return <FeedbackSheet />
+    case 'install':
+      return <InstallSheet />
     case 'confirm':
       return (
         <ConfirmSheet
