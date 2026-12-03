@@ -22,6 +22,19 @@ export function readInviteToken(): string | null {
   return parseInviteToken(window.location.hash) ?? readStored(PENDING_INVITE_KEY)
 }
 
+/**
+ * Ссылку-приглашение открыли в уже открытой вкладке (вставили в адресную строку): меняется
+ * только якорь, страница не перезагружается, и токен при запуске уже прочитан. Возвращает отписку.
+ */
+export function onInviteLinkOpened(join: (token: string) => void): () => void {
+  const check = () => {
+    const token = parseInviteToken(window.location.hash)
+    if (token) join(token)
+  }
+  window.addEventListener('hashchange', check)
+  return () => window.removeEventListener('hashchange', check)
+}
+
 /** Без хранилища после входа через Google ссылку придётся открыть снова. */
 export function rememberInviteToken(): void {
   const token = parseInviteToken(window.location.hash)
