@@ -94,12 +94,24 @@ applyToDocument()
 export const getLang = (): Lang => lang
 export const getLangSetting = (): LangSetting => setting
 
-export function setLangSetting(next: LangSetting): void {
-  setting = next
-  lang = next === 'auto' ? deviceLang() : next
-  writeStored(STORAGE_KEY, next === 'auto' ? null : next)
+function applyLang(): void {
+  lang = setting === 'auto' ? deviceLang() : setting
   applyToDocument()
   for (const listener of listeners) listener()
+}
+
+export function setLangSetting(next: LangSetting): void {
+  setting = next
+  writeStored(STORAGE_KEY, next === 'auto' ? null : next)
+  applyLang()
+}
+
+// «Как на устройстве» идёт за системой: её язык могут сменить, пока вкладка открыта.
+if (typeof window !== 'undefined') {
+  // `?.` — в тестах window бывает заглушкой без событий.
+  window.addEventListener?.('languagechange', () => {
+    if (setting === 'auto') applyLang()
+  })
 }
 
 function subscribe(listener: () => void): () => void {
