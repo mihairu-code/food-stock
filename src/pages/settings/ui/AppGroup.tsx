@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useLayoutEffect, useRef, useState } from 'react'
 import { StockDotSamples } from '@/entities/product'
 import { InstallCard } from '@/features/install-app'
 import { LANG_NAMES, LANGS, setLangSetting, useLang, useT, type LangSetting, type MessageKey } from '@/shared/i18n'
@@ -39,6 +39,16 @@ export function AppGroup() {
   const { theme, background, accent, colorSafe, dotPlace, minimal } = useAppearance()
   // Под какое устройство показать установку; null — приложение уже установлено.
   const [install] = useState(currentInstallTarget)
+  const swatchesRef = useRef<HTMLDivElement>(null)
+
+  // Выбранный акцент может стоять за краем ленты: при открытии настроек лента встаёт так,
+  // чтобы он был посередине (у начала и конца ленты прокрутка упирается в край).
+  useLayoutEffect(() => {
+    const swatches = swatchesRef.current
+    const chosen = swatches?.querySelector<HTMLElement>('[aria-checked="true"]')
+    if (!swatches || !chosen) return
+    swatches.scrollLeft = chosen.offsetLeft + chosen.offsetWidth / 2 - swatches.clientWidth / 2
+  }, [])
 
   return (
     <SettingsGroup label={t('settings.groupApp')}>
@@ -77,10 +87,10 @@ export function AppGroup() {
           </option>
         ))}
       </SettingSelect>
-      {/* Акцентный цвет: ряд кружков, каждый — своего оттенка. */}
+      {/* Акцентный цвет: лента кружков, каждый — своего оттенка. */}
       <div className="setting-row accent-row">
         <RowText title={t('settings.accent')} titleId="accent-label" />
-        <div className="swatches" role="radiogroup" aria-labelledby="accent-label">
+        <div ref={swatchesRef} className="swatches" role="radiogroup" aria-labelledby="accent-label">
           {ACCENTS.map((option) => (
             <button
               key={option}

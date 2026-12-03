@@ -1,18 +1,45 @@
 /* Экран настроек: выбор акцента и иконки, номер версии, выход. */
 
-/* Выбор акцентного цвета: строка настроек с рядом кружков под подписью. */
+/* Выбор акцентного цвета: строка настроек с лентой кружков под подписью. */
 .setting-row.accent-row {
   flex-direction: column;
   align-items: stretch;
   gap: var(--space-3);
 }
 
+/* Кружки — лентой с прокруткой вбок: все в одну строку при любой ширине и любом шрифте.
+   Лента доходит до правого края карточки, а край гаснет — видно, что ряд продолжается.
+   Отступ вокруг — место под кольцо выбранного кружка, иначе лента его срежет; отрицательные
+   поля возвращают кружки на линию текста. */
 .swatches {
+  position: relative;
   display: flex;
   gap: var(--space-3);
+  margin: calc(-1 * var(--space-1)) calc(-1 * var(--space-3-5)) calc(-1 * var(--space-1))
+    calc(-1 * var(--space-1));
+  padding: var(--space-1);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x proximity;
+  scroll-padding-inline-start: var(--space-1);
+  scrollbar-width: none;
+  mask-image: linear-gradient(to right, #000 calc(100% - var(--space-8)), transparent);
+}
+
+.swatches::-webkit-scrollbar {
+  display: none;
+}
+
+/* Пустое место в конце ленты шириной с гаснущий край: последний кружок прокручивается из
+   тени. Отступ справа у прокручиваемого ряда Safari не учитывает, поэтому — отдельный элемент. */
+.swatches::after {
+  flex: 0 0 calc(var(--space-8) - var(--space-3));
+  content: '';
 }
 
 .swatch {
+  flex: none;
+  scroll-snap-align: start;
   width: 2.125rem;
   height: 2.125rem;
   padding: 0;
