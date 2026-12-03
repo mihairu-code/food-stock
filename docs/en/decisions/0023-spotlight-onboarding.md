@@ -53,9 +53,12 @@ The fifth option.
   an item, open Shopping, search), turn the step (the item and the plus: pressing would
   turn the plus into a minus), or nothing. Gestures — swipe and drag — are shown by the
   row's own motion.
-- **Feature tips** come after the tour, as soon as there's a reason, at most one window a
-  minute: rearranging items (7 items) and sections (3 sections), search (20 items), and
-  right after the tour, inviting the people you live with.
+- **Feature tips** come after the tour, as soon as there's a reason, no sooner than a
+  minute after the previous window and at most once every 4 hours: rearranging items
+  (7 items) and sections (3 sections), search (20 items). Right after the tour comes the
+  invitation to the people you live with; it is an offer, and the pause doesn't hold it.
+  Feature tips used to come one a minute, so a new person with a full home got four windows
+  in four minutes.
 - **Habit tips** use the same window, from the third day, at most once a day.
 - **How it's built.** A native `<dialog>` with `showModal()`, like the sheets: top layer,
   focus inside. The dimming is the cutout's shadow `0 0 0 100vmax var(--scrim)`, with a
@@ -69,7 +72,8 @@ The fifth option.
 ## Consequences
 
 - The tour step and the tips shown are kept on the device (`home-stock:tour`,
-  `home-stock:coach-seen`, `home-stock:tip-events`). There's no analytics.
+  `home-stock:coach-seen`, `home-stock:tip-events`, `home-stock:tip-last`,
+  `home-stock:feature-last`). There's no analytics.
 - A new element that needs explaining gets a `data-coach` mark. If the app can't be
   understood without it, it's a tour step; otherwise it's a tip. Either way it's an entry
   in the window registry `features/tips/model/coachRegistry.ts` (kind `tour`, `feature`,

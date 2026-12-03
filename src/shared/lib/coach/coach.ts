@@ -1,5 +1,5 @@
 import { createStore, useStore } from '../store'
-import { DAY_MS } from '../time'
+import { DAY_MS, HOUR_MS } from '../time'
 import { readStored, writeStored } from '../storage'
 
 /** Какие окна подсказок и советов уже показаны на этом устройстве. */
@@ -8,6 +8,8 @@ const SEEN_KEY = 'home-stock:coach-seen'
 const SNOOZED_KEY = 'home-stock:coach-snoozed'
 /** Когда показан последний совет. */
 const LAST_TIP_KEY = 'home-stock:tip-last'
+/** Когда показан последний совет по функции. */
+const LAST_FEATURE_KEY = 'home-stock:feature-last'
 /**
  * Окно, повод для которого был ещё до закрытия прошлого (накопились, пока приложение было
  * закрыто, или человека позвали в заполненный дом), ждёт после прошлого окна столько.
@@ -16,6 +18,11 @@ const LAST_TIP_KEY = 'home-stock:tip-last'
 export const BACKLOG_GAP_MS = 60_000
 /** Советы — не чаще раза в сутки: они про привычки, а не про кнопки, и не срочные. */
 export const TIP_GAP_MS = DAY_MS
+/**
+ * Советы по функциям — не чаще раза в 4 часа, по своим часам: у нового человека с полным домом
+ * после обучения их набирается три, и подряд раз в минуту это слишком много.
+ */
+export const FEATURE_GAP_MS = 4 * HOUR_MS
 
 /**
  * Что делает касание в вырезе: нажимает сам элемент (и окно закрывается), листает шаги
@@ -49,7 +56,7 @@ export interface CoachRequest {
   /**
    * `tip` — совет по привычке: не чаще раза в сутки. `feature` — совет по функции
    * (перестановка, поиск): не раньше чем через минуту после прошлого окна, даже если повод
-   * свежий, — после обучения они не должны сыпаться подряд. `offer` — предложение (позвать
+   * свежий, и не чаще раза в 4 часа — после обучения они не должны сыпаться подряд. `offer` — предложение (позвать
    * в дом): как подсказка, сразу, как появился повод, без паузы советов. `tour` — шаг обучения:
    * не отмечается показанным навсегда (обучение можно пройти заново), а по закрытию зовёт `onDone`.
    */
@@ -81,6 +88,7 @@ export interface CoachMemory {
   snoozed: Readonly<Record<string, number>>
   lastClosedAt: number
   lastTipAt: number
+  lastFeatureAt: number
 }
 
 /** Разбор сохранённого списка: битая или чужая запись не должна ронять приложение. */
@@ -118,7 +126,7 @@ export type CoachShowable = (request: CoachRequest) => boolean
 /**
  * Какое окно показать сейчас. Свежий повод (появился после закрытия прошлого окна) — сразу,
  * накопившийся — не раньше чем через BACKLOG_GAP_MS. Совет — не раньше чем через сутки после
- * прошлого совета. Отложенный совет ждёт своего срока. Из готовых — с меньшим номером; окно,
+ * прошлого совета, совет по функции — через 4 часа после прошлого такого же. Отложенный совет ждёт своего срока. Из готовых — с меньшим номером; окно,
  * которое сейчас не показать (элемента нет на экране), уступает следующему.
  */
 export function pickCoach(
@@ -129,6 +137,7 @@ export function pickCoach(
 ): CoachPick {
   // Советов ещё не было — первому ждать нечего.
   const tipsFrom = memory.lastTipAt > 0 ? memory.lastTipAt + TIP_GAP_MS : 0
+  const featuresFrom = memory.lastFeatureAt > 0 ? memory.lastFeatureAt + FEATURE_GAP_MS : 0
   const backlogFrom = memory.lastClosedAt + BACKLOG_GAP_MS
   let retryAt = Infinity
   const ready: CoachCandidate[] = []
@@ -138,6 +147,7 @@ export function pickCoach(
     const from = Math.max(
       memory.snoozed[id] ?? 0,
       kind === 'tip' ? tipsFrom : 0,
+      kind === 'feature' ? featuresFrom : 0,
       candidate.since > memory.lastClosedAt && kind !== 'feature' ? 0 : backlogFrom,
     )
     if (from > now) retryAt = Math.min(retryAt, from)
@@ -153,6 +163,7 @@ const seen = createStore<ReadonlySet<string>>(new Set(parseSeen(readStored(SEEN_
 const active = createStore<CoachRequest | null>(null)
 let snoozed = parseSnoozed(readStored(SNOOZED_KEY))
 let lastTipAt = Number(readStored(LAST_TIP_KEY)) || 0
+let lastFeatureAt = Number(readStored(LAST_FEATURE_KEY)) || 0
 let lastClosedAt = 0
 
 /** Экран говорит: повод для окна есть. Повторный вызов обновляет тексты, но не время повода. */
@@ -174,7 +185,7 @@ export function withdrawCoach(id: string): void {
 
 /** Выбрать окно на показ: вызывает CoachHost, когда экран спокоен. */
 export function nextCoach(now = Date.now(), showable?: CoachShowable): CoachPick {
-  return pickCoach(candidates.get(), { seen: seen.get(), snoozed, lastClosedAt, lastTipAt }, now, showable)
+  return pickCoach(candidates.get(), { seen: seen.get(), snoozed, lastClosedAt, lastTipAt, lastFeatureAt }, now, showable)
 }
 
 export function startCoach(request: CoachRequest): void {
@@ -203,6 +214,10 @@ export function finishCoach(id: string, { seen: wasSeen }: { seen: boolean }): v
   if (wasSeen && request.kind === 'tip') {
     lastTipAt = now
     writeStored(LAST_TIP_KEY, String(now))
+  }
+  if (wasSeen && request.kind === 'feature') {
+    lastFeatureAt = now
+    writeStored(LAST_FEATURE_KEY, String(now))
   }
   lastClosedAt = now
   active.set(null)

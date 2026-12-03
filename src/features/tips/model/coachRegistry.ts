@@ -203,7 +203,7 @@ export const HOME_WINDOWS: readonly CoachWindow<HomeCoachContext>[] = [
       onDone: () => completeTourStep(5),
     }),
   },
-  // Приглашение — сразу после обучения (вид `offer`); советы по функциям — не чаще окна в минуту.
+  // Приглашение — сразу после обучения (вид `offer`); советы по функциям — не чаще раза в 4 часа.
   {
     id: 'invite',
     order: 10,
