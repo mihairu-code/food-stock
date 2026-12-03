@@ -25,7 +25,7 @@ What's in it:
 - swipe for edit and delete, delete with "Undo", one name — one thing across home and
   shopping;
 - a sheet that stays above the iPhone keyboard (more in [iPhone notes](docs/en/ios-notes.md));
-- light and dark themes, six accent colors, four languages;
+- light and dark themes, ten accent colors, four languages;
 - an install guide for every device, with a choice of seven app icons before installing; old versions keep working against the same
   database while a new one rolls out.
 
