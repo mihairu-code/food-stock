@@ -1,4 +1,5 @@
 import { useEffect, useEffectEvent, type RefObject } from 'react'
+import { isDragActive } from '@/shared/lib/drag/dragState'
 
 /** Палец сдвинулся больше этого — это уже свайп или прокрутка, а не нажатие. */
 const MOVE_PX = 10
@@ -6,7 +7,9 @@ const MOVE_PX = 10
 /**
  * Пока меню открыто, закрывает его, когда человек занят остальным экраном: прокрутил
  * страницу, повёл пальцем или колесом мыши мимо меню. Нажатие мимо меню ловит подложка,
- * Escape закрывает и возвращает фокус на аватарку (`onEscape`).
+ * Escape закрывает и возвращает фокус на аватарку (`onEscape`). Пока дом в руке, меню
+ * не закрывается ничем: Escape тогда отменяет перетаскивание. Пока человек пишет в поле
+ * меню, его не закрывает и прокрутка — её делает сам браузер, показывая клавиатуру.
  */
 export function useCloseOnOutside(
   open: boolean,
@@ -27,8 +30,11 @@ export function useCloseOnOutside(
       !(target instanceof Element && target.closest('.home-menu-backdrop'))
     let start: { x: number; y: number } | null = null
 
+    const busy = () => isDragActive()
+    const typingInside = () => inside(document.activeElement)
+
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') escape()
+      if (event.key === 'Escape' && !busy()) escape()
     }
     const onTouchStart = (event: TouchEvent) => {
       const touch = event.touches[0]
@@ -36,15 +42,17 @@ export function useCloseOnOutside(
     }
     const onTouchMove = (event: TouchEvent) => {
       const touch = event.touches[0]
-      if (!start || !touch) return
+      if (!start || !touch || busy()) return
       if (Math.abs(touch.clientX - start.x) > MOVE_PX || Math.abs(touch.clientY - start.y) > MOVE_PX) {
         closeMenu()
       }
     }
     const onWheel = (event: WheelEvent) => {
-      if (!inside(event.target)) closeMenu()
+      if (!inside(event.target) && !busy()) closeMenu()
     }
-    const onScroll = () => closeMenu()
+    const onScroll = () => {
+      if (!busy() && !typingInside()) closeMenu()
+    }
 
     document.addEventListener('keydown', onKey)
     document.addEventListener('touchstart', onTouchStart, { passive: true })
