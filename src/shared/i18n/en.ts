@@ -27,7 +27,7 @@ export const en: Messages = {
   'coach.swipe': 'Pull an item a little to the left to see “Edit” and “Delete”. Swipe it all the way and it is deleted at once.',
   'coach.hoverActions': 'Hover over an item — a pencil and a cross appear on the right: edit and delete.',
   'coach.drag': 'Press and hold a row, then drag it — up, down or into another section.',
-  'coach.dragSections': 'Sections can be rearranged too: press and hold a section header, then drag it.',
+  'coach.dragSections': 'Sections can be rearranged too: press and hold a section header, then drag it. A short tap on the header collapses the section.',
   'coach.buy': 'Bought it? Tap the tick and the item goes back home.',
   'coach.shoppingTab': 'Everything that ran out or needs buying ends up here. Open Shopping.',
   'coach.shoppingAdd': 'Need something one-off? Add it right here: after buying, you decide whether it goes home.',

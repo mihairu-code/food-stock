@@ -27,7 +27,7 @@ export const vi: Messages = {
   'coach.swipe': 'Kéo nhẹ món sang trái để hiện “Sửa” và “Xóa”. Vuốt hết cỡ thì món bị xóa ngay.',
   'coach.hoverActions': 'Di chuột lên món — bên phải hiện bút chì và dấu X: sửa và xoá.',
   'coach.drag': 'Nhấn giữ một dòng rồi kéo — lên, xuống hoặc sang khu vực khác.',
-  'coach.dragSections': 'Khu vực cũng sắp xếp được: nhấn giữ tiêu đề khu vực rồi kéo.',
+  'coach.dragSections': 'Khu vực cũng sắp xếp được: nhấn giữ tiêu đề khu vực rồi kéo. Chạm nhanh vào tiêu đề để thu gọn khu vực.',
   'coach.buy': 'Đã mua? Chạm dấu tích để món quay về nhà.',
   'coach.shoppingTab': 'Mọi thứ đã hết hoặc cần mua sẽ vào đây. Hãy mở “Mua sắm”.',
   'coach.shoppingAdd': 'Cần mua thứ dùng một lần? Thêm ngay tại đây: mua xong bạn chọn có đưa vào nhà hay không.',
