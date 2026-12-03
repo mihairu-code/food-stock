@@ -54,11 +54,17 @@ export function useProductActions(): ProductActions {
         openSheet({ type: 'edit-product', product })
       },
       deleteProduct(product) {
-        if (looksOneOff(product.created_at, Date.now())) noteOneOffDeleted()
+        const oneOff = looksOneOff(product.created_at, Date.now())
         removeWithUndo({
           id: product.id,
           kind: 'product',
-          commit: () => deleteProductById(product.id),
+          // Повод для совета про разовую покупку — удаление, которое состоялось: после
+          // «Вернуть» сюда не доходит. Отмечаем до запроса: при сворачивании приложения
+          // ответа можно и не дождаться.
+          commit: () => {
+            if (oneOff) noteOneOffDeleted()
+            return deleteProductById(product.id)
+          },
           message: 'toast.deleted',
           params: { name: product.name },
         })
