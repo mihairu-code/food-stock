@@ -1,8 +1,9 @@
-import { useState } from 'react'
+import { useLayoutEffect, useState } from 'react'
 import { Outlet, useLocation } from 'react-router'
-import { homeScrollToRemember } from '@/features/home-search'
+import { closeHomeSearch, homeScrollToRemember } from '@/features/home-search'
 import { HomePage } from '@/pages/home'
 import { ShoppingPage } from '@/pages/shopping'
+import { useHouseholdId } from '@/shared/session'
 import { CoachHost } from '@/shared/ui'
 import { Header } from '@/widgets/header'
 import { TabBar } from '@/widgets/tab-bar'
@@ -31,7 +32,11 @@ export function AppLayout() {
   const [visitedTabs, setVisitedTabs] = useState<ReadonlySet<string>>(() => new Set([pathname]))
   if (isKeptTab && !visitedTabs.has(pathname)) setVisitedTabs(new Set(visitedTabs).add(pathname))
 
-  useTabScrollMemory(pathname, KEPT_PATHS, scrollToRemember)
+  // Другой дом — другие списки: поиск по прежнему закрывается до отрисовки, а вкладки
+  // открываются сверху (прокрутку поиск не трогает — её сбрасывает память вкладок).
+  const householdId = useHouseholdId()
+  useLayoutEffect(() => closeHomeSearch({ leavingHome: true }), [householdId])
+  useTabScrollMemory(pathname, KEPT_PATHS, scrollToRemember, householdId)
 
   return (
     <div className="app">

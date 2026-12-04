@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.10.2 — 2026-12-05
+
+- Switching homes resets what belonged to the previous one: the open sheet closes, the search
+  closes, the remembered tab positions are forgotten and the screen opens at the top
+  (`scope` in `useTabScrollMemory`, `scrollPageTo` in `scrollLock`).
+- Page freezes nest; `AuthGate` applies only the latest user lookup; the keyboard re-measure
+  timer runs only with a touch screen; `useCoachPlacement` uses `useEffectEvent`.
+
 ## 1.10.1 — 2026-12-04
 
 - "No homes yet" screen: a person with no own homes who left, or was removed from, their only

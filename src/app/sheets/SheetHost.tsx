@@ -12,6 +12,7 @@ import { SectionManagerSheet, SectionSheet } from '@/features/section-form'
 import { FeedbackSheet } from '@/features/send-feedback'
 import { ShoppingItemSheet } from '@/features/shopping-item-form'
 import { lockPageScroll } from '@/shared/lib/scrollLock'
+import { useHouseholdId } from '@/shared/session'
 import { closeSheet, ConfirmSheet, useActiveSheet } from '@/shared/ui'
 
 /**
@@ -21,9 +22,11 @@ import { closeSheet, ConfirmSheet, useActiveSheet } from '@/shared/ui'
 export function SheetHost() {
   const sheet = useActiveSheet()
   const { pathname } = useLocation()
+  const householdId = useHouseholdId()
 
-  // Переход на другой экран (и выход из приложения) закрывает открытую шторку.
-  useEffect(() => closeSheet, [pathname])
+  // Переход на другой экран, смена дома (и выход из приложения) закрывают открытую
+  // шторку: форма открыта для прежнего дома, а сохранила бы уже в новый.
+  useEffect(() => closeSheet, [pathname, householdId])
 
   // Пока открыта любая шторка, страница под ней стоит на месте.
   const isOpen = sheet !== null

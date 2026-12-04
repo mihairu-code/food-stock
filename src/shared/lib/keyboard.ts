@@ -125,6 +125,10 @@ export function trackKeyboard(): void {
   probe.style.cssText = 'position:fixed;inset:0;visibility:hidden;pointer-events:none'
   document.body.append(probe)
 
+  // Экранная клавиатура бывает только там, где есть сенсорный экран (и у ноутбука-трансформера).
+  // Без него перемерять по таймеру нечего: хватает событий resize и scroll.
+  const touchScreen = window.matchMedia('(any-pointer: coarse)')
+
   let applied = ''
   let settleUntil = 0
   let timer = 0
@@ -162,7 +166,7 @@ export function trackKeyboard(): void {
   /** Перемеряет, пока человек печатает и ещё немного после: клавиатура и экран двигаются. */
   function watch() {
     update()
-    if (timer) return
+    if (timer || !touchScreen.matches) return
     timer = window.setInterval(() => {
       update()
       if (!opensKeyboard(document.activeElement) && performance.now() >= settleUntil) {
