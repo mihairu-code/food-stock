@@ -34,3 +34,16 @@ export function lockPageScroll(): () => void {
   }
 }
 
+/**
+ * Ставит страницу на место. Пока она заморожена, прокрутка не сработает, а разморозка
+ * вернула бы прежнее место. Поэтому новое место запоминается, и при разморозке страница
+ * встанет туда (так шторка, закрытая сменой дома, не возвращает список прежнего дома).
+ */
+export function scrollPageTo(top: number): void {
+  if (locks === 0) {
+    window.scrollTo(0, top)
+    return
+  }
+  lockedTop = top
+  document.body.style.top = `${-top}px`
+}

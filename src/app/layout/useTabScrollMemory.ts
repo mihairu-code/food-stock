@@ -1,4 +1,5 @@
 import { useLayoutEffect, useState } from 'react'
+import { scrollPageTo } from '@/shared/lib/scrollLock'
 
 /**
  * Своя прокрутка у каждой вкладки, которая остаётся в памяти: вернулся на «Дом» — он
@@ -11,22 +12,31 @@ import { useLayoutEffect, useState } from 'react'
  *
  * `scrollOf` — что запомнить за экран вместо текущей прокрутки (у «Дома» с открытым
  * поиском — место до поиска: поиск закроется, и вернуться надо к полному списку).
+ *
+ * `scope` — чьё содержимое на вкладках (открытый дом). Сменился — списки другие, места от
+ * прежних ни к чему: все забываются, и экран открывается сверху.
  */
 export function useTabScrollMemory(
   pathname: string,
   keptPaths: readonly string[],
-  scrollOf: (path: string) => number = () => window.scrollY,
+  scrollOf: (path: string) => number,
+  scope: string,
 ): void {
   const [positions] = useState(() => new Map<string, number>())
   const [shownPath, setShownPath] = useState(pathname)
+  const [shownScope, setShownScope] = useState(scope)
 
-  if (shownPath !== pathname) {
+  if (shownScope !== scope) {
+    positions.clear()
+    setShownScope(scope)
+  } else if (shownPath !== pathname) {
     positions.set(shownPath, scrollOf(shownPath))
-    setShownPath(pathname)
   }
+  if (shownPath !== pathname) setShownPath(pathname)
 
   // До отрисовки: экран сразу появляется на своём месте, без кадра в чужой прокрутке.
   useLayoutEffect(() => {
-    window.scrollTo(0, keptPaths.includes(pathname) ? (positions.get(pathname) ?? 0) : 0)
-  }, [pathname, keptPaths, positions])
+    // Через scrollPageTo: под открытой шторкой страница заморожена, и место достанется разморозке.
+    scrollPageTo(keptPaths.includes(pathname) ? (positions.get(pathname) ?? 0) : 0)
+  }, [pathname, scope, keptPaths, positions])
 }

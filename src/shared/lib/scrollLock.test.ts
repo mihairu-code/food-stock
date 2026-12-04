@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { lockPageScroll } from './scrollLock'
+import { lockPageScroll, scrollPageTo } from './scrollLock'
 
 const style: Record<string, string> = {}
 const scrollTo = vi.fn()
@@ -50,4 +50,19 @@ describe('lockPageScroll', () => {
     expect(style.position).toBe('')
   })
 
+  it('место, заданное во время заморозки, достаётся разморозке', () => {
+    page.scrollY = 400
+    const unlock = lockPageScroll()
+    scrollPageTo(0)
+    expect(style.top).toBe('0px')
+    expect(scrollTo).not.toHaveBeenCalled()
+
+    unlock()
+    expect(scrollTo).toHaveBeenCalledWith(0, 0)
+  })
+
+  it('без заморозки просто прокручивает', () => {
+    scrollPageTo(120)
+    expect(scrollTo).toHaveBeenCalledWith(0, 120)
+  })
 })
