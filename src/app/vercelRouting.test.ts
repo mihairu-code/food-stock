@@ -31,4 +31,17 @@ describe('адреса на Vercel', () => {
     expect(matches(app.source, '/assets/index-CZv7baNh.js')).toBe(false)
   })
 
+  it('файлы из /assets/ кешируются навсегда: в имени хеш, содержимое не меняется', () => {
+    // Vercel применяет все подходящие правила заголовков; Cache-Control задан только в одном.
+    const cache = config.headers
+      .filter((rule) => matches(rule.source, '/assets/index-CZv7baNh.js'))
+      .flatMap((rule) => rule.headers)
+      .filter((entry) => entry.key === 'Cache-Control')
+      .map((entry) => entry.value)
+    expect(cache).toEqual(['public, max-age=31536000, immutable'])
+    // На остальные адреса (index.html) вечный кеш не попадает: иначе обновление не дошло бы.
+    expect(config.headers.some((rule) => matches(rule.source, '/') && rule.headers.some((h) => h.key === 'Cache-Control'))).toBe(false)
+    // Заголовки безопасности по-прежнему на всех адресах, и на /assets/ тоже.
+    expect(matches(config.headers[0].source, '/assets/index-CZv7baNh.js')).toBe(true)
+  })
 })
