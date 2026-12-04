@@ -34,6 +34,6 @@ describe('страница «Данные и приватность»', () => {
       rewrites: { source: string; destination: string }[]
     }
     expect(rewrites[0]).toEqual({ source: '/privacy', destination: '/privacy.html' })
-    expect(rewrites.at(-1)).toEqual({ source: '/(.*)', destination: '/index.html' })
+    expect(rewrites.at(-1)).toEqual({ source: '/((?!assets/).*)', destination: '/index.html' })
   })
 })
