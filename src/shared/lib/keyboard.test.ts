@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { anchorMiss, nextCorrection, sheetPlacement } from './keyboard'
+import { anchorMiss, nextCorrection, overlayReading, sheetPlacement } from './keyboard'
 
 /*
  * Где стоит шторка при разных состояниях экрана. Числа — с iPhone 14 Pro Max:
@@ -105,5 +105,24 @@ describe('промах элемента, прижатого к клавиату�
     const tab = { layout: 932, height: 456, offsetTop: 0 }
     expect(anchorMiss(456, 0, tab)).toBe(0)
     expect(anchorMiss(932, 0, tab)).toBe(476)
+  })
+})
+
+/*
+ * Клавиатура поверх страницы (VirtualKeyboard API на Android): экран не сдвигается,
+ * браузер сообщает только высоту клавиатуры. Пример: экран 915, клавиатура 336.
+ */
+describe('клавиатура поверх страницы', () => {
+  it('шторка поднята ровно на высоту клавиатуры', () => {
+    expect(sheetPlacement(overlayReading(915, 336))).toEqual({ inset: 336, visible: 579, keyboard: true })
+  })
+
+  it('клавиатуры нет — шторка у низа экрана', () => {
+    expect(sheetPlacement(overlayReading(915, 0))).toEqual({ inset: 0, visible: 915, keyboard: false })
+  })
+
+  it('высота клавиатуры за пределами экрана не уводит шторку за край', () => {
+    expect(overlayReading(915, 2000)).toEqual({ layout: 915, height: 0, offsetTop: 0 })
+    expect(overlayReading(915, -5)).toEqual({ layout: 915, height: 915, offsetTop: 0 })
   })
 })

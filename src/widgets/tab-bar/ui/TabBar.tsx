@@ -41,6 +41,9 @@ export function TabBar() {
       data-search-open={searchOpen}
       // Пока открыт поиск, ряд стоит на клавиатуре; keyboard.ts проверяет, не промахнулся ли он.
       data-keyboard-anchor={searchOpen ? '' : undefined}
+      // Поле поиска встаёт над клавиатурой само: на Android она ложится поверх, экран не едет.
+      // Всегда, а не только с открытым поиском: фокус ставится раньше, чем ряд перерисуется.
+      data-keyboard-overlay=""
       // Окно подсказки не ставит пузырь на панель вкладок.
       data-coach-floor=""
     >
