@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from 'react'
+import { useEffectEvent, useLayoutEffect, useState, type RefObject } from 'react'
 import { placeCoach, SPOT_PAD, type CoachPlacement } from '@/shared/lib/coach/placeCoach'
 
 export interface CoachLayout extends CoachPlacement {
@@ -25,10 +25,7 @@ export function useCoachPlacement(
   onLost: () => void,
 ): CoachLayout | null {
   const [layout, setLayout] = useState<CoachLayout | null>(null)
-  const lost = useRef(onLost)
-  useEffect(() => {
-    lost.current = onLost
-  })
+  const lost = useEffectEvent(onLost)
 
   useLayoutEffect(() => {
     const card = bubble.current
@@ -51,7 +48,7 @@ export function useCoachPlacement(
     function measure() {
       if (!target || !card || !box) return
       if (!target.isConnected) {
-        lost.current()
+        lost()
         return
       }
       measuredAt = position()
@@ -76,7 +73,7 @@ export function useCoachPlacement(
     resize.observe(target)
     resize.observe(card)
     const removal = new MutationObserver(() => {
-      if (!target.isConnected) lost.current()
+      if (!target.isConnected) lost()
     })
     removal.observe(document.body, { childList: true, subtree: true })
     window.addEventListener('resize', measure)
