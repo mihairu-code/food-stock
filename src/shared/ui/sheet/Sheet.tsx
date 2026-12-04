@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, type ReactNode } from 'react'
 import { closeSheet } from './sheetStore'
+import { useFocusFieldOnTap } from './useFocusFieldOnTap'
 import { useSheetDismiss } from './useSheetDismiss'
 
 /** Поле, в котором печатают: фокус в нём открывает клавиатуру. */
@@ -23,6 +24,7 @@ export function Sheet({ title, description, children }: SheetProps) {
   // Нажатие началось на затемнении, а не на самой шторке.
   const pressedBackdrop = useRef(false)
   useSheetDismiss(ref)
+  useFocusFieldOnTap(ref)
 
   useEffect(() => {
     const dialog = ref.current
