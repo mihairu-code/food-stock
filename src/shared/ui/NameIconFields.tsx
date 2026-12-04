@@ -18,6 +18,8 @@ interface NameIconFieldsProps {
   /** Ошибка в названии (например, такое уже есть) и ссылка на поле из useFieldError — см. TextField. */
   nameError?: string | null
   nameInput?: Ref<HTMLInputElement>
+  /** Фокус в названии сразу — в шторке да; на экране, где поле не единственное, нет. */
+  autoFocus?: boolean
 }
 
 /**
@@ -36,7 +38,7 @@ export function NameIconFields({ nameInput, ...props }: NameIconFieldsProps) {
         onChange={props.onNameChange}
         maxLength={props.maxLength}
         enterKeyHint={props.enterKeyHint ?? 'done'}
-        autoFocus
+        autoFocus={props.autoFocus ?? true}
         error={props.nameError}
         ref={nameInput}
       />

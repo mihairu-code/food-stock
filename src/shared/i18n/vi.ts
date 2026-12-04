@@ -355,6 +355,11 @@ export const vi: Messages = {
     'Dữ liệu được lưu vào tài khoản: không mất khi đổi điện thoại và giống nhau trong trình duyệt lẫn ứng dụng trên Màn hình chính.',
   'welcome.anon': 'Tiếp tục không cần tài khoản',
   'welcome.later': 'Bạn có thể đăng nhập sau, trong phần cài đặt.',
+  'noHomes.title': 'Chưa có nhà nào',
+  'noHomes.lead': 'Tạo nhà của bạn hoặc tham gia nhà khác bằng liên kết mời.',
+  'noHomes.create': 'Tạo nhà',
+  'noHomes.or': 'hoặc',
+  'noHomes.invited': 'Bạn có lời mời?',
   'install.title': 'Trình duyệt hay ứng dụng',
   'install.chooseIcon': 'Hãy chọn biểu tượng trước: sau khi cài đặt sẽ không đổi được',
   'install.leadIos':
@@ -450,6 +455,8 @@ export const vi: Messages = {
   'confirm.coachResetText': 'Bạn có chắc không? Các cửa sổ hướng dẫn sẽ hiện lại từ bước đầu tiên.',
   'confirm.leaveTitle': 'Rời khỏi “{home}”?',
   'confirm.leaveText': 'Bạn sẽ mất quyền vào nhà này và các món đồ trong đó. Muốn quay lại, bạn cần một liên kết mời mới từ thành viên.',
+  'confirm.leaveLastText':
+    'Bạn sẽ mất quyền vào nhà này và các món đồ trong đó. Muốn quay lại, bạn cần một liên kết mời mới từ thành viên. Đây là nhà duy nhất của bạn — sau đó bạn có thể tạo nhà riêng hoặc tham gia nhà khác bằng liên kết.',
   'confirm.leave': 'Rời khỏi',
   'confirm.deleteHomeTitle': 'Xóa “{home}”?',
   'confirm.deleteHomeText': 'Các khu vực, món và danh sách mua sắm sẽ bị xóa. Không thể hoàn tác. Tiếp theo sẽ mở “{next}”.',

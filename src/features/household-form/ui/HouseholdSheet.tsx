@@ -4,9 +4,7 @@ import { useT } from '@/shared/i18n'
 import { firstName, savedName } from '@/shared/lib/userName'
 import { useSession } from '@/shared/session'
 import { closeSheet, FormSheet, NameIconFields } from '@/shared/ui'
-
-/** Быстрый выбор аватарки дома; остальные иконки — в панели. */
-const HOME_EMOJIS = ['🏠', '🏡', '🏢', '🏰', '⛺']
+import { HOME_EMOJIS } from '../lib/homeEmojis'
 
 /**
  * Название и аватарка дома. Меняет их владелец; с `create` — те же поля для нового своего

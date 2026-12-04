@@ -1,6 +1,14 @@
 import { useQuery } from '@tanstack/react-query'
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
-import { leftHouseholdSelf, preferredHousehold, rememberHousehold } from '@/entities/household'
+import {
+  clearLastHomeLeft,
+  leftHouseholdSelf,
+  markLastHomeLeft,
+  preferredHousehold,
+  rememberHousehold,
+  useLastHomeLeft,
+} from '@/entities/household'
+import { NoHomesPage } from '@/pages/no-homes'
 import { membershipsQuery, prefetchHome, type User } from '@/shared/api'
 import { useT } from '@/shared/i18n'
 import { notify } from '@/shared/lib/toast'
@@ -40,9 +48,13 @@ export function HouseholdGate({ user, children }: { user: User; children: ReactN
     if (!list) return
     if (memberships.dataUpdatedAt > 0) {
       const removed = removedHome(shownHome.current, list, leftHouseholdSelf)
-      // Дальше, как и раньше, — первый из оставшихся домов (session ниже), а если домов
-      // нет, новый пустой создаст useHomeBootstrap.
+      // Дальше, как и раньше, — первый из оставшихся домов (session ниже). Если домов не
+      // осталось, useHomeBootstrap покажет экран «Домов пока нет»: отметка ставится здесь,
+      // в эффекте до него.
       if (removed) notify('toast.removedFromHome', { name: removed.name })
+      if (removed && list.length === 0) markLastHomeLeft()
+      // Дом снова есть — вопрос «создать или вступить» больше не нужен.
+      if (list.length > 0) clearLastHomeLeft()
     }
     // Открыт выбранный на устройстве дом, а если его нет — первый из списка. Первый из
     // снимка прошлого запуска не в счёт: его человек мог и не видеть (например, после
@@ -60,7 +72,9 @@ export function HouseholdGate({ user, children }: { user: User; children: ReactN
   useRealtimeSync(householdIds)
   useProfileSync(user, memberships.data, displayName)
   useVisitMark(user.id)
+  const lastHomeLeft = useLastHomeLeft()
   const bootstrap = useHomeBootstrap({
+    lastHomeLeft,
     // Время 0 — данные из снимка прошлого запуска; решать по ним, что дома нет, нельзя.
     ready: memberships.isSuccess && memberships.dataUpdatedAt > 0,
     hasHome: (memberships.data?.length ?? 0) > 0,
@@ -75,7 +89,7 @@ export function HouseholdGate({ user, children }: { user: User; children: ReactN
     return { user, household: current.household, role: current.role, memberships: list, selectHousehold }
   }, [memberships.data, preferred, user, selectHousehold])
 
-  // Выбор дома доступен и тем экранам, где открытого дома нет.
+  // Выбрать дом можно и без открытого дома — с экрана «Домов пока нет».
   let screen: ReactNode
   if (memberships.isPending) screen = <StatusNote fullscreen loading />
   else if (memberships.isLoadingError) screen = <StatusNote fullscreen>{t('load.reloadError')}</StatusNote>
@@ -93,6 +107,7 @@ export function HouseholdGate({ user, children }: { user: User; children: ReactN
     )
   } else if (bootstrap.joining) screen = <StatusNote fullscreen loading>{t('join.working')}</StatusNote>
   else if (session) screen = <SessionContext.Provider value={session}>{children}</SessionContext.Provider>
+  else if (bootstrap.askForHome) screen = <NoHomesPage displayName={displayName} />
   else screen = <StatusNote fullscreen loading>{t('home.preparing')}</StatusNote>
 
   return <SelectHouseholdContext.Provider value={selectHousehold}>{screen}</SelectHouseholdContext.Provider>

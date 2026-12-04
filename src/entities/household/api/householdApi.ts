@@ -2,6 +2,7 @@ import { useMutation } from '@tanstack/react-query'
 import { backend, qk, queryClient, useAction, type Household, type HouseholdPatch, type Membership } from '@/shared/api'
 import { notify } from '@/shared/lib/toast'
 import { useHouseholdId, useSelectHousehold, useSession } from '@/shared/session'
+import { clearLastHomeLeft, markLastHomeLeft } from '../lib/lastHomeLeft'
 import { markLeftHousehold, unmarkLeftHousehold } from '../lib/leftHouseholds'
 import { placeMemberships } from '../lib/placeMemberships'
 
@@ -49,12 +50,21 @@ interface LeaveRequest {
  * станет тот, кто в доме дольше всех (решение 0027).
  */
 export function useLeaveHousehold() {
-  const { household: current } = useSession()
+  const { household: current, memberships } = useSession()
   const gone = useGoneFromHousehold()
   return useAction(
     async ({ home = current, heirId }: LeaveRequest) => {
-      const { name } = await gone(home, () => backend.leaveHousehold(home.id, heirId))
-      notify('toast.leftHome', { name })
+      // Уходит из единственного дома — дальше вопрос «создать свой или вступить», а не пустой
+      // дом. Отметка — до запроса: список домов может опустеть по Realtime раньше ответа.
+      const onlyHome = memberships.every(({ household }) => household.id === home.id)
+      if (onlyHome) markLastHomeLeft()
+      try {
+        const { name } = await gone(home, () => backend.leaveHousehold(home.id, heirId))
+        notify('toast.leftHome', { name })
+      } catch (error) {
+        if (onlyHome) clearLastHomeLeft()
+        throw error
+      }
     },
     { refresh: qk.memberships },
   )

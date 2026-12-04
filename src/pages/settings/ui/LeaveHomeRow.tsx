@@ -10,7 +10,7 @@ import { openSheet, SettingRow } from '@/shared/ui'
  */
 export function LeaveHomeRow() {
   const t = useT()
-  const { household, role } = useSession()
+  const { household, role, memberships } = useSession()
   const members = useMembers().data ?? []
   const leave = useLeaveHousehold()
 
@@ -24,7 +24,8 @@ export function LeaveHomeRow() {
     openSheet({
       type: 'confirm',
       title: t('confirm.leaveTitle', { home: household.name }),
-      description: t('confirm.leaveText'),
+      // Дом единственный — после выхода экран «Домов пока нет» (дополнение к 0027).
+      description: t(memberships.length === 1 ? 'confirm.leaveLastText' : 'confirm.leaveText'),
       confirmLabel: t('confirm.leave'),
       onConfirm: () => leave.mutate({}),
     })
