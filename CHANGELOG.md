@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.10.3 — 2026-12-05
+
+- `vercel.json`: the rewrite to `index.html` skips `/assets/`, so a file missing after a deploy
+  gets 404 instead of the app page (the "style with MIME type text/html" console error).
+- Files under `/assets/` are cached for a year (`immutable`); `index.html` is unchanged.
+
 ## 1.10.2 — 2026-12-05
 
 - Switching homes resets what belonged to the previous one: the open sheet closes, the search
