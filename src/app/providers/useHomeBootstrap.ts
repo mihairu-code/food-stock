@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { isLastHomeLeft } from '@/entities/household'
 import { clearInviteToken, onInviteLinkOpened, readInviteToken } from '@/entities/invite'
 import { backend, limitMessage, queryClient } from '@/shared/api'
 import { translate } from '@/shared/i18n'
@@ -13,13 +14,17 @@ interface BootstrapInput {
   displayName: string
   /** Дом, в который человек вступил или который для него создан. */
   onHome: (householdId: string) => void
+  /** Домов не осталось не по решению владельца: не создавать пустой, а спросить. */
+  lastHomeLeft: boolean
 }
 
 /**
  * Первые шаги в приложении: при запуске по ссылке-приглашению вступаем в чужой дом;
- * если домов у пользователя нет вовсе — создаём ему первый.
+ * если домов у пользователя нет вовсе — создаём ему первый. Исключение — человек ушёл
+ * из единственного дома или его оттуда убрали (`lastHomeLeft`): тогда дом не создаётся,
+ * `askForHome` — и HouseholdGate показывает экран «Домов пока нет».
  */
-export function useHomeBootstrap({ ready, hasHome, displayName, onHome }: BootstrapInput) {
+export function useHomeBootstrap({ ready, hasHome, displayName, onHome, lastHomeLeft }: BootstrapInput) {
   const [inviteToken, setInviteToken] = useState(() =>
     backend.mode === 'supabase' ? readInviteToken() : null,
   )
@@ -62,14 +67,16 @@ export function useHomeBootstrap({ ready, hasHome, displayName, onHome }: Bootst
 
     if (inviteToken) {
       void runBootstrapStep('joining', () => backend.joinHousehold(inviteToken, displayName))
-    } else if (!hasHome && status === 'idle') {
+    } else if (!hasHome && status === 'idle' && !isLastHomeLeft()) {
       void runBootstrapStep('creating', () => backend.createHousehold(translate('home.defaultName'), displayName))
     }
-  }, [ready, hasHome, inviteToken, status, displayName, onHome])
+  }, [ready, hasHome, inviteToken, status, displayName, onHome, lastHomeLeft])
 
   return {
     status,
     joining: inviteToken !== null || status === 'joining',
+    /** Показать экран «Домов пока нет» вместо нового пустого дома. */
+    askForHome: ready && !hasHome && lastHomeLeft && status === 'idle',
     /** После ошибки: попробовать снова или продолжить без вступления. */
     reset: () => setStatus('idle'),
   }

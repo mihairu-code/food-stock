@@ -363,6 +363,11 @@ export const en: Messages = {
     'Your data is saved to the account: it survives a change of phone and is the same in the browser and in the Home Screen app.',
   'welcome.anon': 'Continue without an account',
   'welcome.later': 'You can sign in later, in Settings.',
+  'noHomes.title': 'No homes yet',
+  'noHomes.lead': 'Create your own home or join someone else’s with an invitation link.',
+  'noHomes.create': 'Create home',
+  'noHomes.or': 'or',
+  'noHomes.invited': 'Have an invitation?',
   'install.title': 'Browser or app',
   'install.chooseIcon': 'Choose an icon first: it can’t be changed after installing',
   'install.leadIos':
@@ -456,6 +461,8 @@ export const en: Messages = {
   'confirm.coachResetText': 'Are you sure? The getting started windows will show again from the first step.',
   'confirm.leaveTitle': 'Leave “{home}”?',
   'confirm.leaveText': 'You’ll lose access to this home and its items. To come back, you’ll need a new invite link from a member.',
+  'confirm.leaveLastText':
+    'You’ll lose access to this home and its items. To come back, you’ll need a new invite link from a member. This is your only home — next you can create your own or join another one with a link.',
   'confirm.leave': 'Leave',
   'confirm.deleteHomeTitle': 'Delete “{home}”?',
   'confirm.deleteHomeText': 'Sections, items and shopping will be deleted. This can’t be undone. “{next}” opens next.',

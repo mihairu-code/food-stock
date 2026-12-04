@@ -124,3 +124,23 @@ own-homes limit "+" led to a dead-end toast. The owner picked a separate button 
 
 Rollout order: migration 0023 first, then the app — the homes list is sorted by the new
 column.
+
+## Addendum (v1.10.1, December 2026): when no homes are left
+
+An owner still doesn't delete their last own home but clears it; to leave entirely there's
+"Delete account". But a person with no own homes can end up with none: they left their only
+home of someone else's, were removed from it, or it was deleted for everyone. The app used to
+quietly create an empty "Our home" for them.
+
+- Now there's a "No homes yet" screen instead: one card, without the house on top. First a new
+  home (name "Our home", avatar, "Create home"), then, after "or", "Have an invitation?" and a
+  link field. Joining is the same `useJoinByLink` as in the menu and Settings, with the same
+  errors and limit.
+- A device marker, `home-stock:last-home-left`, tells this case from the first launch. Leaving
+  the only home sets it (before the request, since Realtime may empty the homes list before the
+  response), and so does the last home disappearing from the list (together with the "“…” is
+  no longer in your list" toast). It's cleared as soon as there's a home again, and on signing
+  out or deleting the account.
+- The "Leave home" confirmation for the only home adds: "This is your only home — next you can
+  create your own or join another one with a link."
+- The first launch and an owner's "Clear home" are unchanged: a new home is created by itself.

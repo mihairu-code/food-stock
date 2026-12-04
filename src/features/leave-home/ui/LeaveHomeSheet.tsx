@@ -13,7 +13,7 @@ import { closeSheet, FormSheet } from '@/shared/ui'
  */
 export function LeaveHomeSheet({ home }: { home?: Household }) {
   const t = useT()
-  const { user, household: current } = useSession()
+  const { user, household: current, memberships } = useSession()
   const household = home ?? current
   const members = useMembers(household.id).data ?? []
   const leave = useLeaveHousehold()
@@ -25,7 +25,7 @@ export function LeaveHomeSheet({ home }: { home?: Household }) {
   return (
     <FormSheet
       title={t('confirm.leaveTitle', { home: household.name })}
-      description={t('confirm.leaveText')}
+      description={t(memberships.length === 1 ? 'confirm.leaveLastText' : 'confirm.leaveText')}
       submitLabel={t('confirm.leave')}
       danger
       disabled={!heir || leave.isPending}

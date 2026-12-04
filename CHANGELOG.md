@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.10.1 — 2026-12-04
+
+- "No homes yet" screen: a person with no own homes who left, or was removed from, their only
+  home gets one card — create a home ("Our home") or join with a link — instead of a quietly
+  created empty home. The `home-stock:last-home-left` marker tells this from the first launch;
+  an owner's "Clear home" is unchanged.
+- The "Leave home" confirmation for the only home says what happens next.
+- `useSelectHousehold` lets `useCreateHousehold` and `useJoinByLink` work without an open home.
+
 ## 1.10.0 — 2026-12-04
 
 - Homes menu: a link button left of "+" stretches into a "Join with a link" field (the

@@ -1,4 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
+import { clearLastHomeLeft } from '@/entities/household'
 import { backend, qk, useAction } from '@/shared/api'
 import { saveMergeTicket } from '@/shared/lib/mergeTicket'
 import { forgetPersonOnDevice } from '@/shared/lib/personOnDevice'
@@ -34,6 +35,8 @@ export function useSignOut() {
   return useAction(async () => {
     await backend.signOut()
     forgetPersonOnDevice()
+    // Ключ стёрт выше, а отметку в памяти снимаем сами: следующему человеку — обычный первый дом.
+    clearLastHomeLeft()
   })
 }
 
@@ -43,6 +46,7 @@ export function useDeleteAccount() {
     async () => {
       await backend.deleteMyAccount()
       forgetPersonOnDevice()
+      clearLastHomeLeft()
     },
     { done: 'toast.accountDeleted' },
   )

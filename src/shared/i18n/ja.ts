@@ -355,6 +355,11 @@ export const ja: Messages = {
     'データはアカウントに保存されます。機種変更しても消えず、ブラウザでもホーム画面のアプリでも同じデータを使えます。',
   'welcome.anon': 'アカウントなしで続ける',
   'welcome.later': 'あとから設定でログインすることもできます。',
+  'noHomes.title': '家がまだありません',
+  'noHomes.lead': '自分の家を作るか、招待リンクでほかの家に参加しましょう。',
+  'noHomes.create': '家を作る',
+  'noHomes.or': 'または',
+  'noHomes.invited': '招待されていますか？',
   'install.title': 'ブラウザかアプリか',
   'install.chooseIcon': '先にアイコンを選んでください。インストール後は変更できません',
   'install.leadIos':
@@ -449,6 +454,8 @@ export const ja: Messages = {
   'confirm.coachResetText': 'よろしいですか？ガイドの画面が最初のステップからもう一度表示されます。',
   'confirm.leaveTitle': '「{home}」から抜けますか？',
   'confirm.leaveText': 'この家とアイテムにアクセスできなくなります。戻るには、メンバーから新しい招待リンクをもらう必要があります。',
+  'confirm.leaveLastText':
+    'この家とアイテムにアクセスできなくなります。戻るには、メンバーから新しい招待リンクをもらう必要があります。これが唯一の家です。このあと自分の家を作るか、リンクでほかの家に参加できます。',
   'confirm.leave': '抜ける',
   'confirm.deleteHomeTitle': '「{home}」を削除しますか？',
   'confirm.deleteHomeText': '置き場所、品物、買い物リストが削除されます。元に戻すことはできません。次に「{next}」が開きます。',
