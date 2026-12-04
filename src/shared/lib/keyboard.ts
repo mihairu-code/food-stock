@@ -27,6 +27,14 @@
  *    самом деле, и промах добавляется к подъёму. Так же проверяется любой элемент,
  *    прижатый к клавиатуре атрибутом data-keyboard-anchor (поле поиска по дому): его низ
  *    должен совпасть с верхом клавиатуры, зазор до содержимого — внутренний отступ.
+ *
+ * 5. Там, где есть VirtualKeyboard API (Chrome, Edge, Samsung на Android), всего этого не
+ *    нужно: браузеру говорят, что клавиатура ложится поверх (`overlaysContent`), и он не
+ *    сдвигает экран, а высоту клавиатуры сообщает сам событием `geometrychange`. Шторка
+ *    встаёт по ней сразу, без перемеров по таймеру. iPhone такого не умеет (на iOS 27 тоже).
+ *    Поверх — только для полей, которые ставятся над клавиатурой здесь (в шторке и в
+ *    элементе с data-keyboard-overlay): поле прямо на странице («Домов пока нет») браузер
+ *    по-прежнему сам подвигает к видимой части, иначе клавиатура закрыла бы его.
  */
 
 /** Меньше этого от высоты экрана отнимают панели браузера, а не клавиатура. */
@@ -71,6 +79,36 @@ export function sheetPlacement({ layout, height, offsetTop }: ViewportReading): 
     keyboard: layout - height >= MIN_KEYBOARD,
   }
 }
+
+/**
+ * Числа экрана, когда клавиатура лежит поверх (VirtualKeyboard API): экран не сдвигается и
+ * не ужимается, клавиатура просто закрывает его низ на свою высоту.
+ */
+export function overlayReading(layout: number, keyboardHeight: number): ViewportReading {
+  return { layout, height: layout - Math.max(0, Math.min(layout, keyboardHeight)), offsetTop: 0 }
+}
+
+/** VirtualKeyboard API: пока его нет в типах TypeScript. */
+interface VirtualKeyboard extends EventTarget {
+  overlaysContent: boolean
+  readonly boundingRect: DOMRect
+}
+
+const virtualKeyboard = (): VirtualKeyboard | undefined =>
+  (navigator as Navigator & { virtualKeyboard?: VirtualKeyboard }).virtualKeyboard
+
+/**
+ * Браузер умеет класть клавиатуру поверх и для полей в шторке так и делает — экран не
+ * сдвигается. Ставить фокус вручную, чтобы избежать сдвига, тогда незачем.
+ */
+export const keyboardCanOverlay = (): boolean => virtualKeyboard() !== undefined
+
+/**
+ * Поле стоит над клавиатурой стараниями этого файла: в шторке или в элементе, который сам
+ * встаёт на клавиатуру (data-keyboard-overlay, поле поиска по дому).
+ */
+const placedHere = (element: EventTarget | null) =>
+  element instanceof Element && element.closest('dialog.sheet, [data-keyboard-overlay]') !== null
 
 /** Поле, в котором печатают: его фокус открывает клавиатуру. */
 const opensKeyboard = (element: Element | null) =>
@@ -120,6 +158,10 @@ export function trackKeyboard(): void {
   if (!viewport) return
   const root = document.documentElement
 
+  // Клавиатура поверх страницы, если браузер это умеет (п. 5 в начале файла). Включается
+  // при фокусе в поле, пока клавиатура ещё не выехала.
+  const overlay = virtualKeyboard()
+
   // Невидимая мерка во весь экран — та же основа, от которой отсчитывается положение шторки.
   const probe = document.createElement('div')
   probe.style.cssText = 'position:fixed;inset:0;visibility:hidden;pointer-events:none'
@@ -139,7 +181,9 @@ export function trackKeyboard(): void {
 
   function update() {
     const frame = probe.getBoundingClientRect()
-    const reading = { layout: frame.height, height: viewport!.height, offsetTop: viewport!.offsetTop }
+    const reading = overlay?.overlaysContent
+      ? overlayReading(frame.height, overlay.boundingRect.height)
+      : { layout: frame.height, height: viewport!.height, offsetTop: viewport!.offsetTop }
     const { inset, visible, keyboard } = sheetPlacement(reading)
     const anchor = keyboardAnchor()
     if (anchor !== lastAnchor) correction = 0
@@ -163,10 +207,13 @@ export function trackKeyboard(): void {
     root.toggleAttribute('data-keyboard', keyboard)
   }
 
-  /** Перемеряет, пока человек печатает и ещё немного после: клавиатура и экран двигаются. */
+  /**
+   * Перемеряет, пока человек печатает и ещё немного после: клавиатура и экран двигаются.
+   * Когда клавиатура поверх, о каждом её движении сообщает geometrychange — таймер не нужен.
+   */
   function watch() {
     update()
-    if (timer || !touchScreen.matches) return
+    if (timer || overlay?.overlaysContent || !touchScreen.matches) return
     timer = window.setInterval(() => {
       update()
       if (!opensKeyboard(document.activeElement) && performance.now() >= settleUntil) {
@@ -176,11 +223,15 @@ export function trackKeyboard(): void {
     }, STEP_MS)
   }
 
-  function onFocusChange() {
+  function onFocusChange(event: FocusEvent) {
+    if (overlay && event.type === 'focusin' && opensKeyboard(event.target as Element)) {
+      overlay.overlaysContent = placedHere(event.target)
+    }
     settleUntil = performance.now() + SETTLE_MS
     watch()
   }
 
+  overlay?.addEventListener('geometrychange', update)
   viewport.addEventListener('resize', update)
   viewport.addEventListener('scroll', update)
   document.addEventListener('focusin', onFocusChange)

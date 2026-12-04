@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.11.0 — 2026-12-05
+
+- Sheets open straight onto the keyboard on iPhone: while `showModal()` runs the content is
+  `inert`, then the first field is focused with `preventScroll` (`focusField`). A tap on a
+  sheet field with the keyboard closed is focused the same way (`useFocusFieldOnTap`).
+- Android: with the VirtualKeyboard API, fields in sheets and in `[data-keyboard-overlay]`
+  get `overlaysContent`; the sheet stands on the `geometrychange` height (`overlayReading`).
+- iOS notes: the `showModal()` focus scroll and the Android overlay.
+
 ## 1.10.3 — 2026-12-05
 
 - `vercel.json`: the rewrite to `index.html` skips `/assets/`, so a file missing after a deploy

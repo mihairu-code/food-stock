@@ -37,6 +37,18 @@ gestures. Details and history are in the [decisions](decisions) and the
   will stand above the keyboard anyway. The search field takes focus by hand instead:
   `touchend` with `preventDefault` and `focus({ preventScroll: true })`, and the scroll
   is held in place while the keyboard slides in.
+- **`showModal()` focuses the first field with scrolling.** A sheet opened by a tap gets
+  its keyboard right away (React runs the effect inside the same tap), and on a phone
+  recording that focus slid the page up by 447 pt: the sheet stood high above the
+  keyboard and slid back down a moment later. So while `showModal()` runs, the sheet
+  content is `inert` and the focus lands on the sheet itself; right after, the first
+  field gets it with `preventScroll` (`ui/sheet/Sheet.tsx`, `focusField`). A tap on a
+  sheet field while the keyboard is closed is handled the same way
+  (`useFocusFieldOnTap`).
+- **Android can lay the keyboard over the page** (VirtualKeyboard API,
+  `overlaysContent`); iPhone can't, iOS 27 included. `keyboard.ts` turns it on only for
+  fields it lifts itself — in a sheet and in `[data-keyboard-overlay]` (the tab row with
+  the search); a field right on the page is moved into view by the browser as before.
 - **The page doesn't see the "Done" tick above the keyboard.** All it sees is the field
   losing focus with no touch on the page just before. That's how the home search
   knows to close.
