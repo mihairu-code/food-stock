@@ -1,7 +1,7 @@
 import { useMutation } from '@tanstack/react-query'
 import { backend, qk, queryClient, useAction, type Household, type HouseholdPatch, type Membership } from '@/shared/api'
 import { notify } from '@/shared/lib/toast'
-import { useHouseholdId, useSession } from '@/shared/session'
+import { useHouseholdId, useSelectHousehold, useSession } from '@/shared/session'
 import { markLeftHousehold, unmarkLeftHousehold } from '../lib/leftHouseholds'
 import { placeMemberships } from '../lib/placeMemberships'
 
@@ -107,7 +107,7 @@ interface NewHousehold {
 
 /** Создать ещё один свой дом и сразу открыть его (решение 0027). Своих — не больше трёх. */
 export function useCreateHousehold() {
-  const { selectHousehold } = useSession()
+  const selectHousehold = useSelectHousehold()
   return useAction(
     async ({ name, icon, displayName }: NewHousehold) => {
       const householdId = await backend.createHousehold(name, displayName)

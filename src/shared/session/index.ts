@@ -1,1 +1,8 @@
-export { SessionContext, useHouseholdId, useSession, type Session } from './session'
+export {
+  SelectHouseholdContext,
+  SessionContext,
+  useHouseholdId,
+  useSelectHousehold,
+  useSession,
+  type Session,
+} from './session'

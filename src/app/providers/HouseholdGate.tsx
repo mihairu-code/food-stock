@@ -5,7 +5,7 @@ import { membershipsQuery, prefetchHome, type User } from '@/shared/api'
 import { useT } from '@/shared/i18n'
 import { notify } from '@/shared/lib/toast'
 import { firstName, savedName } from '@/shared/lib/userName'
-import { SessionContext, type Session } from '@/shared/session'
+import { SelectHouseholdContext, SessionContext, type Session } from '@/shared/session'
 import { Notice, StatusNote } from '@/shared/ui'
 import { removedHome, type ShownHome } from './removedHome'
 import { useHomeBootstrap } from './useHomeBootstrap'
@@ -75,23 +75,25 @@ export function HouseholdGate({ user, children }: { user: User; children: ReactN
     return { user, household: current.household, role: current.role, memberships: list, selectHousehold }
   }, [memberships.data, preferred, user, selectHousehold])
 
-  if (memberships.isPending) return <StatusNote fullscreen loading />
-  if (memberships.isLoadingError) return <StatusNote fullscreen>{t('load.reloadError')}</StatusNote>
-  if (bootstrap.status === 'join-failed') {
-    return (
+  // Выбор дома доступен и тем экранам, где открытого дома нет.
+  let screen: ReactNode
+  if (memberships.isPending) screen = <StatusNote fullscreen loading />
+  else if (memberships.isLoadingError) screen = <StatusNote fullscreen>{t('load.reloadError')}</StatusNote>
+  else if (bootstrap.status === 'join-failed') {
+    screen = (
       <Notice title={t('join.failedTitle')} actionLabel={t('common.continue')} onAction={bootstrap.reset}>
         {t('join.failedText')}
       </Notice>
     )
-  }
-  if (bootstrap.status === 'create-failed') {
-    return (
+  } else if (bootstrap.status === 'create-failed') {
+    screen = (
       <Notice title={t('create.failedTitle')} actionLabel={t('common.retry')} onAction={bootstrap.reset}>
         {t('common.checkConnection')}
       </Notice>
     )
-  }
-  if (bootstrap.joining) return <StatusNote fullscreen loading>{t('join.working')}</StatusNote>
-  if (!session) return <StatusNote fullscreen loading>{t('home.preparing')}</StatusNote>
-  return <SessionContext.Provider value={session}>{children}</SessionContext.Provider>
+  } else if (bootstrap.joining) screen = <StatusNote fullscreen loading>{t('join.working')}</StatusNote>
+  else if (session) screen = <SessionContext.Provider value={session}>{children}</SessionContext.Provider>
+  else screen = <StatusNote fullscreen loading>{t('home.preparing')}</StatusNote>
+
+  return <SelectHouseholdContext.Provider value={selectHousehold}>{screen}</SelectHouseholdContext.Provider>
 }

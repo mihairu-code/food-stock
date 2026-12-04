@@ -3,7 +3,7 @@ import { backend, invitesQuery, limitMessage, qk, useAction } from '@/shared/api
 import { useT } from '@/shared/i18n'
 import { notify } from '@/shared/lib/toast'
 import { savedName } from '@/shared/lib/userName'
-import { useHouseholdId, useSession } from '@/shared/session'
+import { useHouseholdId, useSelectHousehold } from '@/shared/session'
 import { parseInviteToken } from '../lib/inviteToken'
 
 export function useInvites() {
@@ -49,7 +49,7 @@ interface JoinByLinkCallbacks {
  */
 export function useJoinByLink() {
   const t = useT()
-  const { selectHousehold } = useSession()
+  const selectHousehold = useSelectHousehold()
   const join = useJoinHousehold()
 
   function joinByLink(text: string, { onJoined, onFail }: JoinByLinkCallbacks) {
