@@ -1,31 +1,13 @@
 import { useEffect, type RefObject } from 'react'
 import { keyboardCanOverlay } from '@/shared/lib/keyboard'
+import { focusField, textField } from './focusField'
 
 /** Палец сдвинулся больше этого — это прокрутка или стягивание шторки, а не нажатие. */
 const TAP_SLOP = 10
 
-/** Поле, в которое печатают; только его фокус открывает клавиатуру. */
-function textField(target: EventTarget | null): HTMLInputElement | HTMLTextAreaElement | null {
-  if (target instanceof HTMLTextAreaElement) return target.readOnly || target.disabled ? null : target
-  if (!(target instanceof HTMLInputElement) || target.readOnly || target.disabled) return null
-  return ['checkbox', 'radio', 'button', 'submit', 'range', 'color', 'file'].includes(target.type) ? null : target
-}
-
-/** Курсор — в конец текста, как после обычного нажатия по полю с текстом. */
-function caretToEnd(field: HTMLInputElement | HTMLTextAreaElement) {
-  try {
-    field.setSelectionRange(field.value.length, field.value.length)
-  } catch {
-    // У полей email и number выделения нет — там курсор оставляет сам браузер.
-  }
-}
-
 /**
- * Нажатие на поле в шторке, пока клавиатура закрыта, обрабатывается здесь. Если фокус
- * поставит iPhone, он сдвинет весь экран, чтобы показать поле над клавиатурой, хотя
- * шторка и так встанет над ней (`keyboard.ts`). Сначала едет экран, потом догоняет шторка,
- * отсюда и тряска. Поэтому фокус ставится вручную, без прокрутки, как в поле поиска.
- * Вызывать его нужно прямо в обработчике нажатия, иначе клавиатура не откроется.
+ * Нажатие на поле в шторке, пока клавиатура закрыта, обрабатывается здесь: фокус ставится
+ * вручную, без прокрутки (`focusField`), как в поле поиска, — иначе iPhone сдвинет экран.
  *
  * Пока клавиатура открыта, нажатия остаются браузеру: он ставит курсор туда, куда нажали.
  * Там, где клавиатура ложится поверх (Android, VirtualKeyboard API), экран и так не едет.
@@ -59,8 +41,7 @@ export function useFocusFieldOnTap(dialog: RefObject<HTMLDialogElement | null>):
       // Шторка, открываясь, уже могла поставить фокус в поле, но клавиатуру так не открыть:
       // фокус должен прийти от нажатия. Поэтому сперва снять его.
       if (document.activeElement === field) field.blur()
-      field.focus({ preventScroll: true })
-      caretToEnd(field)
+      focusField(field)
     }
 
     element.addEventListener('touchstart', rememberStart, { passive: true })
