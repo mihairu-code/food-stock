@@ -37,6 +37,8 @@ export function showKeyboardDebug(): void {
       `sheet ${sheet ? `${Math.round(sheet.top)}..${Math.round(sheet.bottom)}` : '—'}`,
       `focus ${active ? active.tagName.toLowerCase() + (active.id ? '#' + active.id : '') : '—'}`,
     ].join('\n')
+    // Когда iPhone сдвигает экран, панель уезжает вместе со страницей — держим её в видимой части.
+    panel.style.transform = `translateY(${Math.max(0, Math.round(viewport?.offsetTop ?? 0))}px)`
     if (text !== last) panel.textContent = last = text
     requestAnimationFrame(draw)
   })
