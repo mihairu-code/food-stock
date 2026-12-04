@@ -46,22 +46,40 @@ export function AuthGate({ children }: { children: (user: User) => ReactNode }) 
     setState({ status: 'error', detail: error instanceof Error ? error.message : String(error) })
   }, [])
 
+  // Узнать пользователя просят с нескольких сторон сразу: запуск, событие входа или выхода,
+  // кнопка на экране приветствия. Применяется ответ только последнего запроса — иначе
+  // опоздавший ответ старого перебил бы свежий (например, вернул бы приветствие после входа).
+  const lastRequest = useRef(0)
+  const startRequest = useCallback(() => {
+    const request = ++lastRequest.current
+    return () => mounted.current && request === lastRequest.current
+  }, [])
+
   const resolveUser = useCallback(() => {
+    const isCurrent = startRequest()
+    const accept = (user: User) => {
+      if (isCurrent()) acceptUser(user)
+    }
     backend
       .currentUser()
       .then(async (user) => {
-        if (user) return acceptUser(user)
+        if (user) return accept(user)
         // Настроен ли вход через Google, нужно знать только новому человеку: тот, у кого
         // уже есть сессия, не ждёт при запуске лишний запрос к серверу.
-        if (!(await backend.googleAvailable())) return acceptUser(await backend.continueAnonymously())
-        if (!mounted.current) return
+        if (!(await backend.googleAvailable())) {
+          if (isCurrent()) accept(await backend.continueAnonymously())
+          return
+        }
+        if (!isCurrent()) return
         queryClient.clear()
         dropSnapshot()
         lastUserId.current = null
         setState({ status: 'welcome' })
       })
-      .catch(showStartError)
-  }, [acceptUser, showStartError])
+      .catch((error: unknown) => {
+        if (isCurrent()) showStartError(error)
+      })
+  }, [startRequest, acceptUser, showStartError])
 
   useEffect(() => {
     mounted.current = true
@@ -91,7 +109,13 @@ export function AuthGate({ children }: { children: (user: User) => ReactNode }) 
     return (
       <WelcomePage
         invited={invited}
-        onContinue={() => retryStart(() => backend.continueAnonymously().then(acceptUser, showStartError))}
+        onContinue={() =>
+          retryStart(() => {
+            // Ответы запросов, начатых до нажатия, уже не нужны.
+            startRequest()
+            backend.continueAnonymously().then(acceptUser, showStartError)
+          })
+        }
       />
     )
   }
