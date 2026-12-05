@@ -1,4 +1,4 @@
-import { useDeleteHousehold, useLeaveHousehold } from '@/entities/household'
+import { leaveHomeText, useDeleteHousehold, useLeaveHousehold } from '@/entities/household'
 import { membersQuery, queryClient } from '@/shared/api'
 import { useT } from '@/shared/i18n'
 import { notify } from '@/shared/lib/toast'
@@ -27,9 +27,7 @@ export function useTrashHome() {
     if (membership.role === 'member') {
       openSheet({
         type: 'confirm',
-        title: t('confirm.leaveTitle', { home: home.name }),
-        description: t('confirm.leaveText'),
-        confirmLabel: t('confirm.leave'),
+        ...leaveHomeText(t, home.name, false),
         onConfirm: () => leave.mutate({ home }),
       })
       return

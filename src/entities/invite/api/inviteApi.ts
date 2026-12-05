@@ -28,7 +28,7 @@ export function useRevokeInvite() {
 }
 
 /** Вступление по ссылке; результат — идентификатор дома. Ошибку показывает сама форма. */
-export function useJoinHousehold() {
+function useJoinHousehold() {
   return useAction((token: string) => backend.joinHousehold(token, savedName()), {
     failed: null,
     refresh: 'all',

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type PointerEvent, type ReactNode } from 'react'
-import { rowActionsOnHover } from '@/shared/lib/device'
+import { prefersReducedMotion, rowActionsOnHover } from '@/shared/lib/device'
 import { isDragActive } from '@/shared/lib/drag/dragState'
 import { haptic } from '@/shared/lib/haptics'
 import { openSwipeRow } from './openSwipeRow'
@@ -202,7 +202,7 @@ export function SwipeRow({ actions, disabled = false, coach, children }: SwipeRo
     deleting.current = true
     openSwipeRow.release(owner)
     const width = root.current?.offsetWidth ?? 0
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || width === 0) {
+    if (prefersReducedMotion() || width === 0) {
       onDelete()
       scheduleTimer(restoreAfterFailedDelete, RESTORE_MS)
       return

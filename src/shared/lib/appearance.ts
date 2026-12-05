@@ -3,7 +3,7 @@ import { readStored, writeStored } from './storage'
 import { createStore, useStore } from './store'
 
 /** 'auto' — тема берётся из настроек устройства. */
-export const THEMES = ['auto', 'light', 'dark'] as const
+const THEMES = ['auto', 'light', 'dark'] as const
 export type ThemeSetting = (typeof THEMES)[number]
 
 /** Акцентные цвета в порядке кружков в настройках: соседние оттенки рядом. Сами цвета для

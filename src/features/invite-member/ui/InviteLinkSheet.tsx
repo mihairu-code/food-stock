@@ -30,7 +30,7 @@ export function InviteLinkSheet({ link }: { link: string }) {
         </button>
       </SheetActions>
       {canShare && (
-        <button className="btn danger-text link-copy" type="button" onClick={() => void copyLink(link)}>
+        <button className="btn text-only" type="button" onClick={() => void copyLink(link)}>
           {t('invite.copyLink')}
         </button>
       )}

@@ -1,4 +1,4 @@
-import { useLeaveHousehold } from '@/entities/household'
+import { leaveHomeText, useLeaveHousehold } from '@/entities/household'
 import { useMembers } from '@/entities/member'
 import { useT } from '@/shared/i18n'
 import { useSession } from '@/shared/session'
@@ -23,10 +23,8 @@ export function LeaveHomeRow() {
     }
     openSheet({
       type: 'confirm',
-      title: t('confirm.leaveTitle', { home: household.name }),
       // Дом единственный — после выхода экран «Домов пока нет» (дополнение к 0027).
-      description: t(memberships.length === 1 ? 'confirm.leaveLastText' : 'confirm.leaveText'),
-      confirmLabel: t('confirm.leave'),
+      ...leaveHomeText(t, household.name, memberships.length === 1),
       onConfirm: () => leave.mutate({}),
     })
   }

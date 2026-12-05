@@ -4,7 +4,7 @@ import { useHomeData, type Section } from '@/shared/api'
 import { useT } from '@/shared/i18n'
 import { findNamed, sameName } from '@/shared/lib/sameName'
 import { notify } from '@/shared/lib/toast'
-import { useFieldError } from '@/shared/lib/useFieldError'
+import { useNameField } from '@/shared/lib/useNameField'
 import { closeSheet, FormSheet, NameIconFields, type SectionPick } from '@/shared/ui'
 
 /** Самые частые места в доме; остальные иконки — в панели. */
@@ -28,20 +28,14 @@ export function SectionSheet({ section, onRequestDelete, pick }: SectionSheetPro
   const { sections } = useHomeData()
   const createSection = useCreateSection()
   const renameSection = useRenameSection()
-  const [name, setName] = useState(section?.name ?? '')
+  const { name, changeName, rejectName, nameError, nameInput } = useNameField(section?.name)
   const [icon, setIcon] = useState(section?.icon ?? '')
-  const nameError = useFieldError()
-
-  function changeName(next: string) {
-    setName(next)
-    nameError.clear()
-  }
 
   function saveSection() {
     const trimmed = name.trim()
     if (!trimmed) return
     if (findNamed(sections, trimmed, section?.id) || pick?.taken.some((taken) => sameName(taken, trimmed))) {
-      nameError.reject(t('section.duplicate'))
+      rejectName(t('section.duplicate'))
       return
     }
     if (pick) {
@@ -78,8 +72,8 @@ export function SectionSheet({ section, onRequestDelete, pick }: SectionSheetPro
         maxLength={60}
         name={name}
         onNameChange={changeName}
-        nameError={nameError.error}
-        nameInput={nameError.input}
+        nameError={nameError}
+        nameInput={nameInput}
         icon={icon}
         onIconChange={setIcon}
         icons={SECTION_EMOJIS}

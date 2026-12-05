@@ -49,10 +49,6 @@
   color: var(--accent);
 }
 
-.btn.link-copy {
-  color: var(--accent);
-}
-
 .btn.small {
   min-height: 2.25rem;
   padding: 0 var(--space-3);

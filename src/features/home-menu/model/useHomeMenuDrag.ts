@@ -9,7 +9,7 @@ import { haptic } from '@/shared/lib/haptics'
 import { withOthersInOrder } from '../lib/withOthersInOrder'
 
 /** Где сейчас дом в руке: в ряду кружков, над корзиной (на месте аватарки) или в стороне. */
-export type HomeDragZone = 'row' | 'trash' | 'away'
+type HomeDragZone = 'row' | 'trash' | 'away'
 
 /** Корзина ловит чуть шире самой аватарки, px: попасть пальцем в 44 px трудно. */
 const TRASH_REACH = 12

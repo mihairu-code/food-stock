@@ -107,7 +107,7 @@ export async function createSection(user: TestUser, householdId: string, name: s
 }
 
 /** Новая база со всеми миграциями. */
-export async function migratedDb(): Promise<PGlite> {
+async function migratedDb(): Promise<PGlite> {
   const fresh = new PGlite()
   await fresh.exec(SUPABASE_STUB)
   const migrations = new URL('../migrations/', import.meta.url)

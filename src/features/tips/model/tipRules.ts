@@ -5,27 +5,27 @@ import { DAY_MS } from '@/shared/lib/time'
 /** Советы — про привычки, поэтому начинаются не раньше третьего дня: сначала обучение. */
 export const TIPS_FROM_DAY = 3
 /** Совет 1: продукт удалили меньше чем через столько дней после добавления — похоже на разовую покупку. */
-export const ONE_OFF_DAYS = 7
+const ONE_OFF_DAYS = 7
 /** Совет 1 — пока удаление свежее: через пару дней повод уже никто не вспомнит. */
-export const ONE_OFF_FRESH_DAYS = 2
+const ONE_OFF_FRESH_DAYS = 2
 /** Совет 2: закончилось, не в покупках и не менялось столько дней. */
-export const STALE_DAYS = 21
+const STALE_DAYS = 21
 /** Совет 5: строк в покупках — с этого числа порядок магазина уже заметен. */
 export const SHOP_ORDER_AT = 8
 /** Совет 6: в разделе столько продуктов — искать глазами уже трудно (как и с лупой). */
-export const CROWDED_AT = 20
+const CROWDED_AT = 20
 /** Совет 7: столько продуктов — минималистичный вид помещает на экран заметно больше. */
 export const MINIMAL_AT = 40
 /** Совет 8: столько раз отметили «закончилось» прямо в магазине. */
 export const QUICK_BUYS_FOR_TIP = 3
 /** Совет 3+4 без iPhone: дом уже ценен — столько дней или столько продуктов. */
-export const ACCOUNT_DAYS = 7
-export const ACCOUNT_PRODUCTS = 15
+const ACCOUNT_DAYS = 7
+const ACCOUNT_PRODUCTS = 15
 /** Совет 3+4 на iPhone в Safari — с этого захода: человек вернулся и, похоже, остаётся. */
-export const ACCOUNT_OPENS = 3
+const ACCOUNT_OPENS = 3
 /** Совет «Меню домов» без второго дома: дом обжит — столько дней и столько продуктов. */
-export const HOMES_TIP_DAYS = 14
-export const HOMES_TIP_PRODUCTS = 15
+const HOMES_TIP_DAYS = 14
+const HOMES_TIP_PRODUCTS = 15
 
 /** Удалённый продукт похож на разовую покупку: добавлен меньше недели назад (повод для совета 1). */
 export const looksOneOff = (createdAt: string, now: number): boolean => now - Date.parse(createdAt) < ONE_OFF_DAYS * DAY_MS

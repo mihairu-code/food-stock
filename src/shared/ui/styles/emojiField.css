@@ -6,7 +6,6 @@
   gap: var(--space-1-5);
 }
 
-.field .emoji-input,
 .emoji-option {
   width: 100%;
   min-height: var(--tap-size);

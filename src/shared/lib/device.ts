@@ -61,6 +61,9 @@ export function rowActionsOnHover(): boolean {
   return window.matchMedia('(hover: hover) and (pointer: fine)').matches
 }
 
+/** В системе включено «Уменьшить движение». */
+export const prefersReducedMotion = (): boolean => window.matchMedia('(prefers-reduced-motion: reduce)').matches
+
 export function currentDevice(): string {
   const nav = navigator as Navigator & { brave?: unknown }
   return describeDevice(nav.userAgent, { standalone: isStandalone(), brave: nav.brave !== undefined })

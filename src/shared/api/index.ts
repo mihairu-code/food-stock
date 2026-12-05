@@ -2,7 +2,6 @@
 export type {
   Backend,
   DataChange,
-  FeedbackResult,
   HomeTable,
   HouseholdPatch,
   NewFeedback,
@@ -13,7 +12,7 @@ export type {
   SectionPatch,
   ShoppingItemPatch,
 } from './backend'
-export { BackendError, limitMessage } from './backendError'
+export { limitMessage } from './backendError'
 export { backend } from './currentBackend'
 export {
   placeProducts,
@@ -25,7 +24,7 @@ export {
 } from './homeDataRules'
 export { invitesQuery, membersQuery, membershipsQuery, prefetchHome } from './homeQueries'
 export { isPendingProduct, pendingProductId } from './pendingProduct'
-export { removeWithUndo, type RemovalKind } from './pendingRemovals'
+export { removeWithUndo } from './pendingRemovals'
 export { queryClient } from './queryClient'
 export { qk } from './queryKeys'
 export { dropSnapshot, openSnapshot } from './snapshot'
@@ -33,4 +32,4 @@ export type * from './types'
 export { NEW_PRODUCT_KIND } from './types'
 export { useAction } from './useAction'
 export { useHomeData } from './useHomeData'
-export { useHomeMutation, type CachePatch } from './useHomeMutation'
+export { useHomeMutation } from './useHomeMutation'

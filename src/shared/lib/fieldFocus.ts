@@ -1,3 +1,5 @@
+import { prefersReducedMotion } from './device'
+
 /** Куда встаёт курсор, когда поле с ошибкой получает фокус: в конец текста или выделяет его весь. */
 export type FieldSelection = 'end' | 'all'
 
@@ -29,5 +31,3 @@ export function shakeField(field: FocusableField, reducedMotion = prefersReduced
   if (reducedMotion) return
   field.animate(SHAKE, { duration: SHAKE_MS, easing: 'ease-out' })
 }
-
-const prefersReducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches

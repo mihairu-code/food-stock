@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { useLeaveHousehold } from '@/entities/household'
+import { leaveHomeText, useLeaveHousehold } from '@/entities/household'
 import { MemberAvatar, memberLabel, nextOwner, useMembers } from '@/entities/member'
 import type { Household } from '@/shared/api'
 import { useT } from '@/shared/i18n'
@@ -21,12 +21,13 @@ export function LeaveHomeSheet({ home }: { home?: Household }) {
   const [picked, setPicked] = useState<string | null>(null)
   const heir = picked ?? longest?.user_id ?? null
   const others = members.filter((member) => member.user_id !== user.id)
+  const text = leaveHomeText(t, household.name, memberships.length === 1)
 
   return (
     <FormSheet
-      title={t('confirm.leaveTitle', { home: household.name })}
-      description={t(memberships.length === 1 ? 'confirm.leaveLastText' : 'confirm.leaveText')}
-      submitLabel={t('confirm.leave')}
+      title={text.title}
+      description={text.description}
+      submitLabel={text.confirmLabel}
       danger
       disabled={!heir || leave.isPending}
       onSubmit={() => {

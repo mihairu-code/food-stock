@@ -17,7 +17,7 @@ import {
   type DragKind,
 } from './board'
 
-export interface ActiveDrag {
+interface ActiveDrag {
   kind: DragKind
   id: string
 }
