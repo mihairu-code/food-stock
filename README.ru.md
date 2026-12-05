@@ -16,7 +16,7 @@
   <img src="docs/screenshots/home.jpg" width="200" alt="Дом: разделы с продуктами и точками наличия">
   <img src="docs/screenshots/shopping.jpg" width="200" alt="Список покупок">
   <img src="docs/screenshots/add-product.jpg" width="200" alt="Добавление продукта: иконка по названию, плитки разделов">
-  <img src="docs/screenshots/settings.jpg" width="200" alt="Настройки: дом, язык, тема, акцент, иконка">
+  <img src="docs/screenshots/home-dark.jpg" width="200" alt="Дом в тёмной теме">
 </p>
 
 Что внутри:
