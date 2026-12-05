@@ -33,17 +33,9 @@
 }
 
 .group-label {
-  margin: var(--space-5) var(--space-1-5) var(--space-2);
+  margin: 0 var(--space-1-5) var(--space-2);
   color: var(--muted);
-  font-size: var(--text-2xs);
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
   text-shadow: var(--halo);
-}
-
-.group-label:first-child {
-  margin-top: 0;
 }
 
 /* Заголовок в группе всегда первый, поэтому отступ — у самой группы. */

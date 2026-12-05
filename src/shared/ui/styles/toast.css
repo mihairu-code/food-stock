@@ -1,7 +1,7 @@
 .toast-region {
   position: fixed;
   right: 0;
-  bottom: calc(var(--tab-size) + var(--tabs-bottom) + 0.875rem);
+  bottom: calc(var(--tab-size) + var(--tabs-bottom) + var(--space-3-5));
   left: 0;
   z-index: 3;
   display: flex;

@@ -138,13 +138,3 @@
     opacity: 0;
   }
 }
-
-@media (prefers-reduced-motion: reduce) {
-  .coach[open] {
-    animation: none;
-  }
-
-  .coach-spot {
-    transition: none;
-  }
-}

@@ -1,4 +1,6 @@
-.setting-row.accent-row {
+/* Строки настроек с лентой кружков и с карточкой установки: содержимое под подписью во всю ширину. */
+.setting-row.accent-row,
+.setting-row.install-row {
   flex-direction: column;
   align-items: stretch;
   gap: var(--space-3);
@@ -17,12 +19,7 @@
   overscroll-behavior-x: contain;
   scroll-snap-type: x proximity;
   scroll-padding-inline-start: var(--space-1);
-  scrollbar-width: none;
   mask-image: linear-gradient(to right, #000 calc(100% - var(--space-8)), transparent);
-}
-
-.swatches::-webkit-scrollbar {
-  display: none;
 }
 
 /* Отступ справа у прокручиваемого ряда Safari не учитывает, поэтому — отдельный элемент. */
@@ -45,12 +42,6 @@
 
 .swatch[aria-checked='true'] {
   box-shadow: 0 0 0 2px var(--ink);
-}
-
-.setting-row.install-row {
-  flex-direction: column;
-  align-items: stretch;
-  gap: var(--space-3);
 }
 
 .app-version {

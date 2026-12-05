@@ -90,13 +90,16 @@
 }
 
 .mock {
+  --mock-pad: var(--space-2-5);
+  --mock-shadow: 0 1px 4px rgb(0 0 0 / 8%);
+
   position: relative;
   display: flex;
   height: 8.25rem;
   flex-direction: column;
   gap: var(--space-2);
   overflow: hidden;
-  padding: var(--space-2-5);
+  padding: var(--mock-pad);
   border: 1px solid var(--line);
   border-radius: var(--radius-xl);
   background: var(--bg);
@@ -133,7 +136,7 @@
 
 .mock-target::after {
   position: absolute;
-  inset: -0.125rem;
+  inset: calc(-1 * var(--space-0-5));
   border-radius: inherit;
   box-shadow: 0 0 0 0 var(--accent);
   content: '';
@@ -162,7 +165,7 @@
   padding: 0 var(--space-2-5);
   border-radius: var(--radius-xl);
   background: var(--paper);
-  box-shadow: 0 1px 4px rgb(0 0 0 / 8%);
+  box-shadow: var(--mock-shadow);
   color: var(--muted);
   white-space: nowrap;
 }
@@ -182,7 +185,7 @@
   justify-content: center;
   border-radius: 50%;
   background: var(--paper);
-  box-shadow: 0 1px 4px rgb(0 0 0 / 8%);
+  box-shadow: var(--mock-shadow);
 }
 
 .mock-icon.small {
@@ -257,7 +260,7 @@
   flex-direction: column;
   align-items: stretch !important;
   gap: var(--space-2);
-  margin: 0 -0.625rem -0.625rem;
+  margin: 0 calc(-1 * var(--mock-pad)) calc(-1 * var(--mock-pad));
   padding: var(--space-2-5);
   border-radius: var(--radius-2xl) var(--radius-2xl) 0 0;
   background: var(--paper);
@@ -265,7 +268,7 @@
 }
 
 .mock-sheet.top {
-  margin: -0.625rem -0.625rem 0;
+  margin: calc(-1 * var(--mock-pad)) calc(-1 * var(--mock-pad)) 0;
   border-radius: 0 0 var(--radius-2xl) var(--radius-2xl);
   box-shadow: var(--float-shadow);
 }
@@ -331,8 +334,8 @@
 
 .mock-switch::after {
   position: absolute;
-  top: 0.125rem;
-  right: 0.125rem;
+  top: var(--space-0-5);
+  right: var(--space-0-5);
   width: 0.8125rem;
   height: 0.8125rem;
   border-radius: 50%;
@@ -374,7 +377,7 @@
   flex-direction: column;
   align-items: stretch !important;
   gap: var(--space-1-5);
-  margin: -0.625rem -0.625rem 0;
+  margin: calc(-1 * var(--mock-pad)) calc(-1 * var(--mock-pad)) 0;
   padding: var(--space-2) var(--space-2-5);
   background: var(--paper);
   box-shadow: 0 1px 0 var(--line);
@@ -412,7 +415,7 @@
 
 .mock-menubar {
   gap: var(--space-3);
-  margin: -0.625rem -0.625rem 0;
+  margin: calc(-1 * var(--mock-pad)) calc(-1 * var(--mock-pad)) 0;
   padding: var(--space-1-5) var(--space-3);
   background: var(--paper);
   box-shadow: 0 1px 0 var(--line);
@@ -455,7 +458,7 @@
 .mock-dock.taskbar {
   align-self: stretch;
   justify-content: center;
-  margin: 0 -0.625rem -0.625rem;
+  margin: 0 calc(-1 * var(--mock-pad)) calc(-1 * var(--mock-pad));
   border-radius: 0;
 }
 

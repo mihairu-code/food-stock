@@ -122,9 +122,3 @@
     transform: rotate(-4deg);
   }
 }
-
-@media (prefers-reduced-motion: reduce) {
-  .home-search-toggle[data-coach-motion='shake'] svg {
-    animation: none;
-  }
-}

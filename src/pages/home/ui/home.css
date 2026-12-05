@@ -1,12 +1,18 @@
 .section {
+  position: relative;
   margin-bottom: var(--space-2-5);
+  transition: box-shadow 0.15s ease, border-color 0.15s ease;
 }
 
+/* Долгое нажатие начинает перетаскивание, а не выделение текста и не системное меню. */
 .section-head {
   display: flex;
   align-items: center;
   padding-right: var(--space-1);
-  border-bottom: 1px solid var(--line)
+  border-bottom: 1px solid var(--line);
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
 }
 
 .section-toggle {
@@ -79,17 +85,6 @@
   border-top: 1px solid var(--line);
 }
 
-/* Долгое нажатие начинает перетаскивание, а не выделение текста и не системное меню. */
-.section-head {
-  -webkit-touch-callout: none;
-  -webkit-user-select: none;
-  user-select: none;
-}
-
-.section {
-  position: relative;
-}
-
 /* Место, куда раздел встанет, пустое; шапка остаётся — на ней фокус при перестановке с клавиатуры. */
 .section[data-dragging='true'] {
   border-color: transparent;
@@ -105,10 +100,6 @@
 .section[data-dragging='true'] .section-head > *,
 .section[data-dragging='true'] .section-body {
   visibility: hidden;
-}
-
-.section {
-  transition: box-shadow 0.15s ease, border-color 0.15s ease;
 }
 
 .section[data-target='true'] {

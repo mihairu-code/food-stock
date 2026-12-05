@@ -22,7 +22,7 @@ export function MergeChoicePage({ email, preview, onChoose }: MergeChoicePagePro
     <AuthScreen title={t('merge.choiceTitle')} lead={t('merge.choiceLead', { email })}>
       {options.map(({ keep, label, kept, lost }) => (
         <section className="card welcome-card" key={keep}>
-          <h2 className="merge-option-title">{label}</h2>
+          <h2 className="overline">{label}</h2>
           {kept.map((home) => (
             <p key={home.id}>
               <RowText title={home.name} meta={homeSummary(home, t)} />

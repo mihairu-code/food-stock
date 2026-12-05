@@ -115,7 +115,9 @@
   /* Снизу — 44px именно в px: при шрифте 200 % 2.75rem — уже 88px, и на узком экране
      ряд не помещался бы. */
   --tab-size: clamp(44px, (var(--tabs-column) - 2 * var(--tabs-inline) - 4 * var(--tabs-gap)) / 5, 3.625rem);
-  --search-motion: 0.28s cubic-bezier(0.2, 0.8, 0.2, 1);
+  /* Быстрый старт и мягкая остановка: шторка, свайп, лупа (и dragMotion.ts в JS). */
+  --ease-snap: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --search-motion: 0.28s var(--ease-snap);
   --tabs-bottom: calc(0.625rem + env(safe-area-inset-bottom) * 0.7);
   --loading-size: 3.5rem;
   /* Без подписи строка ниже — 52px вместо 60. */
@@ -183,61 +185,51 @@
 [data-accent='green'] {
   --accent: #426b4d;
   --accent-soft: #e9f0e7;
-  --on-accent: #ffffff;
 }
 
 [data-accent='forest'] {
   --accent: #1f4d33;
   --accent-soft: #e6ebe9;
-  --on-accent: #ffffff;
 }
 
 [data-accent='petrol'] {
   --accent: #1d5a6b;
   --accent-soft: #e6edef;
-  --on-accent: #ffffff;
 }
 
 [data-accent='blue'] {
   --accent: #3a62a8;
   --accent-soft: #e6ecf7;
-  --on-accent: #ffffff;
 }
 
 [data-accent='slate'] {
   --accent: #4a5b6e;
   --accent-soft: #ebedef;
-  --on-accent: #ffffff;
 }
 
 [data-accent='violet'] {
   --accent: #6b55ad;
   --accent-soft: #ece8f6;
-  --on-accent: #ffffff;
 }
 
 [data-accent='rose'] {
   --accent: #a6456a;
   --accent-soft: #f7e8ed;
-  --on-accent: #ffffff;
 }
 
 [data-accent='coral'] {
   --accent: #b5432a;
   --accent-soft: #f7eae8;
-  --on-accent: #ffffff;
 }
 
 [data-accent='mustard'] {
   --accent: #6e5f12;
   --accent-soft: #efede5;
-  --on-accent: #ffffff;
 }
 
 [data-accent='graphite'] {
   --accent: #4b4e46;
   --accent-soft: #ebebe5;
-  --on-accent: #ffffff;
 }
 
 [data-theme='dark'][data-accent='green'],

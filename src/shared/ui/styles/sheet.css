@@ -21,7 +21,7 @@
   overscroll-behavior: contain;
   transition: margin-bottom 0.2s ease,
     transform 0.2s ease;
-  animation: sheet-in 0.24s cubic-bezier(0.2, 0.8, 0.2, 1);
+  animation: sheet-in 0.24s var(--ease-snap);
 }
 
 /* Фокус на шторке ставится, только чтобы не держать его на первой кнопке; рамка вокруг всей шторки не нужна. */
@@ -37,12 +37,6 @@
   from {
     transform: translateY(100%);
   }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .sheet {
-      animation: none;
-    }
 }
 
 .sheet::backdrop {
@@ -73,10 +67,6 @@
 }
 
 :root[data-keyboard] .sheet .field {
-  margin-bottom: var(--space-3);
-}
-
-:root[data-keyboard] .sheet .check {
   margin-bottom: var(--space-3);
 }
 
@@ -113,7 +103,6 @@
 }
 
 .sheet-actions .btn {
-  min-height: var(--tap-size);
   flex: 1;
 }
 
