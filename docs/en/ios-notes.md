@@ -72,7 +72,6 @@ gestures. Details and history are in the [decisions](decisions) and the
 
 ## Small things
 
-- An input must be at least 16px, otherwise Safari zooms the page on focus.
 - `:active` on iPhone works only if something on the page listens to `touchstart`
   (`lib/pressFeedback.ts`).
 - Double tap and pinch zoom the page — turned off in the viewport and in
