@@ -627,3 +627,172 @@ make way a bit slower, 180 ms instead of 120: before, they jumped rather than sl
 
 And that's it: README with screenshots, release notes. Two weeks ago this was a prototype
 from sketches, now it's an app that sits on the Home Screen and works with a shared database.
+
+## Nov 22, Sun
+
+Wrote down in `CONTRIBUTING` how branches and deploys work now. Vercel builds straight from
+GitHub: every branch except `main` gets a preview, and previews have no Supabase keys — so
+it's demo mode and the real database is out of reach. A push to `main` is production right
+away. Hence the order: branch → check the preview → migration on the database → merge.
+Coming back to the same feature with fixes — a new branch with `-v2`, `-v3`, so the history
+shows it's a follow-up.
+
+## Nov 23, Mon
+
+Long day, three things in a row.
+
+First, the dot ([0018](decisions/0018-stock-dot-not-only-color.md)). A product is still at
+home but I've already put it on the list — and nothing showed that. Made an orange dot: in
+the shop it's clear what you must buy (red) and what's optional. But three dots that differ
+only in colour aren't fair to people who mix up red and green. So there's a "Not by colour
+alone" setting: the dots change shape — a half, a circle with a bar — and switch to safe
+colours.
+
+Second, home search ([0019](decisions/0019-home-search-at-the-bottom.md)). From twenty
+products on, scrolling gets tedious. I didn't want the field at the top: the thumb doesn't
+reach it. Made a magnifier right of the tabs: tap it — the tabs fold into "Home", the
+magnifier stretches into a field above the keyboard. It searches as you type, doesn't tell
+"ё" from "е", and ignores diacritics in Latin — `pho` finds "Phở bò". Took five branches:
+the field above the iPhone keyboard needed coaxing again, and now `keyboard.ts` checks not
+just the sheet but any element with `data-keyboard-anchor`.
+
+Third, threw out one-off products ([0020](decisions/0020-no-one-off-products.md)). Picking
+a kind only confused things: the "Always keep at home" checkbox makes you think about a product
+before it has even run out, and the "One-off" caption doesn't explain why it isn't on the
+list. Now any product that runs out goes to the list by itself, and what you don't need is
+just deleted. Migration `0012` turns everything into staples. Also moved the app icon choice
+to the screen before installing ([0021](decisions/0021-app-icon-at-install.md)) — an
+installed app can't change it anyway, so the choice there only confused people.
+
+## Nov 27, Fri
+
+Getting ready for the launch — closing what would be embarrassing to show.
+
+"Leave home" ([0022](decisions/0022-leave-home.md)): before, you couldn't leave someone
+else's home at all. If the owner leaves, whoever has been in the home longest becomes the
+owner. And if you were removed from a home, the app now says so instead of quietly opening a
+new empty one.
+
+Pictures instead of "Loading…": a fridge door opens, products land on shelves, a list gets
+ticked. They show up after 300 ms so a fast load doesn't flash. Then I thought about the
+first launch on a bad network: there it's a white screen while the script downloads. Put
+the same splash straight into `index.html`, and React then carries it on in the same spot,
+no flicker. A test checks that the pictures in `index.html` and in the component are the
+same — otherwise they'd drift apart at the first edit.
+
+## Nov 28, Sat
+
+Onboarding ([0023](decisions/0023-spotlight-onboarding.md)). Until now the app explained
+itself with paragraphs at the bottom of the screen, and people read them while the home was
+still empty and there was nothing to explain them on. Made a window over everything: the
+screen is dimmed, the button in question shows through a cut-out. Five steps in a row — add
+a product, tap and plus, the tick in Shopping, swipe, sections. Everything else is tips
+later, one at a time and at most once a minute, and habit tips from day three.
+
+The cut-out is a native `<dialog>`, and keeping it in place through scrolling, rotation and
+font changes turned out to be most of the work. Three branches in one evening: on a long
+home the window landed on a product far down, the iPhone didn't finish scrolling, and there
+was no way out of the tour. Now the target scrolls to the middle right away. And the
+drag-and-drop tip came at three products, almost right after the tour — moved it to seven,
+when the order starts getting in the way.
+
+## Nov 29, Sun
+
+Feedback ([0024](decisions/0024-feedback-form-in-app.md)). A mail link won't do — from the
+Home Screen on iPhone `mailto:` opens only the built-in Mail, and someone with Gmail sees
+"Restore Mail". Not everyone has Telegram. Made a sheet right in the settings: bug or idea,
+the text and, optionally, how to reach you. What matters to me: before sending, people see
+everything that goes with it — version, language, device, screen size, how many sections and
+products. No titles or names. In the database — a table and `send_feedback` with a limit of
+five a day.
+
+The version now comes from `package.json` through Vite itself, so it isn't edited in two
+places.
+
+The rest of the day — polish: the orange focus ring on a phone looked like an error, now it's
+only for Tab on a computer; the swipe buttons vanished if you swiped twice in a row; a large
+browser font pushed buttons off a narrow screen — now the font grows only while everything
+fits.
+
+## Nov 30, Mon
+
+The koi pond ([0025](decisions/0025-koi-pond.md)). For the launch the app needed a face of
+its own: a warm dotted background looked like any tidy shopping list. Went through eight
+concepts and kept one — everything as it is, with koi swimming under the lists. Five pixel
+koi swim under the content, turn at the edges, keep apart, and now and then ripples spread
+on the water. Each has its own pattern that stays the same between launches — the seed is
+in `localStorage`. Cards became translucent with the blurred pond underneath, and text got a
+halo so it reads as before.
+
+The main thing here is not to eat the battery. With "Reduce motion" the koi stand still, on
+a hidden tab the pond isn't computed, with "Dots" or "Plain" it isn't there at all. And in
+the Home Screen app the koi leave by themselves at 20% battery or in low power mode.
+
+## Dec 1, Tue
+
+The busiest day. In the morning — hardening before the launch
+([0026](decisions/0026-security-before-launch.md)), seven migrations: an audit log, limits
+(30 sections, 300 products, up to three homes of your own), deleting the account with all
+its data, a member's email no longer visible to others, `created_by` set by the database
+rather than the client, closed default privileges. In the app — an error boundary: instead
+of a white screen, "Something went wrong" with a "Reload" button. Signing out wipes
+everything about the person from the device — a test checks every `localStorage` key in the
+code so a new one isn't forgotten.
+
+Then the homes menu ([0027](decisions/0027-remove-home-and-home-menu.md)). There was no way
+to get rid of an extra home: join someone else's by a link — and your own lived-in one
+stays on the list forever. You couldn't start a second home of your own either, and homes
+were switched with a list in the settings. Now a tap on the avatar — other homes slide out
+as circles, "+" goes down. An extra home is deleted, the last one cleared, the owner of a
+shared one picks the heir. Redid the header in a second branch: avatar on the right, a veil
+under the menu.
+
+In the evening — the about page. For the consent screen Google wants a public page with the
+same name as in the sign-in window — Stockki. Plus small things: the koi now swim in after
+loading, not over the fridge, and on the swipe step the tour window on iPhone lit up the
+section header instead of the product.
+
+## Dec 2, Wed
+
+Three small fixes. Install on a computer said "how to install on a computer", though it
+knows it's a Mac. "Add product to “Section”" asked for the section again, though it's
+already in the button. And the cross on a product in Shopping marked it "at home" — as if
+bought. Now whatever is taken off the list has run out.
+
+Then went over the code after the audit: all tour and tip windows into one registry,
+repetition into shared hooks. Behaviour untouched. Choosing a home after Google sign-in was
+confirmed with the browser's `window.confirm` — swapped it for the app's sheet, like
+everything else.
+
+## Dec 4, Fri
+
+Gaps in the tour and tips. Whoever skipped the welcome screen never saw how to install the
+app again — the install card moved into the settings and into a tip from day three. Step 3
+waited until the person put something on the list themselves, and all tips waited with it.
+And a new person with a full home got three tips in four minutes — now at most once every
+four hours. On a computer with a mouse I removed the row swipe: people deleted things with
+an accidental jerk, and the hover pencil and cross are already there.
+
+Five new accents, teal removed — next to petrol it was impossible to tell apart. Ten
+circles don't fit in a row on a phone, so they became a strip that scrolls sideways and
+fades on the right. In the homes menu — joining by a link and dragging: while a home is in
+hand, the avatar turns into a trash can. The order of homes lives in the database, the same
+on every device. And a "No homes yet" screen — before, whoever left their only home got a
+quietly created empty one.
+
+## Dec 5, Sat
+
+Last loose ends. First went through the console on production: after a deploy, an old tab
+still open asked for its old CSS, and Vercel served `index.html` instead with a 200 — hence
+"style with MIME type text/html". Now `/assets/` isn't rewritten: a missing file gets an
+honest 404, and the live files are cached for a year, since their names carry a hash.
+
+And the keyboard — yet again. On iPhone the sheet stood high above the keyboard and then
+slid down: it turned out `showModal()` focuses the first field itself and scrolls the page
+to it. While `showModal()` runs, the sheet's content is now `inert`, and the field gets
+focus afterwards, with `preventScroll`. Checked on the branch preview with a temporary
+numbers panel, then removed the panel. Android is simpler: the VirtualKeyboard API can lay
+the keyboard over the page, and the sheet stands on its height. Wrote that down in the
+iPhone notes.
+
+That's where I close active development — 1.11.0.

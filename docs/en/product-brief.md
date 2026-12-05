@@ -93,6 +93,13 @@ scanning, offline editing, complex roles.
 ## Open questions
 
 - How to invite: by email or something simpler? Email invites for a start.
+  **Answered:** simpler — a one-time link, no email at all
+  ([decision 0003](decisions/0003-anonymous-users.md)).
 - Several homes per person? One for now, but everything in the database hangs off
   `household_id`, so it won't need a rewrite later.
+  **Answered:** yes. A link to another home adds it to yours, with a switcher in the header
+  since v0.7; since v1.8 there's a homes menu, three of your own and five in all
+  ([decision 0027](decisions/0027-remove-home-and-home-menu.md)).
 - Same name twice in a section — allow it? Yes for now, let's see how it goes.
+  **Answered:** no. Since v0.9 a name doesn't repeat in a home, and since v1.0 one name is
+  one thing across home and shopping ([decision 0017](decisions/0017-one-name-one-thing.md)).
