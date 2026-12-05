@@ -100,8 +100,9 @@ For a while the old version keeps running on phones against the same database.
 
 Vercel builds the app straight from GitHub.
 
-- **Work happens in a feature branch:** `feat/<feature>`, `refactor/<what>`. A finished
-  feature is merged into `main`. Coming back to the same feature with fixes — a new
+- **Work happens in a branch:** `feat/<feature>`, `fix/<what>`, `refactor/<what>`,
+  `chore/<what>` for the repository and dependencies, `docs/<what>`. A finished branch is
+  merged into `main`. Coming back to the same feature with fixes — a new
   branch with the same name and the next version: `feat/drag-and-drop-v2`, then `-v3`.
 - **Any branch except `main` gets a preview.** Previews have no Supabase keys, so they
   run in demo mode and never touch the real database.
