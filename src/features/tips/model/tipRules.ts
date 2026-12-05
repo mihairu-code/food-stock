@@ -2,7 +2,7 @@ import { stockState } from '@/entities/product'
 import type { Product, Section } from '@/shared/api'
 import { DAY_MS } from '@/shared/lib/time'
 
-/** Советы — про привычки, поэтому начинаются не раньше третьего дня: сначала обучение. */
+/** Сначала обучение. */
 export const TIPS_FROM_DAY = 3
 /** Совет 1: продукт удалили меньше чем через столько дней после добавления — похоже на разовую покупку. */
 const ONE_OFF_DAYS = 7
@@ -79,10 +79,7 @@ export function accountTipDue({ anonymous, googleAvailable, appleBrowser, opens,
   return days >= ACCOUNT_DAYS || products >= ACCOUNT_PRODUCTS
 }
 
-/**
- * Совет «Меню домов» с одним домом (решение 0027): дом обжит — с 14-го дня и при 15 продуктах,
- * пора узнать, что можно завести ещё один. Со вторым домом совет приходит сразу, без этих сроков.
- */
+/** С одним домом — с 14-го дня и при 15 продуктах; со вторым домом совет приходит сразу. */
 export function homeSettled({ days, products }: { days: number; products: number }): boolean {
   return days >= HOMES_TIP_DAYS && products >= HOMES_TIP_PRODUCTS
 }

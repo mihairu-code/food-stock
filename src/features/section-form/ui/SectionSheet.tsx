@@ -7,22 +7,15 @@ import { notify } from '@/shared/lib/toast'
 import { useNameField } from '@/shared/lib/useNameField'
 import { closeSheet, FormSheet, NameIconFields, type SectionPick } from '@/shared/ui'
 
-/** Самые частые места в доме; остальные иконки — в панели. */
 const SECTION_EMOJIS = ['🧊', '🧺', '🍪', '🥫', '🧴']
 
 interface SectionSheetProps {
-  /** Раздел для переименования; без него шторка создаёт новый. */
   section?: Section
   onRequestDelete?: () => void
-  /** «Свой раздел» среди готовых: шторка ничего не создаёт, а отдаёт название и иконку. */
   pick?: SectionPick
 }
 
-/**
- * Создание и переименование раздела. Второй раздел с тем же названием не заводится (как
- * у продуктов, решение 0017): поле встряхивается. Сам раздел своё название не занимает —
- * можно сменить только иконку.
- */
+/** Двойник по названию не заводится; сам раздел своё название не занимает — можно сменить только иконку. */
 export function SectionSheet({ section, onRequestDelete, pick }: SectionSheetProps) {
   const t = useT()
   const { sections } = useHomeData()

@@ -5,19 +5,16 @@ import { ja } from './ja'
 import { ru, type Messages } from './ru'
 import { vi } from './vi'
 
-/**
- * Языки интерфейса. Все словари лежат в основном файле приложения: ленивая подгрузка
- * ломает открытую старую версию после выкладки новой (см. README, «Обновления»).
- */
+/** Все словари — в основном файле: ленивая подгрузка ломает открытую старую версию после выкладки. */
 export const LANGS = ['ru', 'en', 'ja', 'vi'] as const
 export type Lang = (typeof LANGS)[number]
-/** 'auto' — язык берётся из настроек устройства. */
+/** auto — язык устройства. */
 export type LangSetting = Lang | 'auto'
 export type MessageKey = keyof Messages
 export type Params = Record<string, string | number>
 export type Translate = (key: MessageKey, params?: Params) => string
 
-/** Названия языков на них самих — так их узнают в любом интерфейсе. */
+/** На самих языках — так их узнают в любом интерфейсе. */
 export const LANG_NAMES: Record<Lang, string> = {
   ru: 'Русский',
   en: 'English',
@@ -31,7 +28,7 @@ const FALLBACK: Lang = 'en'
 
 const isLang = (value: unknown): value is Lang => LANGS.includes(value as Lang)
 
-/** Первый поддерживаемый язык из предпочтений устройства: 'ja-JP' → 'ja'. */
+/** 'ja-JP' → 'ja'. */
 export function matchLang(preferred: readonly string[]): Lang {
   for (const tag of preferred) {
     const base = tag.toLowerCase().split('-')[0]
@@ -42,10 +39,7 @@ export function matchLang(preferred: readonly string[]): Lang {
 
 const pluralRules = new Map<Lang, Intl.PluralRules>()
 
-/**
- * Перевод по ключу. Сообщение с формами числа выбирает форму по `count`;
- * `{имя}` заменяется значением из params.
- */
+/** Форма числа выбирается по `count`; `{имя}` заменяется значением из params. */
 export function format(lang: Lang, key: MessageKey, params?: Params): string {
   const entry = DICTS[lang][key]
   let text: string
@@ -76,7 +70,7 @@ let setting: LangSetting = readSetting()
 let lang: Lang = setting === 'auto' ? deviceLang() : setting
 const listeners = new Set<() => void>()
 
-/** Язык страницы и название приложения: их читают скринридер и «На экран „Домой“». */
+/** Их читают скринридер и «На экран „Домой“». */
 function applyToDocument(): void {
   if (typeof document === 'undefined') return
   document.documentElement.lang = lang
@@ -119,16 +113,14 @@ function subscribe(listener: () => void): () => void {
   return () => listeners.delete(listener)
 }
 
-/** Перевод на текущий язык — для кода вне компонентов. */
+/** Для кода вне компонентов. */
 export const translate: Translate = (key, params) => format(lang, key, params)
 
-// По одной функции на язык: ссылка не меняется, пока язык тот же, и её можно
-// класть в зависимости useCallback и в пропсы memo-компонентов.
+// По одной функции на язык: ссылка стабильна, пока язык тот же, — годится для useCallback и memo.
 const translators = Object.fromEntries(
   LANGS.map((code) => [code, ((key, params) => format(code, key, params)) satisfies Translate]),
 ) as Record<Lang, Translate>
 
-/** Перевод на текущий язык; компонент перерисуется, когда язык сменят. */
 export function useT(): Translate {
   return translators[useSyncExternalStore(subscribe, getLang, getLang)]
 }

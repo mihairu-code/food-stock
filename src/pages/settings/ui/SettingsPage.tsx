@@ -35,7 +35,7 @@ export function SettingsPage() {
       onConfirm: () => signOut.mutate(),
     })
 
-  // Номер версии — под всеми настройками, прямо на фоне: по нему разбирают отзывы.
+  // По номеру версии разбирают отзывы.
   const version = <p className="app-version">{t('settings.version', { version: APP_VERSION })}</p>
 
   if (backend.mode === 'local') {

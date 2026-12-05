@@ -1,13 +1,9 @@
 /**
- * Поиск по названию: что считается совпадением и как найденное упорядочено.
- *
- * Сравниваются названия, приведённые к одному виду: нижний регистр, `ё` = `е`, пробелы
- * подряд — один. У латиницы снимается диакритика: `pho` находит `phở`, `đ` = `d`.
- * Кириллицу (кроме `ё`) и японский не трогаем: разложение превратило бы `й` в `и`,
- * а `が` в `か` — это другие буквы, а не та же с пометкой.
+ * Названия приводятся к одному виду: регистр, `ё` = `е`, пробелы подряд — один. У латиницы
+ * снимается диакритика (`pho` находит `phở`); кириллицу и японский не трогаем: `й` и `が` — другие буквы.
  */
 
-/** Совпадение в исходном названии: подсвечивается [start, end). */
+/** Подсвечивается [start, end). */
 export interface NameMatch {
   start: number
   end: number
@@ -15,7 +11,6 @@ export interface NameMatch {
 
 interface Normalized {
   text: string
-  /** Для каждого символа text — где в исходной строке начинается и кончается его источник. */
   from: number[]
   to: number[]
 }
@@ -62,10 +57,9 @@ function normalize(source: string): Normalized {
   return { text: text.join(''), from, to }
 }
 
-/** Запрос в том виде, в каком его сравнивают; пустая строка — искать нечего. */
+/** Пустая строка — искать нечего. */
 export const normalizeQuery = (query: string): string => normalize(query).text.trim()
 
-/** Где совпадение: 0 — с начала названия, 1 — с начала слова, 2 — в середине. */
 type MatchRank = 0 | 1 | 2
 
 function findInName(name: string, query: string): { match: NameMatch; rank: MatchRank } | null {
@@ -89,11 +83,7 @@ function findInName(name: string, query: string): { match: NameMatch; rank: Matc
   }
 }
 
-/**
- * Продукты, в названии которых есть запрос (`query` — уже из normalizeQuery), с местом
- * совпадения. Сначала совпадение с начала названия, затем с начала слова, затем в середине;
- * при равенстве — порядок, в котором продукты пришли (ручной порядок раздела).
- */
+/** `query` — из normalizeQuery. Сначала с начала названия, затем с начала слова, затем в середине. */
 export function matchProductsByName<T extends { name: string }>(
   products: readonly T[],
   query: string,

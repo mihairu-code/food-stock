@@ -8,13 +8,13 @@ import { ShoppingRow } from './ShoppingRow'
 interface ShoppingProductRowProps {
   product: Product
   sectionName: string
-  /** Ручные позиции с тем же названием — уходят вместе с покупкой. */
+  /** Уходят вместе с покупкой. */
   manualTwins: ShoppingItem[]
   actions: ShoppingActions
   ghost?: boolean
 }
 
-/** Продукт дома, положенный в покупки. Точка на иконке — есть ли он ещё дома. */
+/** Точка на иконке — есть ли он ещё дома. */
 export const ShoppingProductRow = memo(function ShoppingProductRow({
   product,
   sectionName,

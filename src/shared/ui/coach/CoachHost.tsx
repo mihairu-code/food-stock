@@ -17,10 +17,7 @@ import { findCoachTarget, isMoving } from './findCoachTarget'
 const SETTLE_MS = 600
 const MAX_WAIT_MS = 60 * 60 * 1000
 
-/**
- * Где элемент первого шага: на экране и стоит на месте (или окну он не нужен — оно по центру),
- * ещё едет (раздел над ним разворачивается) или его нет на экране.
- */
+/** Элемент первого шага на месте, ещё едет (раздел разворачивается) или не на экране. */
 function targetState(request: CoachRequest): 'ready' | 'moving' | 'hidden' {
   const first = request.steps[0].target
   if (!first) return 'ready'
@@ -30,10 +27,8 @@ function targetState(request: CoachRequest): 'ready' | 'moving' | 'hidden' {
 }
 
 /**
- * Место для окон подсказок и советов. Монтируется один раз в каркасе приложения. Окно
- * открывается только на спокойном экране: без шторки, без тоста с «Вернуть» (окно закрыло
- * бы его кнопку), без экранной клавиатуры и не посреди перетаскивания. Поиск экран
- * исключает сам: пока он открыт, окон не предлагает.
+ * Окно открывается только на спокойном экране: без шторки, без тоста с «Вернуть»,
+ * без клавиатуры и не посреди перетаскивания.
  */
 export function CoachHost() {
   const candidates = useCoachCandidates()
@@ -58,9 +53,7 @@ export function CoachHost() {
       // Пока открыта клавиатура или строку несут пальцем, окно подождёт.
       const busy =
         document.documentElement.hasAttribute('data-keyboard') || document.querySelector("[data-dragging='true']") !== null
-      // Окно, чьего элемента нет на экране (строку ещё не дорисовали, раздел свёрнут, а
-      // открыть его окно не умеет), уступает следующему: одно такое не держит всю очередь.
-      // Окно, чья строка ещё едет, очередь держит: через мгновение оно встанет на место.
+      // Окно без элемента на экране уступает следующему; окно, чья строка ещё едет, очередь держит.
       const canReveal = (request: CoachRequest) => request.reveal !== undefined && !revealed.current.has(request.id)
       const pick = busy
         ? null
@@ -81,8 +74,7 @@ export function CoachHost() {
     return () => window.clearTimeout(timer)
   }, [active, calm, candidates, seen, attempt])
 
-  // Повод пропал, пока окно открыто (продукт удалили на другом телефоне): закрываем молча,
-  // при новом поводе окно покажется снова.
+  // Повод пропал, пока окно открыто (продукт удалили на другом телефоне): закрываем молча.
   const withdrawn = active !== null && !candidates.some((candidate) => candidate.request.id === active.id)
   useEffect(() => {
     if (withdrawn) finishCoach(active.id, { seen: false })

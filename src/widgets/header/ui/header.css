@@ -1,7 +1,5 @@
-/* Шапка экрана: дом, участники, заголовок. */
-
 .header {
-  /* Сверху — запас под системное затемнение у строки состояния (iOS рисует его сама). */
+  /* Запас под системное затемнение у строки состояния. */
   padding: calc(env(safe-area-inset-top) + var(--space-7)) var(--space-6) var(--space-5);
 }
 
@@ -26,7 +24,6 @@
   white-space: nowrap;
 }
 
-/* Заголовок экрана слева, аватарка дома с меню домов справа. */
 .header-row {
   display: flex;
   align-items: center;
@@ -34,7 +31,6 @@
   gap: var(--space-3);
 }
 
-/* Аватарка дома и кружки меню — то же стекло, что у карточек. */
 .header .avatar {
   background: var(--card-glass);
   -webkit-backdrop-filter: var(--card-blur);

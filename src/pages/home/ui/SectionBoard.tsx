@@ -16,9 +16,9 @@ import { ProductRow } from './ProductRow'
 import { SectionCard } from './SectionCard'
 import { SectionHeading } from './SectionHeading'
 
-/** Высота разделов меняется прямо во время жеста (раздел раздвигается, сворачивается) — их нужно перемерять. */
+/** Высота разделов меняется прямо во время жеста — их нужно перемерять. */
 const MEASURING = { droppable: { strategy: MeasuringStrategy.Always } }
-/** Пока идёт поиск, перетаскивать нельзя: в отфильтрованном списке не видно, куда встанет строка. */
+/** Во время поиска не видно, куда встанет строка. */
 const NO_SENSORS: [] = []
 
 interface SectionFound {
@@ -29,15 +29,11 @@ interface SectionFound {
 interface SectionBoardProps {
   sections: Section[]
   products: Product[]
-  /** Запрос поиска по дому (из normalizeQuery); пустой — показываем весь дом. */
+  /** Из normalizeQuery; пустой — весь дом. */
   query: string
 }
 
-/**
- * Разделы дома с продуктами. Всё здесь можно перетаскивать: продукты и сами разделы.
- * Во время поиска видны только найденные продукты в своих разделах, раскрытых на это
- * время; разделы без совпадений скрыты.
- */
+/** Во время поиска видны только найденные продукты в раскрытых разделах. */
 export function SectionBoard({ sections, products, query }: SectionBoardProps) {
   const t = useT()
   const actions = useProductActions()
@@ -51,8 +47,7 @@ export function SectionBoard({ sections, products, query }: SectionBoardProps) {
     [t, sectionById, productById],
   )
 
-  // Продукты каждого раздела в порядке доски. Пересчитываются только при изменении доски
-  // или данных: на каждый кадр перетаскивания и на каждый тост их собирать незачем.
+  // Не на каждый кадр перетаскивания и не на каждый тост.
   const productsBySection = useMemo(
     () =>
       new Map(
@@ -65,8 +60,7 @@ export function SectionBoard({ sections, products, query }: SectionBoardProps) {
   )
   const productsOf = (sectionId: string) => productsBySection.get(sectionId) ?? []
 
-  // Найденное по разделам. Сохранённое сворачивание не трогаем: после поиска разделы
-  // снова свёрнуты так, как их оставили.
+  // Сохранённое сворачивание не трогаем: после поиска разделы свёрнуты, как их оставили.
   const found = useMemo(() => {
     if (!query) return null
     const bySection = new Map<string, SectionFound>()
@@ -94,7 +88,7 @@ export function SectionBoard({ sections, products, query }: SectionBoardProps) {
 
   const draggedProduct = active?.kind === 'product' ? productById.get(active.id) : undefined
   const draggedSection = active?.kind === 'section' ? sectionById.get(active.id) : undefined
-  // Раздел, в который сейчас попадёт продукт, подсвечен: это видно, даже когда он свёрнут.
+  // Видно, даже когда раздел свёрнут.
   const targetSection = draggedProduct && sectionOf(board, draggedProduct.id)
 
   return (
@@ -115,8 +109,7 @@ export function SectionBoard({ sections, products, query }: SectionBoardProps) {
               key={sectionId}
               section={section}
               products={sectionFound?.products ?? productsOf(sectionId)}
-              // Пока переставляют разделы, они свёрнуты до шапок — так список умещается на экране.
-              // Во время поиска раздел с найденным раскрыт, даже если его свернули.
+              // Пока переставляют разделы, они свёрнуты до шапок; во время поиска раздел с найденным раскрыт.
               open={
                 sectionFound
                   ? !foldedWhileSearching.has(sectionId)
@@ -131,7 +124,7 @@ export function SectionBoard({ sections, products, query }: SectionBoardProps) {
         })}
       </SortableContext>
 
-      {/* В body, а не внутри экрана: у экрана бывает transform, и «призрак» уехал бы из-под пальца. */}
+      {/* В body: у экрана бывает transform, и «призрак» уехал бы из-под пальца. */}
       {createPortal(
         <DragOverlay dropAnimation={DROP_ANIMATION}>
           {draggedProduct && (
@@ -140,7 +133,6 @@ export function SectionBoard({ sections, products, query }: SectionBoardProps) {
             </div>
           )}
           {draggedSection && (
-            // Раздел под пальцем: только шапка.
             <div className="card drag-ghost section-ghost" inert>
               <SectionHeading section={draggedSection} count={productsOf(draggedSection.id).length} />
             </div>

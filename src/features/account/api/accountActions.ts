@@ -5,7 +5,6 @@ import { saveMergeTicket } from '@/shared/lib/mergeTicket'
 import { forgetPersonOnDevice } from '@/shared/lib/personOnDevice'
 import { useSession } from '@/shared/session'
 
-/** Настроен ли на сервере вход через Google. */
 export function useGoogleAvailable(): boolean {
   const google = useQuery({
     queryKey: qk.googleAvailable,
@@ -15,10 +14,7 @@ export function useGoogleAvailable(): boolean {
   return google.data === true
 }
 
-/**
- * Вход через Google с этого устройства. Билет помечает анонимного пользователя:
- * после входа всё, что он успел завести, перейдёт в аккаунт.
- */
+/** Билет помечает анонимного пользователя: после входа всё, что он завёл, перейдёт в аккаунт. */
 export function useGoogleSignIn() {
   const userId = useSession().user.id
   return useAction(
@@ -30,7 +26,7 @@ export function useGoogleSignIn() {
   )
 }
 
-/** Выход: на общем устройстве после него не остаётся ни почты, ни имени, ни домов человека. */
+/** На общем устройстве после выхода не остаётся ни почты, ни имени, ни домов человека. */
 export function useSignOut() {
   return useAction(async () => {
     await backend.signOut()
@@ -40,7 +36,7 @@ export function useSignOut() {
   })
 }
 
-/** Удаление аккаунта и данных (решение 0026): на устройстве после него тоже ничего не остаётся. */
+/** На устройстве после удаления тоже ничего не остаётся. */
 export function useDeleteAccount() {
   return useAction(
     async () => {
@@ -52,7 +48,6 @@ export function useDeleteAccount() {
   )
 }
 
-/** Только демо-режим: вернуть данные к исходным. */
 export function useResetLocalData() {
   return useAction(async () => backend.resetLocalData?.(), {
     done: 'toast.demoRestored',

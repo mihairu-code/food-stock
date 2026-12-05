@@ -7,11 +7,8 @@ const sectionOfRow = (container: DroppableContainer) =>
   container.data.current?.sortable?.containerId as string | undefined
 
 /**
- * Над чем сейчас находится перетаскиваемое.
- *
- * Раздел сравнивается только с разделами. Продукт — сначала с продуктом прямо под
- * пальцем; если палец над шапкой раздела или кнопкой «Добавить», берётся ближайший
- * продукт этого раздела, а у пустого или свёрнутого раздела — сам раздел.
+ * Раздел сравнивается только с разделами. Продукт — сначала с продуктом под пальцем; над шапкой
+ * или «Добавить» — ближайший продукт раздела, а у пустого или свёрнутого — сам раздел.
  */
 export const boardCollision: CollisionDetection = (args) => {
   const only = (keep: (container: DroppableContainer) => boolean) =>

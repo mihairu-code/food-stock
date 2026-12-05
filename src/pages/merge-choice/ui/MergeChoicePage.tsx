@@ -9,11 +9,7 @@ interface MergeChoicePageProps {
   onChoose: (keep: MergeKeep) => void
 }
 
-/**
- * И на устройстве, и в аккаунте есть свои дома с данными — человек выбирает, какие оставить.
- * Экран стоит до каркаса приложения, где живёт SheetHost, поэтому шторку подтверждения
- * рисует сам.
- */
+/** Экран стоит до каркаса с SheetHost, поэтому шторку подтверждения рисует сам. */
 export function MergeChoicePage({ email, preview, onChoose }: MergeChoicePageProps) {
   const t = useT()
   const sheet = useActiveSheet()

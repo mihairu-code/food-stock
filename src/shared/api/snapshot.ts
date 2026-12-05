@@ -2,13 +2,11 @@ import { queryClient } from './queryClient'
 import { readStoredJson, writeStored } from '@/shared/lib/storage'
 
 /**
- * Снимок последних загруженных данных дома. При запуске приложение сразу показывает
- * его и в фоне перечитывает данные с сервера — человек не смотрит на «Загрузка…»,
- * пока идут запросы. Снимок принадлежит одному пользователю: при выходе и смене
- * пользователя он стирается, поэтому чужие данные на устройстве не остаются.
+ * Снимок данных дома: при запуске он сразу на экране, а данные перечитываются в фоне.
+ * Принадлежит одному пользователю и стирается при выходе.
  */
 const KEY = 'home-stock:snapshot'
-/** Меняется, когда меняется форма сохранённых данных: старый снимок тогда не читается. */
+/** Меняется вместе с формой данных: старый снимок тогда не читается. */
 const VERSION = 1
 const SAVE_DELAY_MS = 1000
 const HOME_PARTS = new Set(['sections', 'products', 'shopping-items', 'members'])
@@ -38,23 +36,18 @@ function read(): Snapshot | null {
 const remove = () => writeStored(KEY, null)
 
 function save(): void {
-  // Пока свои правки летят на сервер, в кэше лежит оптимистичное состояние;
-  // после ответа данные перечитаются, и снимок сохранится уже с настоящими.
+  // Пока правки летят на сервер, в кэше оптимистичное состояние; снимок сохранится после ответа.
   if (!owner || queryClient.isMutating() > 0) return
   const queries = queryClient
     .getQueryCache()
     .getAll()
     .filter((query) => isSaved(query.queryKey, query.state.data))
     .map((query): Snapshot['queries'][number] => [query.queryKey, query.state.data])
-  // Хранилище переполнено или недоступно — следующий запуск просто начнётся с загрузки.
+  // Не записалось — следующий запуск просто начнётся с загрузки.
   writeStored(KEY, JSON.stringify({ version: VERSION, userId: owner, queries } satisfies Snapshot))
 }
 
-/**
- * Кладёт в кэш данные прошлого запуска этого пользователя и дальше сохраняет свежие.
- * Восстановленные данные помечены временем 0, то есть сразу считаются устаревшими
- * и перечитываются с сервера.
- */
+/** Восстановленные данные помечены временем 0: они сразу устаревшие и перечитываются. */
 export function openSnapshot(userId: string): void {
   owner = userId
   const snapshot = read()
@@ -69,7 +62,6 @@ export function openSnapshot(userId: string): void {
   }
 }
 
-/** Пользователя больше нет (выход) — его данные с устройства стираются. */
 export function dropSnapshot(): void {
   owner = null
   clearTimeout(timer)

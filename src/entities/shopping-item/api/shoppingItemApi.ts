@@ -22,7 +22,7 @@ export function useCreateShoppingItem() {
   )
 }
 
-/** Название и иконка ручной позиции; место в списке не меняется. */
+/** Место в списке не меняется. */
 export function useEditShoppingItem() {
   return useHomeMutation(
     ({ id, patch }: { id: string; patch: ShoppingItemPatch }) => backend.updateShoppingItem(id, patch),
@@ -38,7 +38,7 @@ export function useDeleteShoppingItem() {
   )
 }
 
-/** Ручная позиция куплена и становится продуктом раздела — атомарно, одним вызовом сервера. */
+/** Атомарно, одним вызовом сервера. */
 export function usePurchaseShoppingItem() {
   const userId = useSession().user.id
   return useHomeMutation(

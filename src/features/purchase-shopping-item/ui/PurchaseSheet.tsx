@@ -6,11 +6,7 @@ import { useT } from '@/shared/i18n'
 import { notify } from '@/shared/lib/toast'
 import { closeSheet, FormSheet, Sheet, SheetActions } from '@/shared/ui'
 
-/**
- * Ручная позиция куплена. Её можно положить в раздел — тогда она станет продуктом дома
- * и, закончившись, сама вернётся в покупки, — или просто отметить купленной, никуда
- * не добавляя: так поступают с разовыми покупками, за которыми дома следить незачем.
- */
+/** Положить в раздел — станет продуктом дома; или отметить купленной, никуда не добавляя (разовая покупка). */
 export function PurchaseSheet({ item }: { item: ShoppingItem }) {
   const t = useT()
   const sections = useSortedSections()
@@ -26,7 +22,6 @@ export function PurchaseSheet({ item }: { item: ShoppingItem }) {
     closeSheet()
   }
 
-  /** Куплено, но домой не добавляем: позиция просто уходит из списка. */
   function markBoughtWithoutStoring() {
     deleteItem.mutate(item.id)
     notify('toast.boughtNotStored', { name: item.name })

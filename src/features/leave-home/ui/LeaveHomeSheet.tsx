@@ -6,11 +6,7 @@ import { useT } from '@/shared/i18n'
 import { useSession } from '@/shared/session'
 import { closeSheet, FormSheet } from '@/shared/ui'
 
-/**
- * Владелец покидает общий дом и сам выбирает, кто станет владельцем (решение 0027).
- * Заранее выбран тот, кто в доме дольше всех, — его назначила бы и база без выбора.
- * `home` — дом из меню домов; по умолчанию открытый.
- */
+/** Заранее выбран тот, кто в доме дольше всех, — его назначила бы и база. `home` — дом из меню домов. */
 export function LeaveHomeSheet({ home }: { home?: Household }) {
   const t = useT()
   const { user, household: current, memberships } = useSession()

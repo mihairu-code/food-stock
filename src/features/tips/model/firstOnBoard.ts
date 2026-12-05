@@ -1,11 +1,7 @@
 import { groupProductsBySection } from '@/entities/product'
 import type { Product, Section } from '@/shared/api'
 
-/**
- * Первый продукт доски — на него встают окна обучения и советов. Сначала ищем в развёрнутых
- * разделах: продукт уже на экране, у верха, а у нового человека это и есть только что
- * добавленный. Если там подходящего нет — в свёрнутых: окно развернёт его раздел.
- */
+/** Сначала в развёрнутых разделах (продукт у верха экрана), затем в свёрнутых — окно развернёт раздел. */
 export function firstOnBoard(
   sections: readonly Section[],
   products: readonly Product[],

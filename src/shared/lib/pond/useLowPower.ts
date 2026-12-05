@@ -2,10 +2,7 @@ import { useEffect, useState } from 'react'
 import { isStandalone } from '../device'
 import { watchLowPower } from './lowPower'
 
-/**
- * Заряд на исходе или энергосбережение — только в установленном приложении: его держат
- * открытым дольше, чем вкладку. watching — следить ли вообще (выбраны карпы).
- */
+/** Только в установленном приложении: его держат открытым дольше вкладки. */
 export function useLowPower(watching: boolean): boolean {
   const [low, setLow] = useState(false)
   useEffect(() => {

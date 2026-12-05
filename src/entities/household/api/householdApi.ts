@@ -6,7 +6,6 @@ import { clearLastHomeLeft, markLastHomeLeft } from '../lib/lastHomeLeft'
 import { markLeftHousehold, unmarkLeftHousehold } from '../lib/leftHouseholds'
 import { placeMemberships } from '../lib/placeMemberships'
 
-/** Название и аватарка дома; меняет их владелец. */
 export function useUpdateHousehold() {
   const householdId = useHouseholdId()
   return useAction((patch: HouseholdPatch) => backend.updateHousehold(householdId, patch), {
@@ -16,10 +15,8 @@ export function useUpdateHousehold() {
 }
 
 /**
- * Уйти из дома самому — выйти или удалить его. Дом пропадёт из списка, и отметка не даст
- * сказать о нём «Дома больше нет в вашем списке». Если это был открытый дом, дальше
- * открывается другой; если других нет, новый пустой создаст HouseholdGate, как при первом
- * запуске. Другой дом из меню домов уходит, а открытый остаётся.
+ * Дом пропадает из списка, и отметка не даёт сказать о нём «Дома больше нет в вашем списке».
+ * Ушли из открытого — открывается другой; других нет — новый пустой создаст HouseholdGate.
  */
 function useGoneFromHousehold() {
   const { household: current, memberships, selectHousehold } = useSession()
@@ -39,23 +36,19 @@ function useGoneFromHousehold() {
 }
 
 interface LeaveRequest {
-  /** Какой дом покинуть; по умолчанию — открытый. */
+  /** По умолчанию — открытый. */
   home?: Household
-  /** Наследник владельца общего дома. */
   heirId?: string
 }
 
-/**
- * Покинуть дом. Владелец общего дома передаёт его `heirId`; без наследника владельцем
- * станет тот, кто в доме дольше всех (решение 0027).
- */
+/** Без наследника владельцем станет тот, кто в доме дольше всех. */
 export function useLeaveHousehold() {
   const { household: current, memberships } = useSession()
   const gone = useGoneFromHousehold()
   return useAction(
     async ({ home = current, heirId }: LeaveRequest) => {
-      // Уходит из единственного дома — дальше вопрос «создать свой или вступить», а не пустой
-      // дом. Отметка — до запроса: список домов может опустеть по Realtime раньше ответа.
+      // Ушли из единственного дома — дальше вопрос «создать свой или вступить», а не пустой дом.
+      // Отметка — до запроса: список домов может опустеть по Realtime раньше ответа.
       const onlyHome = memberships.every(({ household }) => household.id === home.id)
       if (onlyHome) markLastHomeLeft()
       try {
@@ -70,10 +63,7 @@ export function useLeaveHousehold() {
   )
 }
 
-/**
- * Удалить дом со всеми данными — у всех участников (решение 0027); по умолчанию открытый.
- * Последний дом человека так «очищается»: после удаления приложение создаёт ему новый пустой.
- */
+/** У всех участников; по умолчанию открытый. Последний дом так «очищается»: приложение создаст новый пустой. */
 export function useDeleteHousehold() {
   const { household: current } = useSession()
   const gone = useGoneFromHousehold()
@@ -87,10 +77,7 @@ export function useDeleteHousehold() {
   )
 }
 
-/**
- * Свой порядок домов после перетаскивания в меню домов (миграция 0023). Список домов
- * меняется сразу, без ожидания сервера; если сохранить не вышло, порядок возвращается.
- */
+/** Список меняется сразу; если сохранить не вышло, порядок возвращается. */
 export function useReorderHouseholds() {
   return useMutation({
     mutationFn: (householdIds: string[]) => backend.reorderHouseholds(householdIds),
@@ -111,11 +98,10 @@ export function useReorderHouseholds() {
 interface NewHousehold {
   name: string
   icon: string
-  /** Имя человека в новом доме. */
   displayName: string
 }
 
-/** Создать ещё один свой дом и сразу открыть его (решение 0027). Своих — не больше трёх. */
+/** Новый дом сразу открывается. */
 export function useCreateHousehold() {
   const selectHousehold = useSelectHousehold()
   return useAction(

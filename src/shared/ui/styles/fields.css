@@ -1,5 +1,3 @@
-/* Поля формы: подпись, ввод, ошибка. */
-
 .field-error {
   margin: 0;
   color: var(--red);
@@ -8,7 +6,7 @@
 
 .field {
   display: grid;
-  /* minmax(0, …) не даёт широкому содержимому растянуть шторку за край экрана */
+  /* minmax(0, …): широкое содержимое не растягивает шторку за край экрана. */
   grid-template-columns: minmax(0, 1fr);
   gap: var(--space-2);
   margin-bottom: var(--space-4);
@@ -37,11 +35,10 @@
   border: 1px solid var(--line);
   border-radius: var(--radius-lg);
   background: var(--bg);
-  /* Не меньше 16px — иначе iOS увеличивает страницу при фокусе на поле. */
+  /* Не меньше 16px — иначе iOS увеличивает страницу при фокусе. */
   font-size: max(var(--text-base), 16px);
 }
 
-/* Многострочное поле: строки помещаются целиком, высоту можно потянуть вниз. */
 .field textarea {
   min-height: 7.5rem;
   padding: var(--space-3);
@@ -49,8 +46,7 @@
   resize: vertical;
 }
 
-/* Фокус в поле — рамка цвета акцента вдвое толще. Вторая линия — тень, поэтому вёрстка
-   не сдвигается. Так и на телефоне, и с клавиатуры; оранжевой обводки у полей нет. */
+/* Вторая линия рамки — тень: вёрстка не сдвигается. */
 .field :is(input, select, textarea):focus,
 .inline-select:focus {
   outline: none;
@@ -58,8 +54,7 @@
   box-shadow: 0 0 0 1px var(--accent);
 }
 
-/* Ошибка в поле: красная рамка, текст ошибки — под полем, внутри того же блока.
-   Правило ниже фокуса: ошибка важнее, и в фокусе рамка остаётся красной. */
+/* Правило ниже фокуса: в фокусе рамка остаётся красной. */
 .field[data-invalid='true'] :is(input, select, textarea) {
   border-color: var(--red);
   box-shadow: 0 0 0 1px var(--red);

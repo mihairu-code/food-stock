@@ -21,14 +21,10 @@ interface SheetProps {
   children: ReactNode
 }
 
-/**
- * Нижняя шторка на нативном <dialog>: фокус остаётся внутри, Esc закрывает, на телефоне
- * её можно стянуть вниз. Монтируется только пока открыта — так форма внутри каждый раз чистая.
- */
+/** Шторка на <dialog>. Монтируется, только пока открыта, — форма внутри каждый раз чистая. */
 export function Sheet({ title, description, children }: SheetProps) {
   const ref = useRef<HTMLDialogElement>(null)
   const titleId = useId()
-  // Нажатие началось на затемнении, а не на самой шторке.
   const pressedBackdrop = useRef(false)
   useSheetDismiss(ref)
   useFocusFieldOnTap(ref)
@@ -36,18 +32,14 @@ export function Sheet({ title, description, children }: SheetProps) {
   useEffect(() => {
     const dialog = ref.current
     if (!dialog || dialog.open) return
-    // Сам showModal ставит фокус на первый элемент, и с прокруткой: iPhone, открывая
-    // клавиатуру для поля у низа экрана, сдвигал весь экран вверх, шторка уезжала и потом
-    // съезжала обратно. Пока содержимое inert, фокусу некуда встать, кроме самой шторки;
-    // куда ему перейти, решается ниже — без прокрутки (`focusField`).
+    // showModal ставит фокус с прокруткой, и iPhone сдвигал экран вместе со шторкой. Пока
+    // содержимое inert, фокус встаёт на саму шторку; дальше — focusField, без прокрутки.
     const body = dialog.firstElementChild as HTMLElement | null
     if (body) body.inert = true
     dialog.showModal()
     if (body) body.inert = false
-    // Первое поле ввода получает фокус — вызвать клавиатуру. А кнопка или плитка раздела
-    // осталась бы с рамкой фокуса: нажатия по соседним плиткам фокус не забирают (чтобы не
-    // пряталась клавиатура), и рамка висела бы на первой плитке, какую ни выбери. Тогда фокус
-    // остаётся на шторке, если только элемент не попросил его явно (data-autofocus).
+    // Фокус — в первое поле ввода (вызвать клавиатуру) или в data-autofocus;
+    // на кнопке или плитке висела бы рамка фокуса.
     const requested = dialog.querySelector<HTMLElement>('[data-autofocus]')
     const field = textField(requested ?? firstFocusable(dialog))
     if (field) focusField(field)
@@ -69,9 +61,8 @@ export function Sheet({ title, description, children }: SheetProps) {
         pressedBackdrop.current = event.target === ref.current
       }}
       onClick={(event) => {
-        // Закрывает только нажатие, которое и началось, и закончилось на затемнении. Шторка
-        // под пальцем может сдвинуться (закрылась панель иконок, выехала клавиатура) — тогда
-        // касание поля «заканчивается» на затемнении, и без этой проверки шторка закрывалась.
+        // Только нажатие, начатое и законченное на затемнении: шторка под пальцем может
+        // сдвинуться, и касание поля «закончится» на затемнении.
         if (event.target === ref.current && pressedBackdrop.current) closeSheet()
       }}
     >

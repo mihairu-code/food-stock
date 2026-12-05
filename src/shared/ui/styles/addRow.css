@@ -1,5 +1,3 @@
-/* AddRow: строка-кнопка «＋ Добавить…». */
-
 .add-row {
   display: flex;
   min-height: 3rem;

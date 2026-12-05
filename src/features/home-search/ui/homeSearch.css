@@ -1,7 +1,7 @@
-/* Лупа у нижней панели и поле, в которое она растягивается. Вид кнопки — от .tab. */
+/* Вид кнопки — от .tab. */
 
 .home-search {
-  /* Крестик — цель для пальца, но не шире кнопки панели: при крупном шрифте поле и так узкое. */
+  /* Не шире кнопки панели: при крупном шрифте поле и так узкое. */
   --search-clear-size: min(var(--tab-size), var(--tap-size));
 
   position: relative;
@@ -10,20 +10,18 @@
   height: var(--tab-size);
 }
 
-/* На других вкладках и в маленьком доме лупы нет; место за ней остаётся, вкладки не едут. */
+/* Место за лупой остаётся, вкладки не едут. */
 .home-search[data-available='false'] {
   opacity: 0;
   scale: 0.8;
   pointer-events: none;
 }
 
-/* Открытое поле — вся колонка без кнопки «Дом» и зазора. Ширина задана числом, а не
-   flex-grow: переход flex-grow делит свободное место неравномерно, и правый край дёргался. */
+/* Ширина числом, а не flex-grow: переход flex-grow делит место неравномерно, и край дёргался. */
 .tabs[data-search-open='true'] .home-search {
   width: calc(var(--tabs-column) - 2 * var(--tabs-inline) - var(--tab-size) - var(--tabs-gap));
 }
 
-/* Лупа: закрытой занимает всю кнопку; в открытом поле остаётся значком слева. */
 .home-search-toggle {
   position: absolute;
   inset: 0 auto 0 0;
@@ -48,20 +46,18 @@
   inset: 0;
   width: 100%;
   min-width: 0;
-  /* Текст — за значком лупы с заметным зазором и до крестика. На узком экране зазор
-     ужимается, как зазоры панели: на 320 подсказка «Название продукта» помещается целиком. */
+  /* На узком экране зазор ужимается: на 320 подсказка помещается целиком. */
   padding: 0 calc(var(--search-clear-size) / 2 + var(--space-3)) 0 calc(var(--tab-size) / 2 + min(var(--space-5), 5vw));
   text-overflow: ellipsis;
   border: 0;
   border-radius: inherit;
   background: transparent;
   color: var(--ink);
-  /* Не меньше 1rem: с шрифтом мельче iPhone приближает страницу при фокусе. */
+  /* Не меньше 1rem: иначе iPhone приближает страницу при фокусе. */
   font: inherit;
   font-size: var(--text-base);
   opacity: 0;
   pointer-events: none;
-  /* Без обводки фокуса: раскрытое поле с курсором и так видно, рамка вокруг него лишняя. */
   outline: none;
   appearance: none;
   transition: opacity 0.12s ease;
@@ -71,7 +67,7 @@
   color: var(--muted);
 }
 
-/* Свой крестик — «Очистить и закрыть»; браузерный только стирал бы запрос. */
+/* Свой крестик «Очистить и закрыть»; браузерный только стирал бы запрос. */
 .home-search-input::-webkit-search-cancel-button {
   appearance: none;
 }
@@ -94,8 +90,7 @@
   color: var(--muted);
 }
 
-/* Окно подсказки про поиск: лупа трясётся, пока оно открыто. Без движения — стоит,
-   её и так выделяет вырез. */
+/* Окно подсказки про поиск: лупа трясётся. */
 .home-search-toggle[data-coach-motion='shake'] svg {
   animation: search-shake 1.5s 0.2s ease-in-out infinite;
 }

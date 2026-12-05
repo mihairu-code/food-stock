@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 
-/** Превращает `<b>…</b>` в переводе в выделение: порядок слов в каждом языке свой. */
+/** `<b>…</b>` в переводе: порядок слов в каждом языке свой. */
 export function rich(text: string): ReactNode {
   return text
     .split(/<b>(.*?)<\/b>/)

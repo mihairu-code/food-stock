@@ -1,13 +1,10 @@
 import { isStandalone } from '../device'
 
-/** Устройство, под которое показывается инструкция установки. */
 export type InstallDevice = 'iphone' | 'ipad' | 'android' | 'windows' | 'mac' | 'computer'
 
 /**
- * Как поставить приложение в этом браузере:
- * ios — Safari на iPhone и iPad, ios-other — другой браузер там же (Chrome, Firefox),
- * android — меню браузера на Android, desktop — значок установки в Chrome, Edge и
- * других браузерах на Chromium, safari-mac — «Добавить в Dock», none — браузер не умеет.
+ * ios — Safari на iPhone и iPad, ios-other — другой браузер там же, android — меню браузера,
+ * desktop — значок установки в Chromium, safari-mac — «Добавить в Dock», none — браузер не умеет.
  */
 export type InstallMethod = 'ios' | 'ios-other' | 'android' | 'desktop' | 'safari-mac' | 'none'
 
@@ -16,10 +13,7 @@ export interface InstallTarget {
   method: InstallMethod
 }
 
-/**
- * Что предложить человеку на экране входа. null — приложение уже открыто с экрана
- * «Домой» или в своём окне, предлагать нечего.
- */
+/** null — приложение уже открыто с экрана «Домой» или в своём окне. */
 export function installTarget(
   userAgent: string,
   flags: { standalone: boolean; touch: boolean },
@@ -43,10 +37,7 @@ export function installTarget(
   return { device, method: 'none' }
 }
 
-/**
- * iPhone или iPad в браузере: у приложения с экрана «Домой» там своё хранилище
- * (docs/ru/ios-notes.md). В установленном приложении цели установки нет — false.
- */
+/** У приложения с экрана «Домой» на iPhone и iPad своё хранилище (docs/ru/ios-notes.md). */
 export const isAppleBrowser = (target: InstallTarget | null): boolean =>
   target?.device === 'iphone' || target?.device === 'ipad'
 

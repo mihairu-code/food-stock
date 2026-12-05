@@ -6,11 +6,8 @@ import { focusField, textField } from './focusField'
 const TAP_SLOP = 10
 
 /**
- * Нажатие на поле в шторке, пока клавиатура закрыта, обрабатывается здесь: фокус ставится
- * вручную, без прокрутки (`focusField`), как в поле поиска, — иначе iPhone сдвинет экран.
- *
- * Пока клавиатура открыта, нажатия остаются браузеру: он ставит курсор туда, куда нажали.
- * Там, где клавиатура ложится поверх (Android, VirtualKeyboard API), экран и так не едет.
+ * Нажатие на поле при закрытой клавиатуре: фокус ставится вручную, без прокрутки, иначе
+ * iPhone сдвинет экран. При открытой клавиатуре нажатия остаются браузеру (курсор).
  */
 export function useFocusFieldOnTap(dialog: RefObject<HTMLDialogElement | null>): void {
   useEffect(() => {
@@ -38,8 +35,7 @@ export function useFocusFieldOnTap(dialog: RefObject<HTMLDialogElement | null>):
       const field = textField(event.target)
       if (!field || farthest > TAP_SLOP) return
       event.preventDefault()
-      // Шторка, открываясь, уже могла поставить фокус в поле, но клавиатуру так не открыть:
-      // фокус должен прийти от нажатия. Поэтому сперва снять его.
+      // Фокус, поставленный при открытии, клавиатуру не вызывает: она откроется только от нажатия.
       if (document.activeElement === field) field.blur()
       focusField(field)
     }

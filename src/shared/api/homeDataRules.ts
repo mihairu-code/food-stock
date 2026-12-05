@@ -1,10 +1,6 @@
 import { NEW_PRODUCT_KIND, type Product, type Section, type ShoppingItem } from './types'
 
-/*
- * Правила данных дома, которые повторяют поведение базы: их выполняет локальный
- * демо-режим вместо Postgres, а оптимистичные правки — до ответа сервера. В Supabase
- * то же самое делают внешние ключи с каскадом, триггеры и RPC.
- */
+/* Повторяют поведение базы (каскады, триггеры, RPC): для демо-режима и оптимистичных правок. */
 
 export interface HomeData {
   sections: Section[]
@@ -12,13 +8,9 @@ export interface HomeData {
   shoppingItems: ShoppingItem[]
 }
 
-/** Две независимые отметки продукта: есть ли он дома и лежит ли в покупках. */
 export type ProductState = Pick<Product, 'is_available' | 'to_buy'>
 
-/**
- * Список покупок после перетаскивания: идентификаторы продуктов и ручных позиций
- * вперемешку, сверху вниз. Как и перестановка в разделе, updated_at не меняет.
- */
+/** Как и перестановка в разделе, updated_at не меняет. */
 export function placeShopping(
   data: Pick<HomeData, 'products' | 'shoppingItems'>,
   ids: string[],
@@ -36,10 +28,7 @@ export function placeShopping(
   }
 }
 
-/**
- * Продукт с новыми отметками. Продукт, который положили в покупки заново, встаёт
- * в конец списка: прежнее место в покупках ему не возвращается.
- */
+/** Заново положенный в покупки продукт встаёт в конец списка. */
 export function withState(product: Product, state: ProductState, now: string): Product {
   return {
     ...product,
@@ -63,11 +52,7 @@ export function setProductState(
   }
 }
 
-/**
- * Раздел после перетаскивания: перечисленные продукты оказываются в нём в этом порядке.
- * Так же записывается и перенос из другого раздела — продукт просто есть в списке.
- * Перестановка не меняет updated_at: по нему упорядочен список покупок.
- */
+/** Перечисленные продукты оказываются в разделе в этом порядке (так же записывается перенос). updated_at не меняется: по нему упорядочены покупки. */
 export function placeProducts(products: Product[], sectionId: string, productIds: string[]): Product[] {
   const places = new Map(productIds.map((id, index) => [id, index + 1]))
   return products.map((product) => {
@@ -78,7 +63,7 @@ export function placeProducts(products: Product[], sectionId: string, productIds
   })
 }
 
-/** Разделы в новом порядке; не перечисленные остаются на своих местах. */
+/** Не перечисленные остаются на своих местах. */
 export function placeSections(sections: Section[], sectionIds: string[]): Section[] {
   const places = new Map(sectionIds.map((id, index) => [id, index + 1]))
   return sections.map((section) => {

@@ -1,9 +1,6 @@
-/* Пруд с карпами за содержимым: стая, растр и рисование, без React и без DOM.
-   Стая плавает в координатах экрана (px), растр — сетка «пикселей» KOI_PIXEL × KOI_PIXEL,
-   а рисование переводит сетку в RGBA для одного <canvas> в разрешении сетки. Палитру
-   (токены --koi-* в tokens.css) читает koiPalette.ts, цикл кадров — runKoiPond.ts. */
+/* Стая, растр и рисование без React и DOM. Растр — сетка KOI_PIXEL × KOI_PIXEL; палитру читает koiPalette.ts, кадры — runKoiPond.ts. */
 
-/** Размер «пикселя» карпа, px. Холст считается в клетках и растягивается CSS без сглаживания. */
+/** Холст считается в клетках и растягивается CSS без сглаживания. */
 export const KOI_PIXEL = 3
 
 /** Породы — по одной на карпа, в этом порядке. Узор считается шумом по телу, у каждого карпа свой. */
@@ -62,7 +59,6 @@ interface SpinePoint extends Point {
 
 interface Koi {
   breed: Breed
-  /** Длина тела, px. */
   length: number
   /** Зерно узора — пятна у каждого карпа свои. */
   pattern: number
@@ -151,20 +147,18 @@ function createKoi(index: number, flock: Pick<KoiFlock, 'width' | 'height' | 'ra
   return koi
 }
 
-/** Стая из пяти карпов разных пород в пруду размером с экран. */
 export function createKoiFlock(seed: number, width: number, height: number): KoiFlock {
   const flock = { width, height, random: seededRandom(seed) }
   const fish = Array.from({ length: KOI_COUNT }, (_, index) => createKoi(index, flock))
   return { ...flock, fish, ripples: [], nextRipple: 2 }
 }
 
-/** Экран повернули или изменили окно: карпы остаются где были и сами возвращаются в пруд. */
+/** Карпы остаются где были и сами возвращаются в пруд. */
 export function resizeKoiFlock(flock: KoiFlock, width: number, height: number): void {
   flock.width = width
   flock.height = height
 }
 
-/** Сдвигает стаю на dt секунд: плывут, разворачиваются у краёв, расходятся; по воде идут круги. */
 export function stepKoiFlock(flock: KoiFlock, dt: number): void {
   const { width: w, height: h, fish, random } = flock
   fish.forEach((koi, i) => {
@@ -301,14 +295,13 @@ function bodyShade(koi: Koi, p: SpinePoint, s: number, cell: number): number {
   return 0
 }
 
-/** Растр пруда в клетках: код цвета, светотень и кромка тела. */
 export interface KoiRaster {
   width: number
   height: number
   code: Uint8Array
   shade: Uint8Array
   edge: Uint8Array
-  /** Рабочие буферы: чей карп в клетке и чем он там занят. Между кадрами переиспользуются. */
+  /** Рабочие буферы, переиспользуются между кадрами. */
   bodyFish: Int8Array
   bodyAlong: Float32Array
   bodyAcross: Float32Array
@@ -524,7 +517,6 @@ export function rasterizeKoiFlock(flock: KoiFlock, previous?: KoiRaster): KoiRas
 
 export type Rgba = readonly [number, number, number, number]
 
-/** Цвета пруда для одной темы: тона клетки по коду и непрозрачность тела. */
 export interface KoiPalette {
   /** Непрозрачность тела (0–1); плавники, глаза и круги считаются от неё. */
   alpha: number
@@ -535,7 +527,6 @@ export interface KoiPalette {
 /** Плавник к краю прозрачнее. */
 const finAlpha = (shade: number, alpha: number) => alpha * (0.92 - finFade(shade) * 0.17)
 
-/** Переводит растр в RGBA: pixels — данные ImageData размером с сетку растра. */
 export function paintKoiRaster(raster: KoiRaster, palette: KoiPalette, pixels: Uint8ClampedArray): void {
   const { code, shade, edge } = raster
   const { alpha, tones } = palette

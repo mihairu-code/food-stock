@@ -8,7 +8,6 @@ import { useSession } from '@/shared/session'
 import { openSheet, SettingRow, SettingsGroup } from '@/shared/ui'
 import { DeleteAccountRow } from './DeleteAccountRow'
 
-/** Аккаунт: вход через Google, своё имя, вступление в другой дом по ссылке и удаление аккаунта. */
 export function AccountGroup() {
   const t = useT()
   const { user } = useSession()
@@ -16,8 +15,7 @@ export function AccountGroup() {
   const signIn = useGoogleSignIn()
   const me = useMembers().data?.find((member) => member.user_id === user.id)
   const { products } = useHomeData()
-  // Приложение с экрана «Домой», поставленное без аккаунта, откроется с новым пустым домом,
-  // а этот останется в браузере. Пока продуктов нет, терять нечего.
+  // Приложение с экрана «Домой» без аккаунта откроется с новым пустым домом; пока продуктов нет, терять нечего.
   const target = currentInstallTarget()
   const warnBeforeInstall = user.isAnonymous && google && isAppleBrowser(target) && products.length > 0
 

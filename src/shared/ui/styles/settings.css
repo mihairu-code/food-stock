@@ -1,6 +1,3 @@
-/* Строки настроек: SettingRow, SettingSelect, SettingToggle, SettingsGroup. */
-
-/* Переключатель в строке настроек. */
 .switch {
   position: relative;
   flex: 0 0 auto;
@@ -49,7 +46,7 @@
   margin-top: 0;
 }
 
-/* Отступ над группой — у самой группы: заголовок в ней всегда первый. */
+/* Заголовок в группе всегда первый, поэтому отступ — у самой группы. */
 .settings-group {
   margin-top: var(--space-5);
 }

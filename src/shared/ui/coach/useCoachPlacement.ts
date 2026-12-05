@@ -14,8 +14,7 @@ function spotRadius(target: HTMLElement): string {
 }
 
 /**
- * Меряет элемент и пузырь и держит вырез на месте: при повороте, смене шрифта или ширины
- * окна, при изменении размера элемента. Если элемент исчез — зовёт `onLost`.
+ * Держит вырез на элементе при повороте, смене шрифта и размера; если элемент исчез — `onLost`.
  * `frame` — само окно: его отступы сверху и снизу — вырезы экрана.
  */
 export function useCoachPlacement(
@@ -32,10 +31,7 @@ export function useCoachPlacement(
     const box = frame.current
     if (!target || !card || !box) return
 
-    /**
-     * Где элемент стоит в раскладке: середина без его собственного сдвига (строка, которую
-     * «приподнимает» подсказка про перестановку, вырез за собой не тянет).
-     */
+    /** Середина без собственного сдвига элемента: «приподнятая» строка вырез за собой не тянет. */
     function position(): string {
       if (!target) return ''
       const { left, top, width, height } = target.getBoundingClientRect()
@@ -78,9 +74,7 @@ export function useCoachPlacement(
     removal.observe(document.body, { childList: true, subtree: true })
     window.addEventListener('resize', measure)
     window.visualViewport?.addEventListener('resize', measure)
-    // Элемент может съехать, не меняя размера: на iPhone, когда окно замораживает страницу,
-    // прокрутка обнуляется и то, что выше строки, перестраивается — строка уезжает, а вырез
-    // оставался на прежнем месте. Пока окно открыто, вырез следует за элементом.
+    // На iPhone заморозка страницы обнуляет прокрутку, и строка может съехать, не меняя размера: вырез следует за ней.
     let following = requestAnimationFrame(function follow() {
       if (target.isConnected && position() !== measuredAt) measure()
       following = requestAnimationFrame(follow)

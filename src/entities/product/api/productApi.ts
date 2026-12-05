@@ -37,17 +37,11 @@ export function useCreateProduct() {
 export interface ProductEdit {
   id: string
   patch: ProductPatch
-  /**
-   * Продукт переезжает в другой раздел: его продукты в новом порядке, этот — последним.
-   * Без переезда — не передаётся.
-   */
+  /** Переезд в другой раздел: его продукты в новом порядке, этот — последним. */
   move?: { sectionId: string; productIds: string[] }
 }
 
-/**
- * Название и иконка продукта, а при переезде — и раздел. Отметки «дома» и
- * «в покупках» правка не трогает, поэтому место в покупках у продукта сохраняется.
- */
+/** Отметки «дома» и «в покупках» правка не трогает, поэтому место в покупках сохраняется. */
 export function useEditProduct() {
   return useHomeMutation(
     async ({ id, patch, move }: ProductEdit) => {
@@ -79,10 +73,7 @@ export function useDeleteProduct() {
   )
 }
 
-/**
- * Раздел после перетаскивания: его продукты в новом порядке. Перенос из другого
- * раздела — тот же вызов: перенесённый продукт просто стоит в списке.
- */
+/** Перенос из другого раздела — тот же вызов: перенесённый продукт просто стоит в списке. */
 export function useReorderProducts() {
   return useHomeMutation(
     (order: { sectionId: string; productIds: string[] }) => backend.reorderProducts(order.sectionId, order.productIds),

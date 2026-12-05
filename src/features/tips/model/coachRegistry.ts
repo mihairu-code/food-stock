@@ -17,30 +17,22 @@ import {
   weeksSince,
 } from './tipRules'
 
-/**
- * Все окна обучения и советов (ТЗ обучения и решение 0027) и условия, при которых экран
- * их предлагает. Когда какое из предложенных показать, решает очередь в shared/lib/coach.
- */
+/* Все окна обучения и советов и условия, при которых экран их предлагает; когда показать — решает очередь в shared/lib/coach. */
 
-/** Совет переставлять продукты — с семи: когда порядок в разделах уже начинает мешать. */
+/** Когда порядок в разделах уже начинает мешать. */
 const DRAG_PRODUCTS_AT = 7
-/** Совет переставлять разделы — с трёх разделов. */
 const DRAG_SECTIONS_AT = 3
-/** «Не потерять дом» закрыли — вернётся через столько дней, если не нажали «Не напоминать». */
+/** Если не нажали «Не напоминать». */
 const ACCOUNT_REPEAT_DAYS = 30
 
-/** Общее для любого экрана. */
 interface CoachBase {
   t: Translate
-  /** Экран открыт, данные загружены, поиск закрыт: окна предлагать можно. */
+  /** Экран открыт, данные загружены, поиск закрыт. */
   active: boolean
-  /** Следующий шаг обучения; TOUR_DONE — пройдено. */
+  /** TOUR_DONE — пройдено. */
   step: number
-  /** Переключатель «Советы» в настройках. */
   tipsEnabled: boolean
-  /** Время для сроков советов: обновляется раз в час и когда приложение снова на экране. */
   now: number
-  /** Сколько дней человек с приложением. */
   days: number
   events: TipEvents
 }
@@ -48,32 +40,28 @@ interface CoachBase {
 export interface HomeCoachContext extends CoachBase {
   sections: readonly Section[]
   products: readonly Product[]
-  /** Первый продукт доски — на него встают окна (firstOnBoard). */
+  /** На него встают окна (firstOnBoard). */
   row: Product | undefined
-  /** Первый продукт доски не в покупках — для шага про плюс. */
+  /** Для шага про плюс. */
   plus: Product | undefined
   /** Давно закончившийся продукт (совет 2). */
   stale: Product | undefined
   /** Самый тесный раздел (совет 6). */
   crowded: { section: Section; count: number } | undefined
-  /** Лупа уже на экране: продуктов хватает для поиска. */
   searchShown: boolean
   colorSafe: boolean
-  /** У строк карандаш и крестик при наведении (мышь): свайпа мышью нет. */
   hoverActions: boolean
   minimal: boolean
   anonymous: boolean
   googleAvailable: boolean
-  /** iPhone или iPad в браузере. */
   appleBrowser: boolean
-  /** Как поставить приложение на этом устройстве; undefined — оно уже установлено. */
+  /** undefined — уже установлено. */
   installMethod: InstallMethod | undefined
-  /** Сколько домов у человека; меню домов есть только с общим домом (не в демо). */
+  /** Меню домов есть только с общим домом (не в демо). */
   homes: number
   supabase: boolean
-  /** Владелец, один в доме, не демо: есть кого и как позвать. */
+  /** Владелец, один в доме, не демо. */
   canInvite: boolean
-  /** Развернуть свёрнутый раздел, чтобы окно встало на продукт в нём. */
   expandSection: (sectionId: string) => void
   signIn: () => void
   deleteProduct: (product: Product) => void
@@ -81,24 +69,18 @@ export interface HomeCoachContext extends CoachBase {
 }
 
 export interface ShoppingCoachContext extends CoachBase {
-  /** Строк в покупках. */
   entries: number
 }
 
 type CoachKind = NonNullable<CoachRequest['kind']>
 
 export interface CoachWindow<C extends CoachBase> {
-  /** Строка — id окна; функция — для окон на конкретный продукт, у каждого свой id. */
+  /** Функция — для окон на конкретный продукт, у каждого свой id. */
   id: string | ((ctx: C) => string)
-  /** Если поводов несколько сразу, первым идёт меньший номер. У шага обучения — номер шага. */
+  /** У шага обучения — номер шага. */
   order: number
-  /**
-   * Вид окна задаёт и общий допуск: шаг обучения — только в свой черёд; совет по функции —
-   * после обучения и при включённых советах, как и предложение; совет по привычке — вдобавок
-   * с третьего дня.
-   */
+  /** Шаг обучения — в свой черёд; совет по функции и предложение — после обучения при включённых советах; совет по привычке — ещё и с третьего дня. */
   kind?: CoachKind
-  /** Повод есть — сверх общего допуска. */
   when: (ctx: C) => boolean
   request: (ctx: C) => Omit<CoachRequest, 'id' | 'order' | 'kind'>
 }
@@ -111,7 +93,6 @@ function admitted(kind: CoachKind | undefined, order: number, ctx: CoachBase): b
   return kind === 'tip' ? tipsOn && ctx.days >= TIPS_FROM_DAY : tipsOn
 }
 
-/** Окна, для которых сейчас есть повод. */
 export function dueCoachRequests<C extends CoachBase>(windows: readonly CoachWindow<C>[], ctx: C): CoachRequest[] {
   return windows
     .filter((window) => admitted(window.kind, window.order, ctx) && window.when(ctx))
@@ -125,16 +106,14 @@ export function dueCoachRequests<C extends CoachBase>(windows: readonly CoachWin
 
 const tourProgress = ({ t, step }: CoachBase) => t('coach.tourProgress', { step, total: TOUR_STEPS })
 
-/** Совет «Меню домов»: подсветить аватарку дома. */
 const homesTip = ({ t }: HomeCoachContext) => ({
   tap: 'press' as const,
   steps: [{ target: 'home-avatar', title: t('tip.title'), text: t('tip.homes') }],
 })
 
-/** Окно на продукте открывает его раздел, если тот свёрнут. */
 const revealProduct = ({ expandSection }: HomeCoachContext, product: Product) => () => expandSection(product.section_id)
 
-/** Окна «Дома»: шаги обучения 1, 2, 4, 5, советы по функциям и советы по привычкам. */
+/** Шаги обучения 1, 2, 4, 5, советы по функциям и по привычкам. */
 export const HOME_WINDOWS: readonly CoachWindow<HomeCoachContext>[] = [
   {
     id: 'tour-1',
@@ -204,7 +183,7 @@ export const HOME_WINDOWS: readonly CoachWindow<HomeCoachContext>[] = [
       onDone: () => completeTourStep(5),
     }),
   },
-  // Приглашение — сразу после обучения (вид `offer`); советы по функциям — не чаще раза в 4 часа.
+  // Приглашение — сразу после обучения.
   {
     id: 'invite',
     order: 10,
@@ -312,9 +291,8 @@ export const HOME_WINDOWS: readonly CoachWindow<HomeCoachContext>[] = [
       ],
     }),
   },
-  // Карточка установки есть под входом, а вход видят не все (в демо-режиме его нет) и не
-  // всегда до неё дочитывают. На iPhone и iPad без аккаунта не зовём: у приложения с экрана
-  // «Домой» своё хранилище, и дом из браузера в нём не откроется — сначала «Не потерять дом».
+  // Карточка установки под входом есть не у всех (в демо входа нет). На iPhone и iPad без аккаунта
+  // не зовём: у приложения с экрана «Домой» своё хранилище — сначала «Не потерять дом».
   {
     id: 'tip-install',
     order: 104,
@@ -365,10 +343,7 @@ export const HOME_WINDOWS: readonly CoachWindow<HomeCoachContext>[] = [
     when: ({ events }) => events.quickBuys >= QUICK_BUYS_FOR_TIP,
     request: ({ t }) => ({ tap: 'none', steps: [{ title: t('tip.title'), text: t('tip.markEarly') }] }),
   },
-  // Меню домов есть только с общим домом: в демо-режиме аватарка ведёт в настройки. Совет
-  // один, повода два. Домов стало два (вступили по ссылке, слили аккаунты) — сразу после
-  // действия, как предложение: переключаться теперь есть между чем, и ждать третьего дня
-  // незачем. Дом один, но обжит — обычный совет по привычке, последний в очереди.
+  // Совет один, повода два: домов стало два — сразу, как предложение; дом один, но обжит — обычный совет.
   {
     id: 'tip-homes',
     order: 14,
@@ -386,14 +361,10 @@ export const HOME_WINDOWS: readonly CoachWindow<HomeCoachContext>[] = [
   },
 ]
 
-/**
- * Окна «Покупок»: шаг 3 обучения (галочка «Купили», потом «Добавить» прямо в покупках) и
- * совет переставить список в порядке магазина.
- */
+/** Шаг 3 обучения и совет переставить список в порядке магазина. */
 export const SHOPPING_WINDOWS: readonly CoachWindow<ShoppingCoachContext>[] = [
-  // Касание на шаге 2 только листает, поэтому человек часто приходит в пустые «Покупки».
-  // Ждать, пока он сам что-то положит, — значит остановить и обучение, и все советы: тогда
-  // шаг — одним вырезом на «Добавить», а про галочку — словами.
+  // Касание на шаге 2 только листает, и человек часто приходит в пустые «Покупки»: тогда шаг —
+  // одним вырезом на «Добавить», а про галочку — словами.
   {
     id: 'tour-3',
     order: 3,

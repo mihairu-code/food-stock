@@ -2,7 +2,7 @@ import { useT } from '@/shared/i18n'
 import { copyLink } from '@/shared/lib/copyLink'
 import { Sheet, SheetActions, TextField } from '@/shared/ui'
 
-/** Только что созданная ссылка-приглашение: поделиться или скопировать. Второй раз её не показать. */
+/** Второй раз ссылку не показать. */
 export function InviteLinkSheet({ link }: { link: string }) {
   const t = useT()
   const canShare = typeof navigator.share === 'function'

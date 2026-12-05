@@ -1,8 +1,4 @@
-/**
- * Масштаб жестами в приложении выключен: оно ведёт себя как установленное, а не как
- * страница. Основную работу делают viewport в index.html и touch-action в стилях;
- * здесь — то, что они не закрывают.
- */
+/** Дополняет viewport в index.html и touch-action в стилях там, где они не справляются. */
 export function preventZoom(): void {
   const cancel = (event: Event) => event.preventDefault()
 

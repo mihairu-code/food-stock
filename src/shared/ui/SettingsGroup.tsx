@@ -1,6 +1,6 @@
 import { Children, type ReactNode } from 'react'
 
-/** Группа настроек: заголовок и карточка со строками. Без строк пустая карточка не рисуется. */
+/** Без строк пустая карточка не рисуется. */
 export function SettingsGroup({ label, children }: { label: string; children: ReactNode }) {
   return (
     <section className="settings-group">

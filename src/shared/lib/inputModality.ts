@@ -1,12 +1,11 @@
 /**
- * Чем человек сейчас ходит по приложению: клавишей Tab или пальцем и мышью. Пока по нему
- * ходят с клавиатуры, на <html> стоит data-input="keyboard", и только тогда кнопки и строки
- * в фокусе обводятся (app/styles/base.css). Браузер сам показывал обводку и на телефоне:
- * у поля при касании, у кнопки, на которую фокус ставят шторка или окно подсказки.
+ * Пока по приложению ходят клавишей Tab, на <html> стоит data-input="keyboard", и только тогда
+ * видна обводка фокуса (base.css). Иначе браузер рисовал её и на телефоне — у поля и у кнопки,
+ * на которую фокус ставит шторка.
  */
 export type InputModality = 'keyboard' | 'pointer'
 
-/** Tab и Shift+Tab переключают на клавиатуру, касание и мышь — обратно. Остальные клавиши ничего не меняют. */
+/** Tab и Shift+Tab — клавиатура, касание и мышь — обратно; остальные клавиши ничего не меняют. */
 export function nextInputModality(current: InputModality, event: { type: string; key?: string }): InputModality {
   if (event.type === 'pointerdown') return 'pointer'
   if (event.type === 'keydown' && event.key === 'Tab') return 'keyboard'

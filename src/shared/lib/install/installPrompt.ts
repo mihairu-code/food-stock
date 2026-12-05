@@ -1,6 +1,6 @@
 import { createStore, useStore } from '../store'
 
-/** Событие Chrome и Edge: сайт можно установить одной кнопкой. В Safari и Firefox его нет. */
+/** Есть только в Chrome и Edge. */
 interface InstallPromptEvent extends Event {
   prompt: () => Promise<void>
   userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }>
@@ -8,10 +8,7 @@ interface InstallPromptEvent extends Event {
 
 const store = createStore<InstallPromptEvent | null>(null)
 
-/**
- * Вызывается при запуске: браузер присылает событие сразу после загрузки, ещё до
- * того, как появится экран входа, — его нужно поймать и придержать.
- */
+/** Браузер присылает событие сразу после загрузки, ещё до экрана входа: его нужно поймать и придержать. */
 export function trackInstallPrompt(): void {
   window.addEventListener('beforeinstallprompt', (event) => {
     // Без этого Chrome на Android сам покажет свою плашку поверх экрана входа.
@@ -21,17 +18,12 @@ export function trackInstallPrompt(): void {
   window.addEventListener('appinstalled', () => store.set(null))
 }
 
-/** Можно ли установить приложение своей кнопкой, без инструкции. */
 export const useCanPromptInstall = () => useStore(store) !== null
 
-/** Событие, у которого уже открыли системное окно: второй раз prompt() у него не вызвать. */
+/** Второй раз prompt() у события не вызвать. */
 let asked: InstallPromptEvent | null = null
 
-/**
- * Показывает системное окно установки. Кнопка остаётся, пока окно открыто, и уходит после
- * ответа — любого: событие одноразовое, и после «Отмена» повторить его нельзя. Если
- * браузер пришлёт новое событие, кнопка вернётся сама.
- */
+/** Кнопка уходит после любого ответа: событие одноразовое. Новое событие от браузера вернёт её. */
 export async function promptInstall(): Promise<void> {
   const event = store.get()
   if (!event || event === asked) return

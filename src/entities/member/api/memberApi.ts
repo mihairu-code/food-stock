@@ -2,7 +2,6 @@ import { useQuery } from '@tanstack/react-query'
 import { backend, membersQuery, qk, useAction } from '@/shared/api'
 import { useHouseholdId } from '@/shared/session'
 
-/** Участники дома; по умолчанию открытого. */
 export function useMembers(householdId?: string) {
   const current = useHouseholdId()
   return useQuery(membersQuery(householdId ?? current))

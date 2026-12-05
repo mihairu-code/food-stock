@@ -1,5 +1,3 @@
-/* Экран на всю страницу до входа в дом (AuthScreen): Notice, вход, выбор при слиянии. */
-
 .auth {
   display: grid;
   width: min(100%, 26.25rem);

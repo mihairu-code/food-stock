@@ -1,12 +1,10 @@
 /**
- * Подбор эмодзи по названию продукта — на русском, английском, японском и вьетнамском.
- *
- * Если точной иконки нет, показываются соседи по группе: для «сухариков» — другие снеки.
- * Языки устроены по-разному, поэтому у каждого словаря свой способ сравнения:
- *   stem   — основы слов («молок», «сухар»): падежи и уменьшительные формы находятся сами;
- *   plural — слово и его множественное число (английский: «egg» — это eggs, но не eggplant);
- *   word   — слово или словосочетание целиком (вьетнамский: «sữa chua» — йогурт, не молоко);
- *   sub    — вхождение в любом месте (японский: слова пишутся без пробелов).
+ * Подбор эмодзи по названию на четырёх языках; без точной иконки — соседи по группе.
+ * Способ сравнения у словарей разный:
+ *   stem   — основы слов («молок»): падежи и уменьшительные формы находятся сами;
+ *   plural — слово и его множественное число («egg» — eggs, но не eggplant);
+ *   word   — слово или словосочетание целиком («sữa chua» — йогурт, не молоко);
+ *   sub    — вхождение в любом месте (японский пишется без пробелов).
  */
 
 import {
@@ -21,7 +19,6 @@ import {
   type Item,
 } from './emojiWords'
 
-/* Русский: основы слов, чтобы находились падежи и уменьшительные формы. */
 const RU_ITEMS: Item[] = [
   ['🥛', 'dairy', 'молок', 'молоч', 'кефир', 'ряженк', 'сливк', 'простокваш', 'айран'],
   ['🧀', 'dairy', 'сыр', 'сырок', 'сырк', 'моцарел', 'пармезан', 'брынз', 'фет', 'творож'],
@@ -162,23 +159,21 @@ const RU_GROUPS: GroupWords[] = [
   ['home', 'бытов', 'хими', 'гигиен'],
 ]
 
-/** Что показывать, пока название пустое или ничего не нашлось. */
 const DEFAULTS = ['🥛', '🍞', '🥚', '🧀', '🍎', '🥔', '🍗', '🍚', '🍫', '☕', '🧻']
 
 export interface EmojiSuggestion {
-  /** Иконки для быстрого выбора, самые подходящие первыми. */
   options: string[]
-  /** Уверенное совпадение, которое можно подставить без выбора; иначе null. */
+  /** Уверенное совпадение, которое подставляется без выбора. */
   best: string | null
 }
 
 export interface SuggestOptions {
   limit?: number
-  /** Язык интерфейса: его словарь получает небольшое преимущество при равных совпадениях. */
+  /** Словарь языка интерфейса выигрывает при равных совпадениях. */
   lang?: string
 }
 
-/** Нижний регистр, «ё» как «е», катакана как хирагана, знаки препинания — в пробелы. */
+/** «ё» как «е», катакана как хирагана, знаки препинания — в пробелы. */
 const normalize = (text: string) =>
   text
     .normalize('NFC')
@@ -188,7 +183,7 @@ const normalize = (text: string) =>
     .replace(/[^\p{L}\p{N}]+/gu, ' ')
     .trim()
 
-/** Латиница без диакритики: «sữa» → «sua». Так вьетнамское название набирают без знаков. */
+/** «sữa» → «sua»: вьетнамское название набирают и без знаков. */
 const stripMarks = (text: string) =>
   text
     .normalize('NFD')
@@ -198,11 +193,11 @@ const stripMarks = (text: string) =>
 type Mode = 'stem' | 'plural' | 'word' | 'sub'
 
 interface Entry {
-  /** null — слово называет группу целиком, а не продукт. */
+  /** null — слово называет группу целиком. */
   emoji: string | null
   group: Group
   word: string
-  /** Слово без диакритики; отличается от word только во вьетнамском. */
+  /** Отличается от word только во вьетнамском. */
   plain: string
   phrase: boolean
 }
@@ -235,13 +230,12 @@ const DICTIONARIES: Dictionary[] = [
   dictionary('vi', 'word', VI_ITEMS, VI_GROUPS),
 ]
 
-/** Порядок показа соседей по группе: сначала русский список, новые иконки других языков — следом. */
+/** Сначала русский список, новые иконки других языков — следом. */
 const GROUP_ORDER: [string, Group][] = []
 for (const [emoji, group] of [...RU_ITEMS, ...EN_ITEMS, ...JA_ITEMS, ...VI_ITEMS]) {
   if (!GROUP_ORDER.some(([e, g]) => e === emoji && g === group)) GROUP_ORDER.push([emoji, group])
 }
 
-/** Расстояние Левенштейна не больше 1 — одна опечатка. */
 function withinOneEdit(a: string, b: string): boolean {
   if (a === b) return true
   if (Math.abs(a.length - b.length) > 1) return false
@@ -253,12 +247,10 @@ function withinOneEdit(a: string, b: string): boolean {
 }
 
 const EXACT = 100
-/** Первое слово названия важнее уточнений: «масло оливковое» — это прежде всего масло. */
+/** «масло оливковое» — прежде всего масло. */
 const FIRST_WORD_BONUS = 20
-/** Преимущество словаря на языке интерфейса. */
 const LANG_BONUS = 3
 
-/** Насколько слово из названия подходит к основе из словаря; 0 — не подходит. */
 function stemScore(word: string, stem: string): number {
   if (word.startsWith(stem)) {
     // Короткая основа («кол», «вин», «egg») не должна цеплять длинные чужие слова
@@ -273,14 +265,13 @@ function stemScore(word: string, stem: string): number {
 
 const EN_ENDINGS = new Set(['', 's', 'es', 'y', 'ies'])
 
-/** Английское слово: само, во множественном числе («tomatoes») или с «-y/-ies» («strawberries»). */
 function pluralScore(word: string, stem: string): number {
   if (word.startsWith(stem) && EN_ENDINGS.has(word.slice(stem.length))) return EXACT + stem.length
   if (word.length >= 2 && stem.startsWith(word)) return 50 + word.length
   return 0
 }
 
-/** Запасной вариант, когда слово не нашлось: одна опечатка в начале («малоко»). */
+/** Запасной вариант: одна опечатка («малоко»). */
 function typoScore(word: string, stem: string): number {
   if (stem.length < 4 || word.length < stem.length - 1) return 0
   for (const cut of [stem.length, stem.length + 1, stem.length - 1]) {
@@ -289,10 +280,7 @@ function typoScore(word: string, stem: string): number {
   return 0
 }
 
-/**
- * Где в тексте стоит слово или словосочетание; -1 — нигде. Начало всегда на границе слова;
- * конец — тоже (whole) либо где угодно («ice cream» найдётся и в «ice creams»).
- */
+/** Начало — на границе слова; конец — тоже (whole) либо где угодно. */
 function findPhrase(text: string, phrase: string, whole: boolean): number {
   let from = 0
   for (;;) {
@@ -308,7 +296,6 @@ function findPhrase(text: string, phrase: string, whole: boolean): number {
 
 interface Hit {
   score: number
-  /** Совпало начало названия целиком — такую иконку можно подставить без выбора. */
   confident: boolean
 }
 
@@ -383,7 +370,7 @@ export function suggestEmojis(name: string, { limit = 11, lang }: SuggestOptions
       continue
     }
 
-    // Основы слов. Словосочетания сверяются со всем названием, остальное — по словам.
+    // Словосочетания сверяются со всем названием, остальное — по словам.
     for (const entry of dict.entries) {
       if (!entry.phrase) continue
       const position = findPhrase(text, entry.word, false)
@@ -414,7 +401,6 @@ export function suggestEmojis(name: string, { limit = 11, lang }: SuggestOptions
   const direct = byScore(scores)
   const options = direct.map(([emoji]) => emoji)
 
-  // Добираем соседями по группе, начиная с самой подходящей.
   for (const [group] of byScore(groupScores)) {
     for (const [emoji, itemGroup] of GROUP_ORDER) {
       if (itemGroup === group && !options.includes(emoji)) options.push(emoji)
@@ -426,7 +412,6 @@ export function suggestEmojis(name: string, { limit = 11, lang }: SuggestOptions
 
   return {
     options: options.slice(0, limit),
-    // Подставляем сами, только если начало названия нашлось в словаре целиком.
     best: confident && direct.length > 0 ? direct[0][0] : null,
   }
 }

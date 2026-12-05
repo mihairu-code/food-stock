@@ -11,22 +11,14 @@ const inView = (element: HTMLElement) => {
   return top >= 0 && bottom <= window.innerHeight
 }
 
-/**
- * Поставить элемент в середину экрана — сразу, без плавной прокрутки. Плавная на длинном
- * доме не успевала: страница замораживалась на полпути, и вырез оказывался у края экрана
- * или за ним, а с ним и кнопки окна.
- */
+/** Сразу, без плавной прокрутки: на длинном доме она не успевала, и вырез оказывался у края. */
 function bringIntoView(element: HTMLElement): void {
   if (!inView(element)) element.scrollIntoView({ block: 'center', behavior: 'instant' })
 }
 
 /**
- * Окно подсказки или совета поверх всего приложения на нативном <dialog>: фокус внутри,
- * Escape закрывает, остальное затемнено, а элемент, к которому относится подсказка, виден
- * в вырезе. Под модальным окном элемент недоступен, поэтому касание в вырезе ловит окно и
- * поступает по правилу `tap` шага или окна: нажимает элемент или листает шаги. Закрыть
- * окно можно только его кнопкой (или Escape — как «Понятно»): касание мимо ничего не делает,
- * чтобы обучение не терялось от случайного нажатия.
+ * Окно подсказки на <dialog>: элемент виден в вырезе, касание в вырезе поступает по правилу
+ * `tap`. Закрывается только кнопкой или Escape, чтобы обучение не терялось от случайного нажатия.
  */
 export function CoachWindow({ request }: { request: CoachRequest }) {
   const t = useT()
@@ -60,7 +52,6 @@ export function CoachWindow({ request }: { request: CoachRequest }) {
 
   const layout = useCoachPlacement(open ? target : null, bubble, dialog, () => finish(false))
 
-  // Открытие: прокрутить к элементу, заморозить страницу и показать окно.
   useEffect(() => {
     const first = findCoachTarget(request.steps[0].target)
     if (request.steps[0].target && !first) {
@@ -82,10 +73,7 @@ export function CoachWindow({ request }: { request: CoachRequest }) {
     }
   }, [request])
 
-  /**
-   * Шаг — это свой элемент под вырезом. Шаг, чьего элемента нет на экране, пропускается в
-   * ту же сторону: окно само не закрывается. Дальше шагов нет — окно пройдено.
-   */
+  /** Шаг без элемента на экране пропускается в ту же сторону; дальше шагов нет — окно пройдено. */
   function goTo(index: number) {
     const direction = index > step ? 1 : -1
     let next = index
@@ -99,9 +87,7 @@ export function CoachWindow({ request }: { request: CoachRequest }) {
     if (next < 0) return
     const element = findCoachTarget(request.steps[next].target)
     if (element && !inView(element)) {
-      // Элемент следующего шага за экраном (кнопка «Новый раздел» внизу, карандаш раздела
-      // вверху): страница заморожена, пока открыто окно, — отпускаем, ставим элемент на
-      // экран и замораживаем снова.
+      // Элемент шага за экраном: отпускаем замороженную страницу, ставим элемент на экран и замораживаем снова.
       unlock.current?.()
       bringIntoView(element)
       unlock.current = lockPageScroll()

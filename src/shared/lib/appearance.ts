@@ -6,20 +6,16 @@ import { createStore, useStore } from './store'
 const THEMES = ['auto', 'light', 'dark'] as const
 export type ThemeSetting = (typeof THEMES)[number]
 
-/** Акцентные цвета в порядке кружков в настройках: соседние оттенки рядом. Сами цвета для
-    светлой и тёмной темы описаны в app/styles/tokens.css. */
+/** В порядке кружков в настройках; цвета — в app/styles/tokens.css. */
 export const ACCENTS = ['green', 'forest', 'petrol', 'blue', 'slate', 'violet', 'rose', 'coral', 'mustard', 'graphite'] as const
 export type Accent = (typeof ACCENTS)[number]
 
-/* Убранные акценты и чем их заменить: бирюзовый (до 1.9.0) — петролем, самым близким из
-   оставшихся. Ту же замену делает скрипт в index.html до первой отрисовки. */
+/* Убранные акценты и их замена; ту же замену делает скрипт в index.html до первой отрисовки. */
 const RETIRED_ACCENTS = new Map<string, Accent>([['teal', 'petrol']])
 
-/** Где у строки продукта точка наличия: в правом или левом верхнем углу иконки или после названия. */
 export const DOT_PLACES = ['icon-right', 'icon-left', 'after-name'] as const
 export type DotPlace = (typeof DOT_PLACES)[number]
 
-/** Фон под содержимым: пруд с карпами, точки как на листе в точку или однотонный. */
 export const BACKGROUNDS = ['koi', 'dots', 'plain'] as const
 export type Background = (typeof BACKGROUNDS)[number]
 
@@ -27,33 +23,26 @@ interface Appearance {
   theme: ThemeSetting
   accent: Accent
   icon: AppIcon
-  /** Различать не только цветом: точки наличия меняют форму и палитру. */
   colorSafe: boolean
   dotPlace: DotPlace
-  /** Минималистичный вид: без подписей под названиями, строки ниже. */
   minimal: boolean
   background: Background
 }
 
-/* Те же ключи читает скрипт в index.html: он выставляет тему до первой отрисовки,
-   чтобы экран не мигал светлым перед тёмным. */
+/* Те же ключи читает скрипт в index.html: тема ставится до первой отрисовки, без мигания. */
 const THEME_KEY = 'home-stock:theme'
 const ACCENT_KEY = 'home-stock:accent'
 const ICON_KEY = 'home-stock:app-icon'
-/* Включено — 'on', выключено — ключа нет. Сама система не сообщает вебу о нарушениях
-   цветового зрения, поэтому режим только ручной. */
+/* Система не сообщает вебу о нарушениях цветового зрения, поэтому режим только ручной. */
 const COLOR_SAFE_KEY = 'home-stock:color-safe'
-/* По умолчанию — справа вверху иконки, тогда ключа нет. */
 const DOT_PLACE_KEY = 'home-stock:dot-place'
-/* Включено — 'on', выключено — ключа нет. */
 const MINIMAL_KEY = 'home-stock:minimal'
-/* По умолчанию — карпы, тогда ключа нет. Ключ читает и скрипт в index.html: фон не мигает
-   точками перед карпами. */
+/* Ключ читает и скрипт в index.html: фон не мигает точками перед карпами. */
 const BACKGROUND_KEY = 'home-stock:background'
 
 const systemDark = window.matchMedia('(prefers-color-scheme: dark)')
 
-/** Сохранённый акцент. Убранный заменяется и перезаписывается, чтобы замена случилась один раз. */
+/** Убранный акцент заменяется и перезаписывается, чтобы замена случилась один раз. */
 function readAccent(): Accent {
   const stored = readStored(ACCENT_KEY)
   const replacement = stored === null ? undefined : RETIRED_ACCENTS.get(stored)
@@ -64,7 +53,6 @@ function readAccent(): Accent {
   return ACCENTS.includes(stored as Accent) ? (stored as Accent) : 'green'
 }
 
-/** Без хранилища — оформление по умолчанию. */
 function read(): Appearance {
   const theme = readStored(THEME_KEY)
   const icon = readStored(ICON_KEY)
@@ -83,11 +71,7 @@ function read(): Appearance {
 
 const store = createStore<Appearance>(read())
 
-/**
- * Подставляет выбранную иконку в ссылки страницы. iPhone берёт apple-touch-icon в момент
- * «На экран Домой», Android — иконку из манифеста при установке и при плановой проверке
- * уже установленного приложения. Сменить иконку на экране сразу веб-приложение не может.
- */
+/** iPhone берёт apple-touch-icon при «На экран Домой», Android — иконку манифеста при установке: сменить иконку сразу веб-приложение не может. */
 function applyIcon(icon: AppIcon): void {
   const files = appIconFiles(icon)
   const links: [string, string][] = [
@@ -102,7 +86,7 @@ function applyIcon(icon: AppIcon): void {
   }
 }
 
-/** Переносит выбор на страницу: атрибуты для стилей и цвет системной панели вокруг приложения. */
+/** Атрибуты для стилей и цвет системной панели вокруг приложения. */
 function apply(): void {
   const { theme, accent, icon, colorSafe, dotPlace, minimal, background } = store.get()
   const root = document.documentElement
@@ -121,7 +105,6 @@ function apply(): void {
   applyIcon(icon)
 }
 
-/** Вызывается при запуске; дальше оформление следит за сменой темы на устройстве. */
 export function startAppearance(): void {
   apply()
   systemDark.addEventListener('change', apply)
@@ -163,7 +146,6 @@ export function setMinimal(minimal: boolean): void {
   apply()
 }
 
-/** Действует сразу: точки показывает CSS, пруд — KoiPond, который появляется только при карпах. */
 export function setBackground(background: Background): void {
   writeStored(BACKGROUND_KEY, background === 'koi' ? null : background)
   store.set({ ...store.get(), background })

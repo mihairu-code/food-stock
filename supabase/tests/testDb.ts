@@ -2,13 +2,8 @@ import { readdirSync, readFileSync } from 'node:fs'
 import { PGlite } from '@electric-sql/pglite'
 
 /**
- * Общая заготовка тестов базы: настоящий Postgres (PGlite, WASM), имитация окружения Supabase
- * и все миграции по порядку. Запросы выполняются от имени разных пользователей так, как
- * их выполнил бы Data API.
- *
- * Окружение Supabase здесь имитируется: схема auth, роли anon/authenticated,
- * права по умолчанию и публикация supabase_realtime. Auth, Realtime и Data API
- * эти тесты не покрывают.
+ * Настоящий Postgres (PGlite) с имитацией окружения Supabase (схема auth, роли, права,
+ * публикация realtime) и всеми миграциями. Auth, Realtime и Data API тесты не покрывают.
  */
 export const SUPABASE_STUB = `
   create schema auth;
@@ -106,7 +101,6 @@ export async function createSection(user: TestUser, householdId: string, name: s
   })
 }
 
-/** Новая база со всеми миграциями. */
 async function migratedDb(): Promise<PGlite> {
   const fresh = new PGlite()
   await fresh.exec(SUPABASE_STUB)

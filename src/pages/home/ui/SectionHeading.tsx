@@ -1,7 +1,7 @@
 import type { Section } from '@/shared/api'
 import { useT } from '@/shared/i18n'
 
-/** Шапка раздела: иконка, название и число продуктов. Одна и в карточке, и под пальцем при перетаскивании. */
+/** Одна и в карточке, и под пальцем при перетаскивании. */
 export function SectionHeading({ section, count }: { section: Section; count: number }) {
   const t = useT()
   return (

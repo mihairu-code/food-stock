@@ -3,7 +3,7 @@ import { backend } from './currentBackend'
 import { queryClient } from './queryClient'
 import { qk } from './queryKeys'
 
-/* Описания запросов: одно и то же описание используют хуки и предзагрузка. */
+/* Одно описание запроса — и для хуков, и для предзагрузки. */
 
 export const membershipsQuery = queryOptions({
   queryKey: qk.memberships,
@@ -25,10 +25,7 @@ export const membersQuery = (hid: string) =>
 export const invitesQuery = (hid: string) =>
   queryOptions({ queryKey: qk.invites(hid), queryFn: () => backend.listInvites(hid) })
 
-/**
- * Запрашивает всё, что нужно первому экрану, не дожидаясь списка домов: какой дом
- * откроется, известно с прошлого запуска. Запросы уходят одним залпом, а не цепочкой.
- */
+/** Не дожидаясь списка домов: какой дом откроется, известно с прошлого запуска. Запросы уходят залпом. */
 export function prefetchHome(hid: string): void {
   void queryClient.prefetchQuery(sectionsQuery(hid))
   void queryClient.prefetchQuery(productsQuery(hid))

@@ -23,7 +23,7 @@ export function HomePage() {
   const sections = useSortedSections()
   const search = useHomeSearch()
   const query = search.open ? normalizeQuery(search.query) : ''
-  // Сколько найдено во всём доме — для пустого результата и скринридера. Разделы считают своё сами.
+  // Разделы считают найденное сами; здесь — для пустого результата и скринридера.
   const foundCount = useMemo(() => (query ? matchProductsByName(products, query).length : 0), [products, query])
   const announcement = useSearchAnnouncement(
     query ? (foundCount > 0 ? t('search.found', { count: foundCount }) : t('search.nothing')) : '',
@@ -54,8 +54,7 @@ export function HomePage() {
   if (sections.length === 0) return <ReadySections />
 
   const atHome = products.filter((product) => product.is_available).length
-  // Что набрали, без лишних пробелов: так это в тексте пустого поиска, а с заглавной
-  // буквы — в названии нового продукта.
+  // Без лишних пробелов; с заглавной буквы — для названия нового продукта.
   const typed = search.query.trim().replace(/\s+/g, ' ')
   const searchedName = typed.charAt(0).toLocaleUpperCase() + typed.slice(1)
 
@@ -87,7 +86,6 @@ export function HomePage() {
         <SectionBoard sections={sections} products={products} query={query} />
       )}
 
-      {/* Во время поиска — только найденное: добавлять разделы незачем. */}
       {!query && <AddRow label={t('section.newTitle')} onClick={addSection} coach="new-section" />}
     </>
   )

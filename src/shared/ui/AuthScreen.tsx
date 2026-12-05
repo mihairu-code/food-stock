@@ -4,11 +4,9 @@ interface AuthScreenProps {
   title: string
   lead: ReactNode
   children: ReactNode
-  /** Домик над заголовком; без него — когда дома как раз нет. */
   showHome?: boolean
 }
 
-/** Экран на весь экран до входа в дом: домик, заголовок, пояснение и содержимое под ними. */
 export function AuthScreen({ title, lead, children, showHome = true }: AuthScreenProps) {
   return (
     <main className="auth">

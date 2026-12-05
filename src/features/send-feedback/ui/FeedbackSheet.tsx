@@ -16,11 +16,7 @@ const KINDS: Record<FeedbackKind, { label: MessageKey; placeholder: MessageKey }
   idea: { label: 'feedback.kindIdea', placeholder: 'feedback.messageIdea' },
 }
 
-/**
- * Отзыв автору: ошибка (по умолчанию) или идея, текст, по желанию контакт. Снимок
- * служебных сведений виден перед отправкой — человек знает, что уйдёт вместе с текстом.
- * Шторка закрывается, только когда отзыв дошёл: при ошибке текст остаётся на месте.
- */
+/** Снимок сведений виден перед отправкой. Шторка закрывается, только когда отзыв дошёл. */
 export function FeedbackSheet() {
   const t = useT()
   const [kind, setKind] = useState<FeedbackKind>('bug')

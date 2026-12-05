@@ -11,22 +11,15 @@ interface NameIconFieldsProps {
   onNameChange: (name: string) => void
   icon: string
   onIconChange: (icon: string) => void
-  /** Иконки для быстрого выбора рядом с кнопкой «все иконки». */
   icons: string[]
   iconHint?: string
   enterKeyHint?: InputHTMLAttributes<HTMLInputElement>['enterKeyHint']
-  /** Ошибка в названии (например, такое уже есть) и ссылка на поле из useFieldError — см. TextField. */
   nameError?: string | null
   nameInput?: Ref<HTMLInputElement>
-  /** Фокус в названии сразу — в шторке да; на экране, где поле не единственное, нет. */
+  /** В шторке — да; на экране с другими полями — нет. */
   autoFocus?: boolean
 }
 
-/**
- * Название и иконка — пара полей, с которой начинается любая форма «создать или
- * изменить»: продукт, покупка, раздел, дом. Один компонент, чтобы везде они выглядели
- * и вели себя одинаково.
- */
 export function NameIconFields({ nameInput, ...props }: NameIconFieldsProps) {
   return (
     <>

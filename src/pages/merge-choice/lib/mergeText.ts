@@ -12,7 +12,7 @@ export const homeSummary = (home: MergeHome, t: Translate) =>
 export const homeNames = (homes: MergeHome[], t: Translate) =>
   homes.map((home) => t('quote', { name: home.name })).join(', ')
 
-/** Что станет с домами, которые не оставили: дом, где есть другие люди, не удаляется — человек только выходит из него. */
+/** Дом, где есть другие люди, не удаляется — человек только выходит из него. */
 export const fateOf = (homes: MergeHome[], t: Translate) =>
   t(homes.every((home) => home.members > 1) ? 'merge.fateLeave' : 'merge.fateDelete', {
     homes: homeNames(homes, t),

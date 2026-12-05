@@ -7,10 +7,6 @@ import { useLang, useT } from '@/shared/i18n'
 import { useSession } from '@/shared/session'
 import { openSheet, SettingRow } from '@/shared/ui'
 
-/**
- * Участники дома и действующие ссылки-приглашения — строки блока «Дом и участники»;
- * приглашает и удаляет владелец.
- */
 export function MemberRows() {
   const t = useT()
   const { lang } = useLang()
@@ -59,7 +55,6 @@ export function MemberRows() {
           />
         )
       })}
-      {/* Действующая ссылка-приглашение: до какого числа работает и кнопка отзыва. */}
       {invites.map((invite) => {
         const date = new Date(invite.expires_at).toLocaleDateString(lang, { day: 'numeric', month: 'long' })
         return (

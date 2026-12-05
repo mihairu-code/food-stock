@@ -5,19 +5,13 @@ import { limitMessage } from './backendError'
 import { queryClient } from './queryClient'
 
 interface ActionOptions {
-  /** Тост об успехе. */
   done?: MessageKey
-  /** Тост об ошибке; null — вызывающий код сообщает об ошибке сам. */
+  /** null — об ошибке сообщает вызывающий код. */
   failed?: MessageKey | null
-  /** Что перечитать, когда действие завершилось: ключ кэша или 'all' — всё. */
   refresh?: QueryKey | 'all'
 }
 
-/**
- * Разовое действие без оптимистичного обновления: приглашения, участники, аккаунт.
- * Тосты и перечитывание описываются здесь же, поэтому экрану остаётся вызвать mutate.
- * Они срабатывают, даже если компонент (шторка) к ответу сервера уже закрыт.
- */
+/** Разовое действие без оптимистичного обновления. Тосты срабатывают, даже если шторка уже закрыта. */
 export function useAction<V = void, R = unknown>(
   run: (variables: V) => Promise<R>,
   { done, failed = 'common.actionError', refresh }: ActionOptions = {},

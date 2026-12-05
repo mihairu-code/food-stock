@@ -4,21 +4,12 @@ import { useT } from '@/shared/i18n'
 import { closeHomeSearch, openHomeSearch, setHomeSearchQuery, useHomeSearch } from '../model/homeSearch'
 
 const INPUT_ID = 'home-search-input'
-/** Сколько после нажатия на лупу клавиатура ещё выезжает и iPhone может двигать страницу. */
+/** Столько после нажатия на лупу клавиатура ещё выезжает и iPhone может двигать страницу. */
 const KEYBOARD_SETTLE_MS = 800
-/**
- * Поле потеряло фокус, а страницы за это время никто не касался и клавиш не нажимал —
- * значит, клавиатуру убрали снаружи страницы: галочкой «Готово» на панели над
- * клавиатурой iPhone. Касание страницы перед этим — меньше этого назад.
- */
+/** Поле потеряло фокус без касаний и клавиш за это время — значит, нажали «Готово» над клавиатурой iPhone. */
 const OUTSIDE_BLUR_MS = 400
 
-/**
- * Держит прокрутку страницы на месте, пока выезжает клавиатура: iPhone, фокусируя поле
- * у нижнего края, сам прокручивает страницу, чтобы показать его, хотя поле и так встанет
- * над клавиатурой. Касание или ввод отменяют удержание — дальше прокручивает человек.
- * Возвращает отмену.
- */
+/** iPhone прокручивает страницу к полю у нижнего края, хотя оно и так встанет над клавиатурой. Касание или ввод отменяют удержание. */
 function holdPageScroll(): () => void {
   const y = window.scrollY
   const keep = () => {
@@ -35,12 +26,7 @@ function holdPageScroll(): () => void {
   return release
 }
 
-/**
- * Чем человек управляет сейчас: пальцем или мышью — или клавиатурой. Фокус на лупу после
- * закрытия возвращается только для клавиатуры: после касания браузер обвёл бы лупу
- * рамкой фокуса, а на телефоне она там ни к чему. И когда страницы касались в последний
- * раз — чтобы отличить галочку «Готово» от касания самой страницы.
- */
+/** Фокус на лупу после закрытия возвращается только для клавиатуры: после касания на ней висела бы рамка. */
 let usingPointer = true
 let lastPageInteraction = 0
 if (typeof document !== 'undefined') {
@@ -56,18 +42,14 @@ if (typeof document !== 'undefined') {
   }, { capture: true, passive: true })
 }
 
-/** Фокус в поле ввода или открыта шторка: «/» и Esc там значат своё. */
+/** «/» и Esc там значат своё. */
 const busyWithOtherInput = (target: EventTarget | null) =>
   document.querySelector('dialog[open]') !== null ||
   (target instanceof HTMLElement && (target.isContentEditable || target.matches('input, textarea, select')))
 
 /**
- * Поиск по дому у нижней панели: круглая лупа, которая растягивается в поле.
- *
- * Поле лежит в разметке всегда, свёрнутое и прозрачное: iPhone показывает клавиатуру,
- * только если focus() вызван прямо в обработчике нажатия, а скрытое через display или
- * visibility поле сфокусировать нельзя. Как сворачиваются вкладки — решает панель
- * (data-search-open), здесь только сама лупа и поле.
+ * Лупа у нижней панели, которая растягивается в поле. Поле лежит в разметке всегда: iPhone
+ * показывает клавиатуру, только если focus() вызван в обработчике нажатия.
  */
 export function HomeSearch({ available }: { available: boolean }) {
   const t = useT()
@@ -77,13 +59,10 @@ export function HomeSearch({ available }: { available: boolean }) {
   const formRef = useRef<HTMLFormElement>(null)
 
   const releaseScroll = useRef<() => void>(undefined)
-  /** Фокус из поля убираем мы сами (прокрутка, «Найти», закрытие) — это не галочка «Готово». */
+  /** Фокус убираем мы сами — это не «Готово». */
   const blurringOurselves = useRef(false)
 
-  /**
-   * Фокус в поле без прокрутки страницы. Синхронно, в том же нажатии: иначе iPhone не
-   * откроет клавиатуру.
-   */
+  /** Синхронно, в том же нажатии: иначе iPhone не откроет клавиатуру. */
   function focusWithoutScroll() {
     releaseScroll.current?.()
     releaseScroll.current = holdPageScroll()
@@ -101,17 +80,14 @@ export function HomeSearch({ available }: { available: boolean }) {
     focusWithoutScroll()
   }
 
-  // Поиск открыт, клавиатура спрятана, и человек нажимает на поле. Если отдать фокус
-  // iPhone, он прокрутит страницу, чтобы показать поле у нижнего края (на записи с телефона
-  // список уезжал вверх почти на высоту клавиатуры). Поэтому фокус ставим сами.
+  // Отдай фокус iPhone — он прокрутит страницу к полю у нижнего края. Поэтому ставим сами.
   function focusOnTap(event: ReactTouchEvent<HTMLInputElement>) {
     if (!open || document.activeElement === inputRef.current) return
     event.preventDefault()
     focusWithoutScroll()
   }
 
-  // Галочка «Готово» над клавиатурой iPhone закрывает поиск, как крестик и кнопка «Дом».
-  // Её нажатие страница не видит, видно только, что поле потеряло фокус без касания.
+  // «Готово» над клавиатурой iPhone страница не видит — только потерю фокуса без касания.
   function closeOnKeyboardDone() {
     if (!open || blurringOurselves.current || !document.hasFocus()) return
     if (performance.now() - lastPageInteraction < OUTSIDE_BLUR_MS) return
@@ -132,9 +108,8 @@ export function HomeSearch({ available }: { available: boolean }) {
     closeHomeSearch()
   }
 
-  // Закрыли поиск на «Доме» — список, прокрутка и фокус возвращаются туда, где были.
-  // До отрисовки: полный список сразу появляется на прежнем месте, без кадра сверху.
-  // Закрыли касанием — фокус просто уходит из поля (клавиатура прячется), без рамки на лупе.
+  // Закрыли поиск — список, прокрутка и фокус возвращаются до отрисовки, без кадра сверху.
+  // Закрыли касанием — фокус просто уходит из поля, без рамки на лупе.
   const wasOpen = useRef(open)
   useLayoutEffect(() => {
     if (wasOpen.current && !open) {
@@ -165,9 +140,8 @@ export function HomeSearch({ available }: { available: boolean }) {
     return () => document.removeEventListener('keydown', onKeyDown)
   }, [available, open])
 
-  // Прокрутка списка пальцем убирает клавиатуру: поле с запросом остаётся внизу,
-  // нажатие на него вернёт клавиатуру. Именно касание, а не scroll: iPhone сам
-  // прокручивает страницу, открывая клавиатуру, и поле тут же теряло бы фокус.
+  // Прокрутка пальцем убирает клавиатуру. Именно касание, а не scroll: iPhone сам прокручивает
+  // страницу, открывая клавиатуру, и поле тут же теряло бы фокус.
   useEffect(() => {
     if (!open) return
     function blurOnListScroll(event: TouchEvent) {
@@ -186,7 +160,7 @@ export function HomeSearch({ available }: { available: boolean }) {
       className="tab home-search"
       role="search"
       data-available={available}
-      // Лупы не видно (другая вкладка, мало продуктов) — её нет ни для пальца, ни для скринридера.
+      // Лупы не видно — её нет ни для пальца, ни для скринридера.
       inert={!available}
       // Отправлять нечего: «Найти» на клавиатуре телефона просто убирает её.
       onSubmit={(event) => {

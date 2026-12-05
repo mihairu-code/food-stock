@@ -6,12 +6,7 @@ import { notify } from '@/shared/lib/toast'
 import { EmptyState, openSheet } from '@/shared/ui'
 import { initialChecks, READY_SECTIONS, sectionsToCreate, type ReadySection } from '../model/readySections'
 
-/**
- * Пустой дом: готовые разделы кнопками. Отмечают несколько, «Создать» заводит все разом.
- * «Свой раздел» добавляет к ним ещё одну кнопку, уже отмеченную, — создаётся вместе с
- * остальными: если бы он создавался сразу, дом перестал бы быть пустым, и отмеченные
- * кнопки пропали бы несозданными.
- */
+/** «Свой раздел» не создаётся сразу: иначе дом перестал бы быть пустым, и отмеченные кнопки пропали бы несозданными. */
 export function ReadySections() {
   const t = useT()
   const createSection = useCreateSection()

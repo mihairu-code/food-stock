@@ -10,7 +10,7 @@ export function useInvites() {
   return useQuery(invitesQuery(useHouseholdId()))
 }
 
-/** Создаёт одноразовую ссылку; результат мутации — её токен. */
+/** Результат — токен. */
 export function useCreateInvite() {
   const householdId = useHouseholdId()
   return useAction(() => backend.createInvite(householdId), {
@@ -27,7 +27,7 @@ export function useRevokeInvite() {
   })
 }
 
-/** Вступление по ссылке; результат — идентификатор дома. Ошибку показывает сама форма. */
+/** Ошибку показывает сама форма. */
 function useJoinHousehold() {
   return useAction((token: string) => backend.joinHousehold(token, savedName()), {
     failed: null,
@@ -36,17 +36,13 @@ function useJoinHousehold() {
 }
 
 interface JoinByLinkCallbacks {
-  /** Вступили: дом уже открыт, тост показан. */
+  /** Дом уже открыт, тост показан. */
   onJoined?: () => void
-  /** Не вышло — почему, словами для поля ввода. */
+  /** Почему не вышло — словами для поля ввода. */
   onFail: (message: string) => void
 }
 
-/**
- * Вступить по вставленной ссылке — из шторки в настройках и из поля в меню домов.
- * Текст — вся ссылка или только её токен. Чужой текст, недействительная ссылка и
- * предел домов (0023) объясняются словами; удачное вступление открывает дом.
- */
+/** Текст — вся ссылка или только токен. Чужой текст, недействительная ссылка и предел домов объясняются словами. */
 export function useJoinByLink() {
   const t = useT()
   const selectHousehold = useSelectHousehold()

@@ -1,5 +1,3 @@
-/* Установка приложения: карточка «браузер или приложение», шаги и схемы экранов. Её
-   показывают экран входа, настройки и шторка из совета. */
 .install-card {
   display: grid;
   width: 100%;
@@ -9,7 +7,6 @@
   text-align: left;
 }
 
-/* В настройках карточка — строка группы «Приложение», в шторке — её содержимое: без своей рамки. */
 .install-card.install-settings,
 .install-card.install-sheet {
   margin-top: 0;
@@ -92,7 +89,6 @@
   font-weight: 600;
 }
 
-/* Схема экрана: упрощённый вид системного окна, нужная кнопка обведена. */
 .mock {
   position: relative;
   display: flex;
@@ -477,7 +473,6 @@
   border-radius: var(--radius-md);
 }
 
-/* Мягкое появление шагов установки, когда их раскрывают. */
 @keyframes install-in {
   from {
     opacity: 0;

@@ -2,10 +2,7 @@ import { useState } from 'react'
 import type { Member } from '@/shared/api'
 import { memberInitial } from '../lib/memberText'
 
-/**
- * Аватарка участника: фото из его аккаунта Google, если он вошёл через Google,
- * иначе первая буква имени. Если фото не загрузилось, тоже показывается буква.
- */
+/** Фото из Google, а без него или если оно не загрузилось — первая буква имени. */
 export function MemberAvatar({ member }: { member: Member }) {
   const [failed, setFailed] = useState(false)
 

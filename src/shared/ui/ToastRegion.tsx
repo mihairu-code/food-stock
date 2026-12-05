@@ -1,6 +1,5 @@
 import { dismissToastAction, useToastMessage } from '@/shared/lib/toast'
 
-/** Место, где появляются тосты. Монтируется один раз в корне приложения. */
 export function ToastRegion() {
   const message = useToastMessage()
   const action = message?.action

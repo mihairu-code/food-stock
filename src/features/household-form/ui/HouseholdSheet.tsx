@@ -6,10 +6,7 @@ import { useSession } from '@/shared/session'
 import { closeSheet, FormSheet, NameIconFields } from '@/shared/ui'
 import { HOME_EMOJIS } from '../lib/homeEmojis'
 
-/**
- * Название и аватарка дома. Меняет их владелец; с `create` — те же поля для нового своего
- * дома из меню домов (решение 0027): он создаётся и сразу открывается.
- */
+/** `create` — новый свой дом из меню домов: создаётся и сразу открывается. */
 export function HouseholdSheet({ create = false }: { create?: boolean }) {
   const t = useT()
   const { user, household } = useSession()

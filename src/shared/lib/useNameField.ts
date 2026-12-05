@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useFieldError } from './useFieldError'
 
-/** Название в форме и его ошибка «такое уже есть»: правка названия снимает ошибку. */
+/** Правка названия снимает ошибку «такое уже есть». */
 export function useNameField(savedName = '') {
   const [name, setName] = useState(savedName)
   const nameError = useFieldError()
@@ -14,7 +14,6 @@ export function useNameField(savedName = '') {
   return {
     name,
     changeName,
-    /** Показать ошибку под названием, вернуть в него фокус и встряхнуть. */
     rejectName: nameError.reject,
     nameError: nameError.error,
     nameInput: nameError.input,

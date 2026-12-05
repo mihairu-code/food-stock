@@ -3,21 +3,18 @@ import { readStored, writeStored } from '../storage'
 
 /** Советы выключены — 'off', включены — ключа нет. */
 const ENABLED_KEY = 'home-stock:tips'
-/** Что человек делал на этом устройстве — поводы для советов. Аналитики нет, всё остаётся здесь. */
+/** Поводы для советов. Аналитики нет, всё остаётся на устройстве. */
 const EVENTS_KEY = 'home-stock:tip-events'
-/** «Закончилось» и «Куплено» с разницей не больше этого — значит, отметили прямо в магазине. */
+/** «Закончилось» и «Куплено» с такой разницей — значит, отметили прямо в магазине. */
 export const QUICK_BUY_MS = 30 * 60 * 1000
 
 export interface TipEvents {
-  /** Когда удалили продукт, добавленный меньше недели назад (повод для совета 1); 0 — не было. */
+  /** Удалили продукт младше недели (повод для совета); 0 — не было. */
   oneOffDeletedAt: number
-  /** Список покупок хоть раз переставляли (совет 5 тогда не нужен). */
   shoppingReordered: boolean
-  /** Когда продукт отметили «закончилось»: id → время; ждёт «Куплено». */
+  /** id → время; ждёт «Куплено». */
   outAt: Record<string, number>
-  /** Сколько раз продукт купили почти сразу после «закончилось» (совет 8). */
   quickBuys: number
-  /** Сколько раз открывали приложение (совет 3+4 на iPhone — с третьего захода). */
   opens: number
 }
 
@@ -25,7 +22,7 @@ const EMPTY: TipEvents = { oneOffDeletedAt: 0, shoppingReordered: false, outAt: 
 
 const num = (value: unknown) => (typeof value === 'number' && Number.isFinite(value) ? value : 0)
 
-/** Разбор сохранённого: недостающее и битое — по умолчанию. */
+/** Недостающее и битое — по умолчанию. */
 export function parseTipEvents(raw: string | null): TipEvents {
   if (!raw) return EMPTY
   try {
@@ -47,13 +44,11 @@ export function parseTipEvents(raw: string | null): TipEvents {
   }
 }
 
-/** Продукт отметили «закончилось»: запоминаем время; давние отметки выбрасываем. */
 export function afterMarkedOut(events: TipEvents, id: string, now: number): TipEvents {
   const fresh = Object.fromEntries(Object.entries(events.outAt).filter(([, at]) => now - at <= QUICK_BUY_MS))
   return { ...events, outAt: { ...fresh, [id]: now } }
 }
 
-/** Продукт купили: если «закончилось» было совсем недавно, это покупка «прямо в магазине». */
 export function afterBought(events: TipEvents, id: string, now: number): TipEvents {
   const outAt = events.outAt[id]
   if (outAt === undefined) return events
@@ -81,7 +76,6 @@ export function noteBought(id: string): void {
   if (next !== events.get()) update(next)
 }
 
-/** Переключатель «Советы» в настройках. */
 export function setTipsEnabled(on: boolean): void {
   enabled.set(on)
   writeStored(ENABLED_KEY, on ? null : 'off')

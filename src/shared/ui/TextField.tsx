@@ -6,13 +6,12 @@ interface TextFieldProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 'id
   value: string
   /** Без обработчика поле только для чтения. */
   onChange?: (value: string) => void
-  /** Что не так с введённым: поле обводится красным, текст стоит под ним. */
   error?: string | null
-  /** Ссылка из useFieldError: через неё ошибка возвращает фокус в поле и встряхивает его. */
+  /** Из useFieldError: ошибка возвращает фокус в поле и встряхивает его. */
   ref?: Ref<HTMLInputElement>
 }
 
-/** Подписанное текстовое поле формы. Остальные атрибуты уходят в <input> как есть. */
+/** Остальные атрибуты уходят в <input> как есть. */
 export function TextField({ id, label, value, onChange, error, ref, ...input }: TextFieldProps) {
   const errorId = `${id}-error`
 

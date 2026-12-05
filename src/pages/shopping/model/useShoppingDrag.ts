@@ -5,10 +5,6 @@ import { useReorderShopping, type ShoppingEntry } from '@/entities/shopping-list
 import { useDragDraft } from '@/shared/lib/drag/useDragDraft'
 import { noteShoppingReordered } from '@/shared/lib/coach/tips'
 
-/**
- * Перетаскивание строк в списке покупок. Черновик порядка и его жизнь — в useDragDraft;
- * здесь — как из черновика собрать список и как сохранить новый порядок.
- */
 export function useShoppingDrag(entries: ShoppingEntry[]) {
   const saved = useMemo(() => entries.map((entry) => entry.id), [entries])
   const drag = useDragDraft<string[], string>(saved)

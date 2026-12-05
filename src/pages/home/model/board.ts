@@ -2,16 +2,15 @@ import { arrayMove } from '@dnd-kit/sortable'
 import { groupProductsBySection } from '@/entities/product'
 import type { Product, Section } from '@/shared/api'
 
-/** Что перетаскивают: продукт или целый раздел. */
 export type DragKind = 'product' | 'section'
 
-/** Расположение главного экрана: разделы сверху вниз и продукты каждого из них — по идентификаторам. */
+/** Разделы сверху вниз и продукты каждого — по id. */
 export interface Board {
   sections: string[]
   products: Record<string, string[]>
 }
 
-/** Расположение, как оно сохранено: разделы уже в порядке показа. */
+/** Разделы уже в порядке показа. */
 export function buildBoard(sections: Section[], products: Product[]): Board {
   const bySection = groupProductsBySection(products)
   return {
@@ -22,12 +21,11 @@ export function buildBoard(sections: Section[], products: Product[]): Board {
   }
 }
 
-/** Раздел, в котором сейчас лежит продукт. */
 export function sectionOf(board: Board, productId: string): string | undefined {
   return board.sections.find((sectionId) => board.products[sectionId]?.includes(productId))
 }
 
-/** Продукт переезжает в другой раздел на место `index` (за пределами списка — в конец). */
+/** За пределами списка — в конец. */
 export function moveToSection(board: Board, productId: string, toSectionId: string, index: number): Board {
   const from = sectionOf(board, productId)
   if (!from || from === toSectionId || !board.products[toSectionId]) return board
@@ -43,7 +41,6 @@ export function moveToSection(board: Board, productId: string, toSectionId: stri
   }
 }
 
-/** Продукт встаёт на место другого продукта своего раздела. */
 export function moveWithinSection(board: Board, productId: string, overProductId: string): Board {
   const sectionId = sectionOf(board, productId)
   if (!sectionId) return board
@@ -53,7 +50,6 @@ export function moveWithinSection(board: Board, productId: string, overProductId
   return { ...board, products: { ...board.products, [sectionId]: arrayMove(list, list.indexOf(productId), to) } }
 }
 
-/** Раздел встаёт на место другого раздела. */
 export function moveSection(board: Board, sectionId: string, overSectionId: string): Board {
   const from = board.sections.indexOf(sectionId)
   const to = board.sections.indexOf(overSectionId)

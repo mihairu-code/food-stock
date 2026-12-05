@@ -3,11 +3,10 @@ import { compareTimes } from '@/shared/lib/time'
 import { normalizeName, sameName } from '@/shared/lib/sameName'
 
 interface ShoppingEntryBase {
-  /** Идентификатор продукта или ручной позиции. */
   id: string
   key: string
   addedAt: string
-  /** Место, если список покупок переставляли вручную. */
+  /** Если список переставляли вручную. */
   place: number | null
 }
 
@@ -16,32 +15,23 @@ export type ShoppingEntry =
       type: 'product'
       product: Product
       section: Section | null
-      /**
-       * Ручные позиции с тем же названием. Новые так не появляются (продукт дома их
-       * заменяет), но могли остаться от прежних версий — уходят вместе с покупкой продукта.
-       */
+      /** Остались от прежних версий (теперь продукт их заменяет); уходят вместе с покупкой. */
       manualTwins: ShoppingItem[]
     })
   | (ShoppingEntryBase & {
       type: 'manual'
       item: ShoppingItem
-      /** Продукт дома с тем же названием: покупка отмечает его, а не заводит второй. */
+      /** Покупка отмечает его, а не заводит второй продукт. */
       homeProduct: Product | undefined
     })
 
-/** Общий пустой список: у строк без двойников он не меняется между сборками, и memo-строки не перерисовываются. */
+/** Общий пустой список: memo-строки без двойников не перерисовываются. */
 const NO_TWINS: ShoppingItem[] = []
 
 /**
- * Список покупок — это продукты дома с отметкой `to_buy` плюс позиции, добавленные
- * вручную. Продукт не копируется в список, поэтому не может попасть в него дважды,
- * а удаление продукта или раздела убирает его и из покупок.
- *
- * Порядок: то, что переставляли вручную, — по своим местам; остальное — следом,
- * в порядке добавления в список.
- *
- * Одно название — одна вещь: у строки отмечен двойник с тем же названием с другой
- * стороны (продукт дома у ручной позиции и наоборот), чтобы покупка их сливала.
+ * Продукты с `to_buy` и ручные позиции. Продукт не копируется в список, поэтому не попадает
+ * в него дважды. Переставленное — по своим местам, остальное — следом, в порядке добавления.
+ * У строки отмечен двойник с тем же названием с другой стороны, чтобы покупка их сливала.
  */
 export function buildShoppingList(data: HomeData): ShoppingEntry[] {
   const sectionById = new Map(data.sections.map((s) => [s.id, s]))
@@ -81,19 +71,15 @@ export function buildShoppingList(data: HomeData): ShoppingEntry[] {
   )
 }
 
-/** Название строки списка — продукта или ручной позиции. */
 export const shoppingEntryName = (entry: ShoppingEntry): string =>
   entry.type === 'product' ? entry.product.name : entry.item.name
 
-/** Строка списка с таким же названием, если она там уже есть; сама редактируемая строка не в счёт. */
+/** Сама редактируемая строка не в счёт. */
 export function findShoppingEntryNamed(entries: ShoppingEntry[], name: string, exceptId?: string): ShoppingEntry | undefined {
   return entries.find((entry) => entry.id !== exceptId && sameName(shoppingEntryName(entry), name))
 }
 
-/**
- * Порядок списка покупок, в котором продукт встал на место ручной позиции. Если продукт
- * уже в списке, он остаётся на своём месте, а позиция просто уходит.
- */
+/** Продукт встаёт на место позиции; если он уже в списке, остаётся на своём. */
 export function listOrderReplacing(entries: ShoppingEntry[], itemId: string, productId: string): string[] {
   const ids = entries.map((entry) => entry.id)
   if (ids.includes(productId)) return ids.filter((id) => id !== itemId)

@@ -8,24 +8,17 @@ import { noteMarkedOut, noteOneOffDeleted } from '@/shared/lib/coach/tips'
 import { notify } from '@/shared/lib/toast'
 import { openSheet } from '@/shared/ui'
 
-/** Отметка «длинный тост после первого плюса уже был» — в общем списке показанных подсказок. */
+/** В общем списке показанных подсказок. */
 const FIRST_PLUS_TOAST = 'first-plus-toast'
 
 export interface ProductActions {
-  /** Нажатие на иконку: продукт закончился или снова дома. */
   toggleStock: (product: Product) => void
-  /** Плюс и минус: положить в покупки или убрать из них, наличие не трогая. */
   toggleList: (product: Product) => void
-  /** Шторка правки: название, иконка, раздел, «держать дома всегда». */
   edit: (product: Product) => void
-  /** Удаление: продукт сразу пропадает, а тост несколько секунд предлагает его вернуть. */
   deleteProduct: (product: Product) => void
 }
 
-/**
- * Действия над продуктом на главном экране. Объект не меняется между рендерами,
- * поэтому memo-строки не перерисовываются, когда меняется чужой продукт.
- */
+/** Объект стабилен между рендерами — memo-строки не перерисовываются из-за чужого продукта. */
 export function useProductActions(): ProductActions {
   const { mutate: setState } = useSetProductState()
   const { mutateAsync: deleteProductById } = useDeleteProduct()
@@ -58,9 +51,8 @@ export function useProductActions(): ProductActions {
         removeWithUndo({
           id: product.id,
           kind: 'product',
-          // Повод для совета про разовую покупку — удаление, которое состоялось: после
-          // «Вернуть» сюда не доходит. Отмечаем до запроса: при сворачивании приложения
-          // ответа можно и не дождаться.
+          // Повод для совета — только состоявшееся удаление; отмечаем до запроса: при сворачивании
+          // приложения ответа можно не дождаться.
           commit: () => {
             if (oneOff) noteOneOffDeleted()
             return deleteProductById(product.id)

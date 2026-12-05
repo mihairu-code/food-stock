@@ -5,10 +5,7 @@ import { notify } from '@/shared/lib/toast'
 import { useSession } from '@/shared/session'
 import { openSheet, SettingRow } from '@/shared/ui'
 
-/**
- * «Удалить аккаунт и данные» (решение 0026). Перед подтверждением называет дома, где
- * человек один: они исчезнут со всеми продуктами. Из остальных он просто уйдёт.
- */
+/** Перед подтверждением называет дома, где человек один: они исчезнут со всеми продуктами. */
 export function DeleteAccountRow() {
   const t = useT()
   const { lang } = useLang()

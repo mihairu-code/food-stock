@@ -2,13 +2,12 @@ import { memo, useEffect, useId, useState } from 'react'
 import { useT } from '@/shared/i18n'
 import { EMOJI_PALETTE } from '@/shared/lib/emoji/emojiPalette'
 
-/** Подсказок ровно столько, чтобы вместе с кнопкой «все иконки» они заняли одну строку. */
+/** Вместе с кнопкой «все иконки» — ровно одна строка. */
 const VISIBLE_OPTIONS = 5
 
 interface EmojiFieldProps {
   value: string
   onChange: (value: string) => void
-  /** Иконки для быстрого выбора; показываются первые, сколько помещается в одну строку. */
   options: string[]
   hint?: string
 }
@@ -16,11 +15,7 @@ interface EmojiFieldProps {
 const isTextField = (target: EventTarget | null) =>
   target instanceof HTMLElement && target.matches('input, textarea')
 
-/**
- * Необязательная иконка: выбрать из подсказок или открыть панель со всеми иконками.
- * Панель встаёт на место клавиатуры — открываясь, она убирает клавиатуру, а когда
- * человек возвращается к полю ввода, закрывается сама.
- */
+/** Панель всех иконок заменяет клавиатуру: открываясь, убирает её и закрывается, когда фокус возвращается в поле. */
 export const EmojiField = memo(function EmojiField({ value, onChange, options, hint }: EmojiFieldProps) {
   const t = useT()
   const panelId = useId()
@@ -38,7 +33,6 @@ export const EmojiField = memo(function EmojiField({ value, onChange, options, h
   }, [open])
 
   function toggle() {
-    // Клавиатура и панель вместе в шторку не помещаются: панель её заменяет.
     if (!open && isTextField(document.activeElement)) (document.activeElement as HTMLElement).blur()
     setOpen(!open)
   }
@@ -63,7 +57,7 @@ export const EmojiField = memo(function EmojiField({ value, onChange, options, h
           aria-controls={panelId}
           onClick={toggle}
         >
-          {/* Выбранная иконка, если её нет среди подсказок рядом; иначе приглашение выбрать. */}
+          {/* Выбранная иконка не из подсказок — на кнопке её видно. */}
           {value && !quick.includes(value) ? value : '＋'}
         </button>
         {quick.map((emoji) => (

@@ -9,7 +9,7 @@ import { currentDevice, describeSystem, isStandalone } from '@/shared/lib/device
 import { useSession } from '@/shared/session'
 import { buildFeedbackContext } from './feedbackContext'
 
-/** Снимок для отзыва — каким устройство и приложение были, когда открыли форму. */
+/** Каким устройство и приложение были, когда открыли форму. */
 export function useFeedbackContext() {
   const { lang, setting } = useLang()
   const appearance = useAppearance()

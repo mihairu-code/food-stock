@@ -32,17 +32,16 @@ const DOT_PLACE_LABELS: Record<DotPlace, MessageKey> = {
   'after-name': 'settings.dotPlaceAfterName',
 }
 
-/** Приложение: язык, оформление и фон, точки наличия и иконка. Выбор хранится на устройстве, а не в доме. */
+/** Выбор хранится на устройстве, а не в доме. */
 export function AppGroup() {
   const t = useT()
   const { setting } = useLang()
   const { theme, background, accent, colorSafe, dotPlace, minimal } = useAppearance()
-  // Под какое устройство показать установку; null — приложение уже установлено.
+  // null — приложение уже установлено.
   const [install] = useState(currentInstallTarget)
   const swatchesRef = useRef<HTMLDivElement>(null)
 
-  // Выбранный акцент может стоять за краем ленты: при открытии настроек лента встаёт так,
-  // чтобы он был посередине (у начала и конца ленты прокрутка упирается в край).
+  // Выбранный акцент при открытии — посередине ленты.
   useLayoutEffect(() => {
     const swatches = swatchesRef.current
     const chosen = swatches?.querySelector<HTMLElement>('[aria-checked="true"]')
@@ -87,7 +86,6 @@ export function AppGroup() {
           </option>
         ))}
       </SettingSelect>
-      {/* Акцентный цвет: лента кружков, каждый — своего оттенка. */}
       <div className="setting-row accent-row">
         <RowText title={t('settings.accent')} titleId="accent-label" />
         <div ref={swatchesRef} className="swatches" role="radiogroup" aria-labelledby="accent-label">
@@ -136,9 +134,7 @@ export function AppGroup() {
         checked={minimal}
         onChange={setMinimal}
       />
-      {/* Установка и иконка — только в браузере: иконку берут в момент установки, а
-          установленное приложение сменить её не может (решение 0021). Та же карточка, что под
-          входом: в демо-режиме входа нет, а поставить приложение можно и позже. */}
+      {/* Только в браузере: установленное приложение сменить иконку не может (решение 0021). */}
       {install && (
         <div className="setting-row install-row">
           <InstallCard target={install} place="settings" />

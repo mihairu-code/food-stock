@@ -19,7 +19,6 @@ export interface InstallStep {
   picture: ReactNode
 }
 
-/** Шаги установки под устройство и браузер: что нажать и как это выглядит. */
 export function stepsFor({ device, method }: InstallTarget): InstallStep[] {
   switch (method) {
     case 'ios':

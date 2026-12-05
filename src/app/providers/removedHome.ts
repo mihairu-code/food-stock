@@ -5,10 +5,7 @@ export interface ShownHome {
   name: string
 }
 
-/**
- * Открытый дом пропал из свежего списка домов — значит, участника удалили. Свой выход
- * (leftSelf) сюда не относится. Возвращает дом, о котором нужно сказать, или null.
- */
+/** Открытый дом пропал из свежего списка — участника удалили (свой выход не в счёт). */
 export function removedHome(
   shown: ShownHome | null,
   list: readonly Membership[],

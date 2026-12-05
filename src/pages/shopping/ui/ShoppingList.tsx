@@ -11,7 +11,6 @@ import { useShoppingDrag } from '../model/useShoppingDrag'
 import { ManualRow } from './ManualRow'
 import { ShoppingProductRow } from './ShoppingProductRow'
 
-/** Список покупок: продукты дома и ручные позиции одним списком, который можно переставлять. */
 export function ShoppingList({ entries: saved }: { entries: ShoppingEntry[] }) {
   const t = useT()
   const actions = useShoppingActions()
@@ -51,7 +50,7 @@ export function ShoppingList({ entries: saved }: { entries: ShoppingEntry[] }) {
       {createPortal(
         <DragOverlay dropAnimation={DROP_ANIMATION}>
           {active && (
-            // Класс list — чтобы копия была той же высоты, что строки списка.
+            // Класс list — та же высота, что у строк списка.
             <div className="drag-ghost list" inert>
               {renderEntry(active, true)}
             </div>
