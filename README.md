@@ -1,13 +1,16 @@
-# food-stock
+# Stockki
 
 A shared home pantry and shopping list, as a PWA for phones. In Russian, English, Japanese
 and Vietnamese. [По-русски](README.ru.md)
+
+**Live:** [stockki.vercel.app](https://stockki.vercel.app) ·
+[about](https://stockki.vercel.app/about) · [data and privacy](https://stockki.vercel.app/privacy)
 
 Every product has two independent marks: whether it's at home (a dot on the icon) and
 whether it's on the shopping list (the "+ / −" button). A product that runs out goes to
 the shopping list by itself and comes back to its section once bought. Sections are
 your own — "Fridge", "Pantry", "Snacks". Several people share one home and see each
-other's changes live.
+other's changes live. One person can keep several homes.
 
 <p>
   <img src="docs/screenshots/home.jpg" width="200" alt="Home: sections with products and stock dots">
@@ -20,14 +23,19 @@ What's in it:
 
 - no sign-up: a home is created on first launch, other people join with a one-time link;
   Google sign-in is optional and merges the device's data into the account;
-- drag and drop for products, sections and the shopping list, with keyboard and screen
-  reader support;
+- up to three homes of your own and five in all, switched from the avatar; a home can be
+  left, handed over or deleted, and the account deleted with all its data;
+- drag and drop for products, sections, homes and the shopping list, with keyboard and
+  screen reader support;
 - swipe for edit and delete, delete with "Undo", one name — one thing across home and
-  shopping;
+  shopping; search over the home at the bottom of the screen, under the thumb;
+- getting started in five spotlight windows, then tips over the first days;
 - a sheet that stays above the iPhone keyboard (more in [iPhone notes](docs/en/ios-notes.md));
-- light and dark themes, ten accent colors, four languages;
-- an install guide for every device, with a choice of seven app icons before installing; old versions keep working against the same
-  database while a new one rolls out.
+- light and dark themes, ten accent colors, a koi pond, dots or a plain background,
+  a "not by colour alone" mode for the stock dots, four languages;
+- an install guide for every device, with a choice of seven app icons before installing;
+- a feedback form in the settings that shows everything it sends before sending;
+- old versions keep working against the same database while a new one rolls out.
 
 Stack: React 19 + TypeScript + Vite, React Router, TanStack Query, Supabase
 (Postgres + Auth + Realtime), dnd-kit, `vite-plugin-pwa`. Structure — Feature-Sliced
@@ -90,10 +98,11 @@ loading. The rules are in [decision 0004](docs/en/decisions/0004-safe-updates.md
 ```
 src/
   app/        startup, routes, providers (auth, merge, household gates), layout, SheetHost
-  pages/      home, shopping, settings, sections, welcome (with the install guide), merge choice
+  pages/      home, shopping, settings, welcome, merge choice, "no homes yet"
   widgets/    header, tab bar
   features/   forms in sheets: product, shopping item, purchase, section, home, name,
-              join, invite; account actions
+              join, invite; homes menu, home search, leaving a home, account actions,
+              install guide, feedback, getting started and tips
   entities/   product, section, shopping item, shopping list, member, invite, home:
               queries and mutations, rules, small UI
   shared/     api (storage contract, local and Supabase backends, cache), i18n,
