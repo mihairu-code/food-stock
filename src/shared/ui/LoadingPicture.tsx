@@ -1,10 +1,6 @@
 import type { ReactElement } from 'react'
 import type { LoadingKind } from '@/shared/lib/loadingKind'
 
-/*
- * Встроенный SVG и CSS-анимация (statusNote.css): без библиотек и картинок, цвета —
- * токенами, поэтому картинка следует теме и акценту. Движутся только transform и opacity.
- */
 const PICTURES: Record<LoadingKind, ReactElement> = {
   fridge: (
     <>
@@ -45,10 +41,6 @@ const PICTURES: Record<LoadingKind, ReactElement> = {
   ),
 }
 
-/**
- * Картинка загрузки: холодильник, полки или список покупок. Для скринридера её нет:
- * состояние называет текст рядом.
- */
 export function LoadingPicture({ kind }: { kind: LoadingKind }) {
   return (
     <svg className="loading-picture" data-kind={kind} viewBox="0 0 48 48" aria-hidden="true" focusable="false">

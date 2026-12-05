@@ -11,10 +11,7 @@ function readCollapsed(): string[] {
   return Array.isArray(saved) ? saved.filter((id): id is string => typeof id === 'string') : []
 }
 
-/**
- * Новый список свёрнутых после нажатия на раздел. existing — разделы, которые сейчас есть;
- * null — проверить нельзя (домов несколько), неизвестные id остаются.
- */
+/** existing — разделы, которые сейчас есть; null — проверить нельзя (домов несколько). */
 export function toggleCollapsed(
   current: readonly string[],
   sectionId: string,
@@ -24,13 +21,12 @@ export function toggleCollapsed(
   return existing ? toggled.filter((id) => existing.has(id)) : toggled
 }
 
-/** Одно хранилище на экран: свёрнутые разделы знает и доска, и обучение (оно встаёт на развёрнутый). */
+/** Свёрнутые разделы знает и доска, и обучение. */
 const collapsed = createStore<readonly string[]>(readCollapsed())
 
-/** Какие разделы свёрнуты — для тех, кому нужно только знать, а не сворачивать. */
 export const useCollapsedIds = () => useStore(collapsed)
 
-/** Развернуть раздел, если он свёрнут: окно обучения или совета встаёт на продукт внутри него. */
+/** Окно обучения или совета встаёт на продукт внутри раздела. */
 export function expandSection(sectionId: string): void {
   const current = collapsed.get()
   if (!current.includes(sectionId)) return
@@ -39,11 +35,7 @@ export function expandSection(sectionId: string): void {
   writeStored(KEY, JSON.stringify(next))
 }
 
-/**
- * Свёрнутые разделы главного экрана; выбор помнится на устройстве.
- * Список один на все дома устройства, поэтому id разделов, которых больше нет, убираются
- * при сохранении, только когда дом один: в другом доме неизвестный id — его живой раздел.
- */
+/** Список один на все дома устройства: id исчезнувших разделов убираются, только когда дом один. */
 export function useCollapsedSections(sections: readonly Section[]) {
   const singleHome = useSession().memberships.length === 1
   const ids = useStore(collapsed)

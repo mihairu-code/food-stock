@@ -5,7 +5,7 @@ import { removeWithUndo, type Product, type ShoppingItem } from '@/shared/api'
 import { noteBought } from '@/shared/lib/coach/tips'
 import { openSheet } from '@/shared/ui'
 
-/** Продукт дома куплен вместе с ручными позициями того же названия — одним тостом. */
+/** С ручными позициями того же названия — одним тостом. */
 const asBought = (product: Product, items: ShoppingItem[]) => ({
   id: product.id,
   kind: 'bought' as const,
@@ -15,30 +15,18 @@ const asBought = (product: Product, items: ShoppingItem[]) => ({
 })
 
 export interface ShoppingActions {
-  /**
-   * Продукт дома куплен: он снова есть и уходит из списка, а с ним — ручные позиции
-   * с тем же названием, оставшиеся от прежних версий. Покупку можно вернуть из тоста —
-   * всё встанет на прежние места в списке.
-   */
+  /** С ним уходят ручные позиции того же названия (от прежних версий); «Вернуть» ставит всё на места. */
   buyProduct: (product: Product, manualTwins: ShoppingItem[]) => void
-  /**
-   * Ручная позиция куплена. Если дома есть продукт с тем же названием, отмечается он —
-   * второй продукт не заводится; иначе шторка спрашивает, в какой раздел положить.
-   */
+  /** Есть дома продукт с тем же названием — отмечается он; иначе шторка спрашивает раздел. */
   buyItem: (item: ShoppingItem, homeProduct: Product | undefined) => void
-  /**
-   * Убрать из покупок, не покупая: продукт остаётся дома, но отмечается закончившимся —
-   * иначе удаление ничем не отличалось бы от покупки. Можно вернуть из тоста.
-   * Триггер sync_to_buy не мешает: обе отметки приходят вместе.
-   */
+  /** Продукт остаётся дома закончившимся — иначе удаление не отличалось бы от покупки. */
   dropProduct: (product: Product) => void
-  /** Продукт дома правится той же шторкой, что и на главном экране. */
   editProduct: (product: Product) => void
   editItem: (item: ShoppingItem) => void
   deleteItem: (item: ShoppingItem) => void
 }
 
-/** Действия над строками списка покупок; объект стабилен — для memo-строк. */
+/** Объект стабилен — для memo-строк. */
 export function useShoppingActions(): ShoppingActions {
   const { mutateAsync: setStateAsync } = useSetProductState()
   const { mutateAsync: deleteItemById } = useDeleteShoppingItem()

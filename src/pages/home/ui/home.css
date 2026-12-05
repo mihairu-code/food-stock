@@ -1,14 +1,18 @@
-/* Главный экран: разделы-карточки с продуктами. */
-
 .section {
+  position: relative;
   margin-bottom: var(--space-2-5);
+  transition: box-shadow 0.15s ease, border-color 0.15s ease;
 }
 
+/* Долгое нажатие начинает перетаскивание, а не выделение текста и не системное меню. */
 .section-head {
   display: flex;
   align-items: center;
   padding-right: var(--space-1);
-  border-bottom: 1px solid var(--line)
+  border-bottom: 1px solid var(--line);
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
 }
 
 .section-toggle {
@@ -81,20 +85,7 @@
   border-top: 1px solid var(--line);
 }
 
-/* Долгое нажатие начинает перетаскивание, а не выделение текста и не системное меню. */
-.section-head {
-  -webkit-touch-callout: none;
-  -webkit-user-select: none;
-  user-select: none;
-}
-
-.section {
-  position: relative;
-}
-
-/* Место, куда раздел встанет, — пустое, как у строки (см. sortableRow.css). Шапка
-   остаётся — на ней фокус при перестановке с клавиатуры; не рисуются её содержимое,
-   продукты и сама карточка. */
+/* Место, куда раздел встанет, пустое; шапка остаётся — на ней фокус при перестановке с клавиатуры. */
 .section[data-dragging='true'] {
   border-color: transparent;
   background: transparent;
@@ -111,11 +102,6 @@
   visibility: hidden;
 }
 
-.section {
-  transition: box-shadow 0.15s ease, border-color 0.15s ease;
-}
-
-/* Раздел, в который попадёт продукт, если отпустить палец. */
 .section[data-target='true'] {
   border-color: var(--accent);
   box-shadow: 0 0 0 2px var(--accent-soft);
@@ -130,8 +116,7 @@
   padding: 0 var(--space-3-5);
 }
 
-/* Пустой дом: готовые разделы кнопками. Ряд переносится, а не листается вбок, как
-   выбор раздела в шторке: кнопок немного, и все должны быть видны сразу. */
+/* Переносится, а не листается вбок: кнопок немного, и все должны быть видны сразу. */
 .ready-sections {
   display: flex;
   max-width: 24rem;
@@ -141,7 +126,6 @@
   margin-bottom: var(--space-3);
 }
 
-/* «Свой раздел» — не выбор, а действие: пунктирная рамка и цвет действия. */
 .ready-own {
   border-style: dashed;
   color: var(--accent);

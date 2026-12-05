@@ -6,12 +6,7 @@ import { useT } from '@/shared/i18n'
 import { useFieldError } from '@/shared/lib/useFieldError'
 import { AuthScreen, NameIconFields, TextField } from '@/shared/ui'
 
-/**
- * Домов не осталось: человек ушёл из единственного чужого дома или его оттуда убрали
- * (дополнение к решению 0027). Вместо молча созданного пустого дома — одна карточка: создать
- * свой («Наш дом» по умолчанию) или вступить в чужой по ссылке. Домика над заголовком нет —
- * дома как раз и нет. `displayName` — имя человека в новом доме.
- */
+/** Вместо молча созданного пустого дома: создать свой («Наш дом» по умолчанию) или вступить по ссылке. */
 export function NoHomesPage({ displayName }: { displayName: string }) {
   const t = useT()
   const create = useCreateHousehold()

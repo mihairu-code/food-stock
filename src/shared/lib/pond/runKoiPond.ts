@@ -11,12 +11,7 @@ const BUDGET_FRAMES = 30
 /** Кадр браузера приходит чуть раньше или позже: два кадра по 1/60 с не должны оказаться короче 1/30. */
 const FRAME_SLACK = 0.004
 
-/**
- * Запускает пруд на холсте: стая плывёт, кадр рисуется 30 раз в секунду. На скрытой
- * вкладке кадры не считаются, при «Уменьшить движение» — один неподвижный кадр. Холст
- * следует размеру окна и теме (data-theme на <html>). Возвращает остановку — её вызывает
- * компонент, когда холст убирают.
- */
+/** На скрытой вкладке кадров нет, при «Уменьшить движение» — один неподвижный кадр. Возвращает остановку. */
 export function runKoiPond(canvas: HTMLCanvasElement, seed: number): () => void {
   const context = canvas.getContext('2d')
   if (!context) return () => {}
@@ -79,7 +74,6 @@ export function runKoiPond(canvas: HTMLCanvasElement, seed: number): () => void 
     watchBudget(performance.now() - started)
   }
 
-  /** Плывём, только когда вкладку видно и движение не уменьшено. */
   function syncMotion() {
     const animate = !reducedMotion.matches && !document.hidden
     if (animate && !frame) {

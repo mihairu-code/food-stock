@@ -4,7 +4,6 @@ import { useT } from '@/shared/i18n'
 import { saveName } from '@/shared/lib/userName'
 import { closeSheet, FormSheet, TextField } from '@/shared/ui'
 
-/** Имя, под которым человека видят другие участники дома. */
 export function DisplayNameSheet({ current }: { current: string }) {
   const t = useT()
   const setDisplayName = useSetDisplayName()

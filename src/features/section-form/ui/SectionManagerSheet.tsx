@@ -7,10 +7,7 @@ import { notify } from '@/shared/lib/toast'
 import { closeSheet, ConfirmSheet } from '@/shared/ui'
 import { SectionSheet } from './SectionSheet'
 
-/**
- * Управление разделом: переименование и удаление. Пустой раздел удаляется сразу,
- * непустой — только после подтверждения каскадного удаления.
- */
+/** Пустой раздел удаляется сразу, непустой — после подтверждения. */
 export function SectionManagerSheet({ section }: { section: Section }) {
   const t = useT()
   const { products } = useHomeData()

@@ -1,9 +1,6 @@
 import type { Member } from '@/shared/api'
 
-/**
- * Кто станет владельцем, если уйдёт этот участник: тот, кто в доме дольше всех, — по тому
- * же правилу, что private.leave_home в базе. null — уходит не владелец или больше некому.
- */
+/** Тот, кто в доме дольше всех, — как private.leave_home в базе. null — уходит не владелец или больше некому. */
 export function nextOwner(members: readonly Member[], leavingUserId: string): Member | null {
   const leaving = members.find((member) => member.user_id === leavingUserId)
   if (leaving?.role !== 'owner') return null

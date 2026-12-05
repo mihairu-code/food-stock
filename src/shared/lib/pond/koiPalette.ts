@@ -15,7 +15,6 @@ import {
   type Rgba,
 } from './koiPond'
 
-/** Токен цвета (tokens.css) для каждого кода клетки растра. */
 const COLOR_TOKENS: Record<number, string> = {
   [KOI_WHITE]: '--koi-white',
   [KOI_RED]: '--koi-red',
@@ -32,7 +31,7 @@ const COLOR_TOKENS: Record<number, string> = {
 
 const TRANSPARENT: Rgba = [0, 0, 0, 0]
 
-/** Цвет токена: #rgb, #rrggbb или rgb(r g b / a%) — так цвета записаны в tokens.css. */
+/** #rgb, #rrggbb или rgb(r g b / a%) — так цвета записаны в tokens.css. */
 export function parseKoiColor(value: string): Rgba {
   const text = value.trim()
   const hex = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(text)
@@ -47,17 +46,13 @@ export function parseKoiColor(value: string): Rgba {
   return [Number(rgb[1]), Number(rgb[2]), Number(rgb[3]), Math.round(alpha * 255)]
 }
 
-/** Темнее (k > 0, к чёрному) или светлее (k < 0, к белому) на долю k; прозрачность та же. */
+/** k > 0 — темнее, k < 0 — светлее; прозрачность та же. */
 function mix(rgb: Rgba, k: number): Rgba {
   const channel = (v: number) => Math.round(k > 0 ? v * (1 - k) : v + (255 - v) * -k)
   return [channel(rgb[0]), channel(rgb[1]), channel(rgb[2]), rgb[3]]
 }
 
-/**
- * Палитра пруда из токенов --koi-* текущей темы. read — значение токена по имени
- * (getComputedStyle(...).getPropertyValue). Тона блика, тени, линии, кромки и луча —
- * доли затемнения из тех же токенов: в тёмной теме свет мягче, а кромка светлее тела.
- */
+/** Палитра из токенов --koi-* текущей темы; тона блика, тени и кромки — доли затемнения. */
 export function readKoiPalette(read: (token: string) => string): KoiPalette {
   const number = (token: string) => Number(read(token)) || 0
   const [shine, shadow, line, ray, edge, edgeWhite] = [

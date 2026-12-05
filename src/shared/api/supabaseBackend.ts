@@ -17,7 +17,7 @@ import {
 
 const HOME_TABLES: readonly HomeTable[] = ['sections', 'products', 'shopping_items']
 
-/** Событие Realtime по строке таблицы дома — в изменение, которое можно наложить на кэш. */
+/** Событие Realtime по строке — в изменение для кэша. */
 function homeChange(
   table: HomeTable,
   payload: { eventType: string; new: Record<string, unknown>; old: Record<string, unknown> },
@@ -32,7 +32,6 @@ function homeChange(
     : { kind: 'everything' }
 }
 
-/** Ошибка базы с её кодом и подсказкой: по ним приложение узнаёт, например, предел дома. */
 const backendError = (error: { message: string; code?: string; hint?: string }) =>
   new BackendError(error.message, error.code, error.hint)
 
@@ -59,20 +58,12 @@ function toUser(user: AuthUser): User {
   }
 }
 
-/**
- * Общий дом на Supabase: Postgres + Auth + Realtime.
- *
- * Начать можно без регистрации — тогда создаётся анонимный пользователь, сессия
- * которого хранится на устройстве. Вход через Google делает человека одним и тем же
- * на всех устройствах. Доступ ограничивают политики RLS из supabase/migrations —
- * клиент знает только публичный ключ и никогда service-role.
- */
+/** Доступ ограничивают политики RLS (supabase/migrations); клиент знает только публичный ключ. */
 export function createSupabaseBackend(url: string, publicKey: string): Backend {
   // PKCE: после возврата от Google в адресе только одноразовый код, а не токены.
   const supabase = createClient(url, publicKey, { auth: { flowType: 'pkce' } })
 
-  // Одновременные вызовы (например, двойной эффект StrictMode) не должны
-  // создать двух анонимных пользователей.
+  // Одновременные вызовы (двойной эффект StrictMode) не должны создать двух анонимных пользователей.
   let pendingAnonymous: Promise<User> | null = null
   let googleEnabled: Promise<boolean> | null = null
 
@@ -215,8 +206,7 @@ export function createSupabaseBackend(url: string, publicKey: string): Backend {
     },
     deleteMyAccount: async () => {
       throwIfFailed(await supabase.rpc('delete_my_account'))
-      // Пользователя уже нет, сервер может ответить на выход ошибкой — сессию на устройстве
-      // это всё равно стирает.
+      // Пользователя уже нет, и выход может ответить ошибкой — сессию на устройстве он всё равно стирает.
       await supabase.auth.signOut({ scope: 'local' }).catch(() => undefined)
     },
 
@@ -341,17 +331,15 @@ export function createSupabaseBackend(url: string, publicKey: string): Backend {
         await supabase.rpc('purchase_shopping_item', {
           p_item_id: itemId,
           p_section_id: sectionId,
-          // Параметр прежних версий: true даёт продукт, который прежние версии считают постоянным.
+          // Параметр для прежних версий: они считают такой продукт постоянным.
           p_make_staple: true,
         }),
       )
     },
 
     subscribe: (householdIds, onChange) => {
-      // Только свои дома: без фильтра Realtime проверял бы для каждого человека каждое
-      // изменение во всём приложении. DELETE-события Postgres Changes фильтровать не умеет
-      // и приносит их из всех домов, но только с первичным ключом строки: чужие
-      // удаления узнаются по ключу и отбрасываются без запроса к серверу.
+      // Только свои дома. DELETE-события Postgres Changes не фильтруются и приходят из всех домов,
+      // но только с ключом строки: чужие узнаются по ключу и отбрасываются.
       const mine = new Set(householdIds)
       const inMyHomes = `household_id=in.(${householdIds.join(',')})`
       let channel = supabase.channel(`home-stock-${crypto.randomUUID()}`)

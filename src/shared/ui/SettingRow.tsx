@@ -5,18 +5,15 @@ import { RowText } from './RowText'
 interface SettingRowProps {
   title: ReactNode
   meta?: ReactNode
-  /** Слева от текста: аватар или эмодзи. */
   leading?: ReactNode
-  /** Справа от текста. У строки-действия по умолчанию стоит шеврон. */
+  /** По умолчанию у строки-кнопки — шеврон. */
   trailing?: ReactNode
-  /** Строка-кнопка. */
   onClick?: () => void
   disabled?: boolean
-  /** Опасное действие: красный текст, без шеврона. */
+  /** Красный текст, без шеврона. */
   danger?: boolean
 }
 
-/** Строка настроек: кнопка или просто сведения — смотря что передали. */
 export function SettingRow({ title, meta, leading, trailing, onClick, disabled, danger }: SettingRowProps) {
   const className = danger ? 'setting-row danger' : 'setting-row'
   const body = (

@@ -1,11 +1,6 @@
 import type { Translate } from '@/shared/i18n'
 
-/**
- * Короткая подпись устройства — «Safari · iPhone», «App · iPhone».
- * Без аккаунта каждый браузер — отдельный участник дома; подпись помогает понять,
- * кто есть кто в списке участников. В базу она пишется без перевода, одинаково для
- * всех языков; на язык участника её переводит localizeDevice.
- */
+/** «Safari · iPhone». Пишется в базу без перевода; на язык участника переводит localizeDevice. */
 export function describeDevice(userAgent: string, flags: { standalone: boolean; brave: boolean }): string {
   const os = /iPhone/.test(userAgent)
     ? 'iPhone'
@@ -43,30 +38,25 @@ export function describeDevice(userAgent: string, flags: { standalone: boolean; 
   return `${browser} · ${os}`
 }
 
-/**
- * Приложение открыто с экрана «Домой» или в своём окне, а не во вкладке браузера.
- * Safari на iPhone сообщает это через navigator.standalone, остальные — через display-mode.
- */
+/** Safari на iPhone сообщает это через navigator.standalone, остальные — через display-mode. */
 export function isStandalone(): boolean {
   const nav = navigator as Navigator & { standalone?: boolean }
   return nav.standalone === true || window.matchMedia('(display-mode: standalone)').matches
 }
 
-/**
- * У строк списков есть карандаш и крестик при наведении: мышь или тачпад — главный способ
- * указывать (то же условие, что в list.css). Тогда свайп мышью не нужен, а обучение говорит
- * про кнопки, а не про свайп.
- */
+/** Мышь или тачпад — главный способ указывать (то же условие, что в list.css): у строк карандаш и крестик при наведении. */
 export function rowActionsOnHover(): boolean {
   return window.matchMedia('(hover: hover) and (pointer: fine)').matches
 }
+
+export const prefersReducedMotion = (): boolean => window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
 export function currentDevice(): string {
   const nav = navigator as Navigator & { brave?: unknown }
   return describeDevice(nav.userAgent, { standalone: isStandalone(), brave: nav.brave !== undefined })
 }
 
-/** Подпись устройства на языке интерфейса. Понимает и подписи, записанные прежними версиями по-русски. */
+/** Понимает и подписи, записанные прежними версиями по-русски. */
 export function localizeDevice(device: string, t: Translate): string {
   return device
     .split(' · ')
@@ -80,8 +70,7 @@ export function localizeDevice(device: string, t: Translate): string {
 }
 
 /**
- * Система и её основная версия — «iOS 18», «Android 15»; на компьютерах версии в строке
- * браузера нет или она неправдивая, поэтому там null. Нужна, чтобы разбирать отзывы.
+ * «iOS 18», «Android 15»; на компьютерах версия в строке браузера ненадёжна — null.
  * Safari с iOS 26 пишет в строке «18_6», поэтому для iOS сначала берётся версия Safari.
  */
 export function describeSystem(userAgent: string): string | null {

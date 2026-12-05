@@ -12,11 +12,10 @@ interface WelcomeProps {
   onContinue: () => void
 }
 
-/** Первое знакомство: войти через Google или начать без аккаунта, а заодно — поставить приложение. */
 export function WelcomePage({ invited, onContinue }: WelcomeProps) {
   const t = useT()
   const [busy, setBusy] = useState(false)
-  // Под какое устройство показать установку; null — уже установлено, показывать нечего.
+  // null — уже установлено.
   const [install] = useState(currentInstallTarget)
 
   function signIn() {

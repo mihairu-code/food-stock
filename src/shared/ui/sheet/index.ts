@@ -1,5 +1,5 @@
-export { ConfirmSheet, type ConfirmSheetProps } from './ConfirmSheet'
+export { ConfirmSheet } from './ConfirmSheet'
 export { FormSheet } from './FormSheet'
 export { Sheet } from './Sheet'
 export { SheetActions } from './SheetActions'
-export { closeSheet, openSheet, useActiveSheet, type SectionPick, type SheetRequest } from './sheetStore'
+export { closeSheet, openSheet, useActiveSheet, type SectionPick } from './sheetStore'

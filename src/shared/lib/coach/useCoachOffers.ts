@@ -2,12 +2,10 @@ import { useEffect, useRef } from 'react'
 import { offerCoach, withdrawCoach, type CoachRequest } from './coach'
 
 /**
- * Экран сообщает, для каких окон сейчас есть повод: окна из списка предлагаются, пропавшие
- * из него — снимаются. Когда показать, решает CoachHost. Окно с теми же id и содержимым
- * повторно не предлагается, поэтому новый список на каждой отрисовке очередь не будит.
+ * Окна из списка предлагаются, пропавшие — снимаются; когда показать, решает CoachHost.
+ * То же содержимое повторно не предлагается: новый список на каждой отрисовке очередь не будит.
  */
 export function useCoachOffers(requests: readonly CoachRequest[]): void {
-  // Что уже предложено: id → содержимое окна (без функций) на момент предложения.
   const offered = useRef(new Map<string, string>())
 
   useEffect(() => {

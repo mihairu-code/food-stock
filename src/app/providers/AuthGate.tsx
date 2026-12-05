@@ -15,11 +15,7 @@ type AuthState =
 const sameUser = (a: User, b: User) =>
   a.id === b.id && a.isAnonymous === b.isAnonymous && a.email === b.email && a.avatarUrl === b.avatarUrl
 
-/**
- * Решает, кто пользуется приложением. Если на устройстве уже есть сессия — берём её.
- * Иначе предлагаем войти через Google или продолжить без аккаунта; пока вход через
- * Google на сервере не настроен, анонимный пользователь создаётся сразу.
- */
+/** Есть сессия — берём её; иначе вход через Google или без аккаунта. Без Google на сервере анонимный создаётся сразу. */
 export function AuthGate({ children }: { children: (user: User) => ReactNode }) {
   const t = useT()
   const [state, setState] = useState<AuthState>({ status: 'loading' })
@@ -32,7 +28,6 @@ export function AuthGate({ children }: { children: (user: User) => ReactNode }) 
     if (lastUserId.current !== user.id) {
       // Приватные данные не должны пережить смену пользователя.
       if (lastUserId.current !== null) queryClient.clear()
-      // В демо-режиме данные и так лежат на устройстве — снимок не нужен.
       if (backend.mode === 'supabase') openSnapshot(user.id)
       lastUserId.current = user.id
     }
@@ -46,9 +41,8 @@ export function AuthGate({ children }: { children: (user: User) => ReactNode }) 
     setState({ status: 'error', detail: error instanceof Error ? error.message : String(error) })
   }, [])
 
-  // Узнать пользователя просят с нескольких сторон сразу: запуск, событие входа или выхода,
-  // кнопка на экране приветствия. Применяется ответ только последнего запроса — иначе
-  // опоздавший ответ старого перебил бы свежий (например, вернул бы приветствие после входа).
+  // Пользователя запрашивают с нескольких сторон сразу; применяется ответ только последнего
+  // запроса, иначе опоздавший старый вернул бы, например, приветствие после входа.
   const lastRequest = useRef(0)
   const startRequest = useCallback(() => {
     const request = ++lastRequest.current
@@ -64,8 +58,7 @@ export function AuthGate({ children }: { children: (user: User) => ReactNode }) 
       .currentUser()
       .then(async (user) => {
         if (user) return accept(user)
-        // Настроен ли вход через Google, нужно знать только новому человеку: тот, у кого
-        // уже есть сессия, не ждёт при запуске лишний запрос к серверу.
+        // Это нужно знать только новому человеку: с сессией лишнего запроса при запуске нет.
         if (!(await backend.googleAvailable())) {
           if (isCurrent()) accept(await backend.continueAnonymously())
           return
@@ -84,7 +77,7 @@ export function AuthGate({ children }: { children: (user: User) => ReactNode }) 
   useEffect(() => {
     mounted.current = true
 
-    // Google вернул ошибку (например, человек закрыл окно входа) — убираем её из адреса.
+    // Google вернул ошибку (например, окно входа закрыли) — убираем её из адреса.
     const params = new URLSearchParams(window.location.search)
     if (params.has('error') || params.has('error_code')) {
       notify('toast.googleFailed')

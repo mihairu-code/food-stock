@@ -3,7 +3,6 @@ import { dropSnapshot, queryClient } from '@/shared/api'
 import { useT } from '@/shared/i18n'
 import { AuthScreen, EmptyState } from '@/shared/ui'
 
-/** Где упало: всё приложение (экран целиком) или одна вкладка (заголовок и меню живы). */
 type CrashPlace = 'app' | 'tab'
 
 interface CrashBoundaryProps {
@@ -12,10 +11,8 @@ interface CrashBoundaryProps {
 }
 
 /**
- * Ошибка при отрисовке без границы размонтирует всё дерево React — остаётся белый экран,
- * а в приложении с экрана «Домой» его даже не обновить жестом. Граница показывает, что
- * случилось, и даёт перезагрузить приложение или сбросить снимок дома на устройстве:
- * если упало на данных из снимка (snapshot.ts), простая перезагрузка упала бы снова.
+ * Без границы ошибка отрисовки оставляет белый экран, который в приложении с экрана «Домой»
+ * даже не обновить. Сброс снимка — на случай, если упало на данных из него (snapshot.ts).
  */
 export class CrashBoundary extends Component<CrashBoundaryProps, { error: Error | null }> {
   state: { error: Error | null } = { error: null }
@@ -38,7 +35,7 @@ function reloadApp(): void {
   window.location.reload()
 }
 
-/** Снимок дома и кэш запросов — вход, настройки и сами данные на сервере остаются. */
+/** Вход, настройки и данные на сервере остаются. */
 function resetDeviceData(): void {
   dropSnapshot()
   queryClient.clear()

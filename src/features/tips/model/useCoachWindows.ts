@@ -16,7 +16,6 @@ import { dueCoachRequests, HOME_WINDOWS, SHOPPING_WINDOWS } from './coachRegistr
 import { firstOnBoard } from './firstOnBoard'
 import { crowdedSection, staleProduct } from './tipRules'
 
-/** Общее для окон любого экрана: обучение, советы, время и сколько дней человек с приложением. */
 function useCoachBase() {
   const now = useCoachClock()
   const { user } = useSession()
@@ -33,12 +32,10 @@ function useCoachBase() {
 interface HomeCoachInput {
   sections: readonly Section[]
   products: readonly Product[]
-  /** Данные загружены: пока идёт загрузка, подсказывать не о чем. */
   loaded: boolean
   searchOpen: boolean
-  /** Лупа на экране — продуктов хватает для поиска. */
   searchShown: boolean
-  /** Свёрнутые разделы: окна встают сначала на видимые продукты, а свёрнутый раздел разворачивают. */
+  /** Окна встают сначала на видимые продукты, свёрнутый раздел разворачивают. */
   collapsed: readonly string[]
   expandSection: (sectionId: string) => void
   googleAvailable: boolean
@@ -47,7 +44,7 @@ interface HomeCoachInput {
   invite: () => void
 }
 
-/** Окна «Дома»: что из реестра сейчас уместно — решает реестр, когда показать — очередь. */
+/** Что уместно — решает реестр, когда показать — очередь. */
 export function useHomeCoach({ sections, products, loaded, searchOpen, collapsed, ...input }: HomeCoachInput): void {
   const base = useCoachBase()
   const { pathname } = useLocation()
@@ -56,8 +53,7 @@ export function useHomeCoach({ sections, products, loaded, searchOpen, collapsed
   const alone = useMembers().data?.length === 1
   const install = currentInstallTarget()
 
-  // У того, у кого продукты уже есть (пользуется приложением давно), шаг «добавьте
-  // продукт» засчитывается сам: учить там нечему.
+  // У кого продукты уже есть, шаг «добавьте продукт» засчитывается сам.
   const count = products.length
   useEffect(() => {
     if (loaded && base.step === 1 && count > 0) completeTourStep(1)
@@ -70,8 +66,7 @@ export function useHomeCoach({ sections, products, loaded, searchOpen, collapsed
       active: loaded && pathname === '/' && !searchOpen,
       sections,
       products,
-      // Окна встают на первый продукт доски (с плюсом — для шага про плюс): он у верха
-      // экрана, а у нового человека это и есть только что добавленный продукт.
+      // С плюсом — для шага про плюс.
       row: firstOnBoard(sections, products, collapsed),
       plus: firstOnBoard(sections, products, collapsed, (item) => !item.to_buy),
       stale: staleProduct(products, base.now),
@@ -90,7 +85,6 @@ export function useHomeCoach({ sections, products, loaded, searchOpen, collapsed
   )
 }
 
-/** Окна «Покупок». */
 export function useShoppingCoach({ entries, loaded }: { entries: number; loaded: boolean }): void {
   const base = useCoachBase()
   const { pathname } = useLocation()

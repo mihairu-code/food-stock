@@ -7,11 +7,9 @@ interface SettingSelectProps {
   meta?: string
   value: string
   onChange: (value: string) => void
-  /** Варианты выбора — элементы <option>. */
   children: ReactNode
 }
 
-/** Строка настроек с выпадающим списком справа. */
 export function SettingSelect({ id, title, meta, value, onChange, children }: SettingSelectProps) {
   return (
     <div className="setting-row">

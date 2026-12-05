@@ -1,11 +1,7 @@
 import type { Announcements, ScreenReaderInstructions } from '@dnd-kit/core'
 import type { Translate } from '@/shared/i18n'
 
-/**
- * Что слышит пользователь скринридера: как взять строку и что происходит во время
- * перестановки. `t` — переводчик экрана: со сменой языка экран пересобирает подсказки.
- * `nameOf` — название продукта, раздела или позиции покупок.
- */
+/** Объявления скринридера при перестановке. `t` меняется со сменой языка — экран пересобирает подсказки. */
 export function dragAccessibility(
   t: Translate,
   nameOf: (id: string) => string,

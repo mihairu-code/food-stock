@@ -1,12 +1,7 @@
 import { useCallback, useRef, useState } from 'react'
 import { focusField, shakeField, type FieldSelection } from './fieldFocus'
 
-/**
- * Ошибка поля формы, которую показывают при попытке отправить: текст под полем, фокус
- * в поле и встряска при каждой новой попытке. Стоит исправить значение — ошибка уходит.
- * `input` отдаётся полю (TextField, атрибут ref): через него reject ставит фокус сразу, в том же
- * обработчике нажатия, — только так на iPhone открывается клавиатура.
- */
+/** `input` отдаётся полю: через него reject ставит фокус в том же обработчике нажатия — только так iPhone открывает клавиатуру. */
 export function useFieldError(selection: FieldSelection = 'end') {
   const [error, setError] = useState<string | null>(null)
   const input = useRef<HTMLInputElement>(null)

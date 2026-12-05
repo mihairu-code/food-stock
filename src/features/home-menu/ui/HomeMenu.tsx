@@ -13,18 +13,12 @@ import { useHomeMenuDrag } from '../model/useHomeMenuDrag'
 import { useTrashHome } from '../model/useTrashHome'
 import { JoinLinkField } from './JoinLinkField'
 
-/** Буква вместо аватарки, если её не выбрали. */
 const homeFace = (home: Household) => home.icon || home.name.trim().charAt(0).toUpperCase()
 
 /**
- * Меню домов из аватарки в шапке (решение 0027). Сверху плавно опускается вуаль цвета фона:
- * под ней прячутся заголовок, итог экрана и «Добавить», и кружки ничего не перекрывают.
- * Другие дома выезжают из аватарки влево, «+» и кнопка-ссылка — вниз под неё. Подписи —
- * только если помещаются на этом экране и не включён минималистичный вид. Нажатие на дом
- * открывает его только на этом устройстве; удержание берёт его: в ряду — переставить, на
- * аватарку, ставшую корзиной, — убрать. Своих домов три — «+» нет; всего пять — нет и
- * кнопки-ссылки. Закрывается повторным нажатием на аватарку, нажатием мимо, прокруткой
- * или свайпом экрана и Escape.
+ * Вуаль цвета фона прячет заголовок и итог экрана; другие дома выезжают из аватарки влево,
+ * «+» и кнопка-ссылка — вниз. Нажатие открывает дом, удержание берёт его: в ряду — переставить,
+ * на аватарку-корзину — убрать. Своих домов три — «+» нет; всего пять — нет и кнопки-ссылки.
  */
 export function HomeMenu({ face }: { face: ReactNode }) {
   const t = useT()
@@ -40,8 +34,7 @@ export function HomeMenu({ face }: { face: ReactNode }) {
   const canCreate = canJoin && owned < OWN_HOMES_LIMIT
   const fit = useMenuFit(others.length)
   const trashHome = useTrashHome()
-  // Новый массив — только с новыми данными: по ссылке черновик перестановки узнаёт, что
-  // порядок сохранён.
+  // Новый массив — только с новыми данными: по ссылке черновик узнаёт, что порядок сохранён.
   const otherIds = useMemo(
     () => memberships.flatMap(({ household: home }) => (home.id === household.id ? [] : [home.id])),
     [memberships, household.id],
@@ -157,12 +150,10 @@ export function HomeMenu({ face }: { face: ReactNode }) {
 
 interface HomeBubbleProps {
   home: Household
-  /** Место в ряду от аватарки, по которому кружок стоит сейчас. */
   slot: number
   onOpen: () => void
 }
 
-/** Кружок другого дома: нажатие открывает дом, удержание берёт его в руку. */
 function HomeBubble({ home, slot, onOpen }: HomeBubbleProps) {
   const { setNodeRef, listeners, isDragging } = useDraggable({ id: home.id })
   return (
@@ -172,8 +163,7 @@ function HomeBubble({ home, slot, onOpen }: HomeBubbleProps) {
       data-lifted={isDragging}
       style={{ '--i': slot } as CSSProperties}
     >
-      {/* Слушатели жеста — без атрибутов dnd-kit: с клавиатуры дома не переставляют, для
-          скринридера это обычная кнопка дома. Убрать дом без мыши и пальца — в настройках. */}
+      {/* Без атрибутов dnd-kit: с клавиатуры дома не переставляют, для скринридера это обычная кнопка. */}
       <button ref={setNodeRef} className="home-menu-home" type="button" aria-label={home.name} onClick={onOpen} {...listeners}>
         <span className="avatar home-menu-bubble" data-icon={Boolean(home.icon)} aria-hidden="true">
           {homeFace(home)}

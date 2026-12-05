@@ -1,10 +1,6 @@
 let canvas: HTMLCanvasElement | undefined
 
-/**
- * Самый длинный из текстов (они идут от длинного к короткому), который целиком помещается
- * в `width` пикселей шрифтом `font` (как в CSS-свойстве font). Не помещается ни один —
- * последний, самый короткий.
- */
+/** Тексты идут от длинного к короткому; `font` — как в CSS-свойстве font. Не помещается ни один — последний. */
 export function longestFittingText(texts: readonly string[], width: number, font: string): string {
   canvas ??= document.createElement('canvas')
   const context = canvas.getContext('2d')

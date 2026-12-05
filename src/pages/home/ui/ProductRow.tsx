@@ -10,41 +10,26 @@ import type { ProductActions } from '../model/useProductActions'
 interface ProductRowProps {
   product: Product
   actions: ProductActions
-  /** Раздел развёрнут: на строку можно бросить другой продукт. */
   droppable?: boolean
-  /** Совпадение с поиском по дому: эта часть названия подсвечена. */
   match?: NameMatch
-  /**
-   * Копия строки под пальцем во время перетаскивания. Выглядит точно как настоящая,
-   * поэтому в момент, когда строку отпускают, подмены не видно.
-   */
   ghost?: boolean
 }
 
-/**
- * Подпись под названием — состояние словами, в паре с точкой. Отличие от соседнего
- * состояния стоит первым: «Есть дома» и «В покупках · ещё есть». В минималистичном виде
- * подписи скрыты стилями.
- */
+/** Отличие от соседнего состояния стоит первым: «Есть дома» и «В покупках · ещё есть». */
 function stockCaptionKey(product: Product, stock: StockState): MessageKey {
   if (stock === 'out') return product.to_buy ? 'product.outInList' : 'product.out'
   if (stock === 'low') return 'product.inList'
   return 'product.atHome'
 }
 
-/** Подпись главной кнопки: состояние словами, чтобы скринридер не зависел от цвета точки. */
+/** Состояние словами, чтобы скринридер не зависел от цвета точки. */
 const MAIN_LABEL_KEYS: Record<StockState, MessageKey> = {
   in: 'product.markOut',
   low: 'product.markOutInList',
   out: 'product.markIn',
 }
 
-/**
- * Строка продукта. Нажатие на иконку или название отмечает, что продукт закончился
- * или снова дома (это показывает точка в углу иконки), а кнопка справа кладёт продукт
- * в покупки или убирает из них — это две независимые отметки.
- * Строку можно перетащить на другое место или в другой раздел.
- */
+/** Нажатие на иконку или название — закончился или снова дома; кнопка справа — в покупки или из них. */
 export const ProductRow = memo(function ProductRow({
   product,
   actions,
@@ -66,7 +51,7 @@ export const ProductRow = memo(function ProductRow({
       highlight={match}
       meta={t(stockCaptionKey(product, stock))}
       stock={stock}
-      // Продукт, только что перенесённый из покупок, ещё не получил настоящий идентификатор.
+      // Перенесённый из покупок продукт ещё не получил настоящий id.
       disabled={isPendingProduct(product.id)}
       droppable={droppable}
       ghost={ghost}
@@ -85,7 +70,6 @@ export const ProductRow = memo(function ProductRow({
       removeLabel={t('product.delete', { name })}
       removeSwipeLabel={t('common.delete')}
       onRemove={() => actions.deleteProduct(product)}
-      // Окна обучения и советов встают на конкретный продукт, поэтому метка — его id.
       coach={ghost ? undefined : `item-${product.id}`}
     />
   )

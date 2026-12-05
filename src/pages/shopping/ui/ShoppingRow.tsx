@@ -5,25 +5,19 @@ import { useT } from '@/shared/i18n'
 import { ListRow } from '@/shared/ui'
 
 interface ShoppingRowProps {
-  /** Идентификатор строки в списке покупок: продукта или ручной позиции. */
   id: string
   name: string
   meta: string
-  /** Иконка слева: у продукта дома — с точкой наличия. */
   icon: ReactNode
-  /** Наличие продукта дома; у ручной позиции не задаётся, и точки нет. */
+  /** У ручной позиции не задаётся — точки нет. */
   stock?: StockState
-  /** Копия строки под пальцем во время перетаскивания — выглядит точно как настоящая. */
   ghost?: boolean
   onBuy: () => void
   onEdit: () => void
   onRemove: () => void
 }
 
-/**
- * Общий вид строки покупок: та же строка, что на экране «Дом», только справа галочка
- * «Куплено» вместо плюса, а удаление убирает из списка.
- */
+/** Та же строка, что на «Доме», но справа галочка «Куплено», а удаление убирает из списка. */
 export function ShoppingRow({ id, name, meta, icon, stock, ghost = false, onBuy, onEdit, onRemove }: ShoppingRowProps) {
   const t = useT()
   return (

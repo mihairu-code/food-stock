@@ -15,20 +15,15 @@ import { lockPageScroll } from '@/shared/lib/scrollLock'
 import { useHouseholdId } from '@/shared/session'
 import { closeSheet, ConfirmSheet, useActiveSheet } from '@/shared/ui'
 
-/**
- * Единственное место, где рисуются шторки. Стоит в корневом каркасе; экраны только
- * вызывают openSheet(...) и ничего о шторках не знают.
- */
+/** Единственное место, где рисуются шторки; экраны только вызывают openSheet. */
 export function SheetHost() {
   const sheet = useActiveSheet()
   const { pathname } = useLocation()
   const householdId = useHouseholdId()
 
-  // Переход на другой экран, смена дома (и выход из приложения) закрывают открытую
-  // шторку: форма открыта для прежнего дома, а сохранила бы уже в новый.
+  // Переход и смена дома закрывают шторку: форма открыта для прежнего дома, а сохранила бы в новый.
   useEffect(() => closeSheet, [pathname, householdId])
 
-  // Пока открыта любая шторка, страница под ней стоит на месте.
   const isOpen = sheet !== null
   useEffect(() => (isOpen ? lockPageScroll() : undefined), [isOpen])
 

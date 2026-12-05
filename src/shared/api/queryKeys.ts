@@ -1,4 +1,4 @@
-/** Ключи кэша. Всё, что относится к дому, начинается с ['hh', id] — так его можно перечитать разом. */
+/** Всё о доме начинается с ['hh', id] — так его можно перечитать разом. */
 export const qk = {
   memberships: ['memberships'] as const,
   googleAvailable: ['google-available'] as const,

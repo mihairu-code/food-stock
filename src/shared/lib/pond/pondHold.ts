@@ -1,23 +1,19 @@
 import { useEffect, useLayoutEffect, useSyncExternalStore } from 'react'
 
-/* Карпы появляются, когда приложение загрузилось: пока на экране заставка (холодильник,
-   полки, список), фон однотонный, иначе карпы плавали бы вокруг картинки загрузки.
-   Каждая заставка придерживает пруд, пока видна; когда уходит последняя, пруд готов —
-   и дальше уже не прячется, даже если позже что-то снова грузится (смена дома). */
+/* Пока видна заставка загрузки, пруд ждёт; когда уходит последняя, пруд готов и дальше не прячется. */
 
 let holds = 0
 let ready = false
 const listeners = new Set<() => void>()
 
-/** Проверка, свободен ли пруд. Её откладывают на микрозадачу: когда одна заставка сменяет
-    другую в одной отрисовке, старая отпускает пруд раньше, чем новая его возьмёт. */
+/** На микрозадаче: когда одна заставка сменяет другую в одной отрисовке, старая отпускает пруд раньше, чем новая возьмёт. */
 export function settlePond(): void {
   if (ready || holds > 0) return
   ready = true
   listeners.forEach((listener) => listener())
 }
 
-/** Придержать пруд; возвращает «отпустить». После того как пруд готов, ничего не делает. */
+/** Возвращает «отпустить»; после того как пруд готов, ничего не делает. */
 export function holdPond(): () => void {
   if (ready) return () => {}
   holds += 1
@@ -37,13 +33,12 @@ function subscribe(listener: () => void): () => void {
   return () => listeners.delete(listener)
 }
 
-/** Заставка загрузки: пока active, пруд ждёт. Эффект разметки — он срабатывает раньше,
-    чем пруд проверит, есть ли заставки (обычный эффект в usePondReady). */
+/** Эффект разметки: срабатывает раньше проверки пруда в usePondReady. */
 export function useHoldPond(active: boolean): void {
   useLayoutEffect(() => (active ? holdPond() : undefined), [active])
 }
 
-/** Загрузилось ли приложение. Если первый экран без заставки (приветствие), пруд готов сразу. */
+/** Если первый экран без заставки (приветствие), пруд готов сразу. */
 export function usePondReady(): boolean {
   const current = useSyncExternalStore(subscribe, isPondReady, isPondReady)
   useEffect(() => queueMicrotask(settlePond), [])

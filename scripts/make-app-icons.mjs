@@ -1,13 +1,10 @@
-// Рисует 7 иконок приложения (список — src/shared/lib/appIcons.ts): для каждой —
-// SVG со скруглением (вкладка браузера, плитка в настройках), квадрат во весь холст
-// (PNG для iPhone и Android; iOS скругляет сам) и maskable-вариант с уменьшенным
-// рисунком (безопасная зона Android).
+// Рисует иконки из src/shared/lib/appIcons.ts: SVG со скруглением, квадрат во весь холст
+// (iOS скругляет сам) и maskable с уменьшенным рисунком (безопасная зона Android).
 //
-// node scripts/make-app-icons.mjs <папка>, затем на Mac PNG без сторонних программ:
+// node scripts/make-app-icons.mjs <папка>, затем PNG на Mac:
 //   qlmanage -t -s 512 -o <png> <папка>/*.svg      — 512×512
 //   sips -z 180 180 x.png --out y.png               — 180 и 192
-// Раскладка по public/ — в appIconFiles: у иконки по умолчанию прежние имена в корне,
-// у остальных public/icons/<id>.svg, <id>-180/-192/-512/-maskable-512.png.
+// Раскладка по public/ — в appIconFiles.
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 

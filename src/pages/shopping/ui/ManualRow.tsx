@@ -6,13 +6,13 @@ import { ShoppingRow } from './ShoppingRow'
 
 interface ManualRowProps {
   item: ShoppingItem
-  /** Продукт дома с тем же названием: покупка отмечает его. */
+  /** Покупка отмечает его. */
   homeProduct?: Product
   actions: ShoppingActions
   ghost?: boolean
 }
 
-/** Позиция, добавленная вручную: при покупке спрашиваем, в какой раздел её положить. */
+/** При покупке спрашиваем, в какой раздел положить. */
 export const ManualRow = memo(function ManualRow({ item, homeProduct, actions, ghost }: ManualRowProps) {
   const t = useT()
   return (

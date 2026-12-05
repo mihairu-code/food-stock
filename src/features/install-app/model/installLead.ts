@@ -6,10 +6,7 @@ const COMPUTER_LEAD: Partial<Record<InstallDevice, MessageKey>> = {
   windows: 'install.leadWindows',
 }
 
-/**
- * Пояснение под заголовком карточки установки. На компьютере оно говорит, куда встанет
- * приложение: в Dock на Mac, в «Пуск» на Windows, — способ установки здесь не важен.
- */
+/** На компьютере говорит, куда встанет приложение: в Dock или в «Пуск». */
 export function installLead({ device, method }: InstallTarget): MessageKey {
   if (method === 'none') return 'install.leadNone'
   if (method === 'android') return 'install.leadAndroid'

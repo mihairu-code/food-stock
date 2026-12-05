@@ -8,14 +8,11 @@ export interface ConfirmSheetProps {
   description: ReactNode
   confirmLabel: string
   onConfirm: () => void
-  /**
-   * Красная кнопка — для необратимого (удалить, покинуть дом); обычная — для действия,
-   * которое просто стоит переспросить (пройти обучение заново).
-   */
+  /** danger — для необратимого; plain — когда действие просто стоит переспросить. */
   tone?: 'danger' | 'plain'
 }
 
-/** Подтверждение действия. После подтверждения шторка закрывается сама. */
+/** После подтверждения шторка закрывается сама. */
 export function ConfirmSheet({ title, description, confirmLabel, onConfirm, tone = 'danger' }: ConfirmSheetProps) {
   return (
     <Sheet title={title} description={description}>

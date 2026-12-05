@@ -66,10 +66,8 @@ function createDemoState(): LocalState {
     created_by: LOCAL_USER.id,
   })
 
-  // Демо-набор заводится один раз, на языке интерфейса в этот момент.
-  // Три раздела по 8 продуктов: хватает, чтобы на «Доме» появилась лупа поиска (20+),
-  // и в каждом разделе видны все четыре состояния: четвёртый продукт закончился и лежит
-  // в покупках, шестой закончился, но покупать его не стали, восьмой ещё есть, но в покупках.
+  // Демо-набор — на языке интерфейса в момент создания. Три раздела по 8 продуктов: лупа поиска
+  // появляется (20+), и в каждом разделе видны все четыре состояния продукта.
   const contents: [MessageKey, string, [MessageKey, string][]][] = [
     ['demo.fridge', '🧊', [
       ['demo.milk', '🥛'], ['demo.eggs', '🥚'], ['demo.cheese', '🧀'], ['demo.strawberry', '🍓'],
@@ -102,9 +100,8 @@ function createDemoState(): LocalState {
 }
 
 /**
- * Демо-режим без сервера: данные лежат в localStorage этого браузера.
- * Вкладки одного браузера синхронизируются через событие `storage`.
- * Хранилище по умолчанию — из globalThis: модуль импортируют и тесты в Node, где нет window.
+ * Демо-режим: данные в localStorage, вкладки синхронизируются событием `storage`.
+ * Хранилище по умолчанию из globalThis: модуль импортируют и тесты в Node.
  */
 export function createLocalBackend(store: KeyValueStore = globalThis.localStorage): Backend {
   function readState(): LocalState {
@@ -112,8 +109,7 @@ export function createLocalBackend(store: KeyValueStore = globalThis.localStorag
     if (raw) {
       try {
         const state = JSON.parse(raw) as LocalState
-        // Данные прежних версий, как миграции 0005 и 0012 в базе: без отметки «в покупках»
-        // в списке были закончившиеся продукты прежнего вида staple; вид у всех теперь один.
+        // Данные прежних версий (как миграции 0005 и 0012): закончившиеся staple считались «в покупках».
         const products = state.products.map((p) => ({
           ...p,
           kind: NEW_PRODUCT_KIND,
@@ -157,7 +153,6 @@ export function createLocalBackend(store: KeyValueStore = globalThis.localStorag
     markVisit: async () => {},
 
     listMemberships: async () => [{ household: readState().household, role: 'owner' }],
-    // В демо-режиме дом один: переставлять нечего.
     reorderHouseholds: async () => undefined,
     createHousehold: async (name) => {
       updateState((s) => ({ ...s, household: { ...s.household, name } }))
@@ -186,7 +181,7 @@ export function createLocalBackend(store: KeyValueStore = globalThis.localStorag
     deleteHousehold: notSupported,
     deleteMyAccount: notSupported,
 
-    // В демо-режиме сервера нет: отзыв никуда не уходит, форма об этом предупреждает.
+    // Отзыв никуда не уходит, форма об этом предупреждает.
     sendFeedback: async () => 'sent',
 
     listInvites: async () => [],
@@ -239,7 +234,7 @@ export function createLocalBackend(store: KeyValueStore = globalThis.localStorag
       return product
     },
     updateProduct: async (productId, patch) => {
-      // Как и триггер в базе: правка названия не двигает продукт в покупках, updated_at прежний.
+      // Как триггер в базе: правка названия не двигает продукт в покупках.
       updateState((s) => ({
         ...s,
         products: s.products.map((p) => (p.id === productId ? { ...p, ...patch } : p)),

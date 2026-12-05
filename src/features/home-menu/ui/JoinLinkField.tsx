@@ -5,26 +5,19 @@ import { useT } from '@/shared/i18n'
 import { longestFittingText } from '../lib/longestFittingText'
 
 interface JoinLinkFieldProps {
-  /** Место в анимации меню: после «+». */
+  /** Место в анимации меню. */
   index: number
-  /** Слева от «+»; без «+» кнопка встаёт на его место. */
+  /** Без «+» кнопка встаёт на его место. */
   besidePlus: boolean
   expanded: boolean
   onExpandedChange: (expanded: boolean) => void
-  /** Вступили: дом открыт, меню пора закрыть. */
   onJoined: () => void
 }
 
 /**
- * Кнопка-ссылка в меню домов: круглая, как «+», растягивается влево в поле «Присоединиться
- * по ссылке» — как лупа поиска. Пока поле пустое, круглая кнопка в нём сворачивает его
- * обратно (×), с текстом — отправляет (→). Escape и уход из пустого поля тоже сворачивают;
- * меню при этом остаётся открытым.
- *
+ * Круглая кнопка растягивается влево в поле «Присоединиться по ссылке», как лупа поиска.
  * Поле лежит в разметке всегда: iPhone показывает клавиатуру, только если focus() вызван
- * прямо в обработчике нажатия, а скрытое через display или visibility поле сфокусировать
- * нельзя. Его строка сразу полной ширины, видимую часть открывает обёртка, — так подсказку
- * под ширину можно подобрать до того, как поле растянулось.
+ * прямо в обработчике нажатия, а скрытое поле сфокусировать нельзя.
  */
 export function JoinLinkField({ index, besidePlus, expanded, onExpandedChange, onJoined }: JoinLinkFieldProps) {
   const t = useT()
@@ -37,8 +30,7 @@ export function JoinLinkField({ index, besidePlus, expanded, onExpandedChange, o
   const short = t('homeMenu.joinShort')
   const tiny = t('homeMenu.joinTiny')
 
-  // Подсказка — самая длинная, что помещается целиком: на узком экране или с крупным шрифтом
-  // «Присоединиться по ссылке» обрезалась бы.
+  // Подсказка — самая длинная из помещающихся: на узком экране полная обрезалась бы.
   useLayoutEffect(() => {
     const input = inputRef.current
     if (!input) return
@@ -83,7 +75,6 @@ export function JoinLinkField({ index, besidePlus, expanded, onExpandedChange, o
 
   function onKeyDown(event: KeyboardEvent<HTMLInputElement>) {
     if (event.key !== 'Escape') return
-    // Escape сворачивает поле, а не меню: дальше по документу событие не идёт.
     event.stopPropagation()
     collapse()
   }

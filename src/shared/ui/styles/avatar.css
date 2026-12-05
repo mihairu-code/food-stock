@@ -1,5 +1,3 @@
-/* Круглая аватарка: дом в шапке, участник в настройках. */
-
 .avatar {
   display: grid;
   flex: 0 0 auto;
@@ -12,7 +10,6 @@
   color: var(--accent);
   font-size: var(--text-sm);
   font-weight: 600;
-  /* Буквы стоят на своём фоне аватарки: ореол карточки ей не нужен. */
   text-shadow: none;
 }
 

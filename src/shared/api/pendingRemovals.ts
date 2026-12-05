@@ -3,20 +3,16 @@ import { createStore, useStore, type Store } from '@/shared/lib/store'
 import { ACTION_TOAST_MS, dismissToastAction, toast, type ToastAction } from '@/shared/lib/toast'
 import type { HomeData } from './homeDataRules'
 
-/**
- * Что убирается: продукт целиком, продукт только из покупок (дома он остаётся закончившимся),
- * купленный продукт (уходит из покупок и снова дома) или ручная позиция покупок.
- */
+/** from-list — только из покупок (дома остаётся закончившимся); bought — купленный продукт. */
 export type RemovalKind = 'product' | 'from-list' | 'bought' | 'shopping-item'
 
-/** Запись, скрытая с экрана до отправки запроса. */
 export interface HiddenRecord {
   id: string
   kind: RemovalKind
 }
 
 interface Removal {
-  /** Всё, что скрыто этим удалением: сама запись и то, что уходит вместе с ней. */
+  /** Сама запись и то, что уходит вместе с ней. */
   records: HiddenRecord[]
   commit: () => Promise<unknown>
   timer: ReturnType<typeof setTimeout>
@@ -24,16 +20,11 @@ interface Removal {
 }
 
 /**
- * Удаление, которое можно отменить. Запись сразу пропадает с экрана, а запрос уходит
- * позже — когда закроется тост с «Вернуть», когда человек сделает что-то ещё или
- * свернёт приложение. Так отмене не нужно восстанавливать запись на сервере: её
- * там ещё никто не трогал, и она возвращается со своим местом в списке.
+ * Запись сразу пропадает с экрана, а запрос уходит позже: когда закроется тост с «Вернуть»,
+ * при следующем действии или сворачивании приложения. Отмене не нужно ничего восстанавливать на сервере.
  */
 const waiting = new Map<string, Removal>()
-/**
- * Что сейчас скрыто от экрана. Запись остаётся здесь и после отправки запроса — до его
- * ответа: оптимистичная правка кэша наступает не мгновенно, и без этого строка мелькала бы.
- */
+/** Скрытое остаётся здесь до ответа на запрос: оптимистичная правка кэша не мгновенна, и строка мелькала бы. */
 const hiddenStore: Store<ReadonlyMap<string, RemovalKind>> = createStore<ReadonlyMap<string, RemovalKind>>(new Map())
 let listening = false
 
@@ -62,7 +53,6 @@ function commit(id: string) {
   )
 }
 
-/** Отправить все отложенные удаления сейчас. */
 export function commitPendingRemovals(): void {
   for (const id of [...waiting.keys()]) commit(id)
 }
@@ -80,22 +70,16 @@ function listenForLeaving() {
 interface RemovalRequest {
   id: string
   kind: RemovalKind
-  /**
-   * Что уходит вместе с записью под тем же тостом: например, ручная позиция с тем же
-   * названием, когда покупают продукт дома. «Вернуть» возвращает всё сразу.
-   */
+  /** Уходит вместе с записью под тем же тостом (ручная позиция с тем же названием). */
   also?: HiddenRecord[]
-  /** Сам запрос: вызывается один раз, когда отменять уже поздно. */
+  /** Вызывается один раз, когда отменять уже поздно. */
   commit: () => Promise<unknown>
-  /** Текст тоста; кнопка «Вернуть» добавляется к нему сама. */
+  /** Кнопка «Вернуть» добавляется сама. */
   message: MessageKey
   params?: Params
 }
 
-/**
- * Убирает запись с экрана сразу, а с сервера — если человек не нажал «Вернуть».
- * Возвращает ту же отмену, что и кнопка тоста.
- */
+/** Возвращает ту же отмену, что и кнопка тоста. */
 export function removeWithUndo({ id, kind, also = [], commit: send, message, params }: RemovalRequest): () => void {
   listenForLeaving()
   // Прежнюю отмену заменит новый тост — её удаление уходит сразу.
@@ -117,7 +101,7 @@ export function removeWithUndo({ id, kind, also = [], commit: send, message, par
   return action.run
 }
 
-/** Данные дома без того, что ждёт удаления. Без отложенных удалений — те же объекты. */
+/** Без отложенных удалений — те же объекты. */
 export function withoutPendingRemovals(data: HomeData, hidden: ReadonlyMap<string, RemovalKind>): HomeData {
   if (hidden.size === 0) return data
   return {
@@ -136,5 +120,5 @@ export function withoutPendingRemovals(data: HomeData, hidden: ReadonlyMap<strin
 
 export const usePendingRemovals = () => useStore(hiddenStore)
 
-/** Что скрыто прямо сейчас — для кода вне React. */
+/** Для кода вне React. */
 export const readPendingRemovals = () => hiddenStore.get()

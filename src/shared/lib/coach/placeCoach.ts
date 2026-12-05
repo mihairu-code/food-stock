@@ -1,10 +1,8 @@
-/** Вырез шире элемента на столько с каждой стороны: кольцо не прилипает к краю кнопки. */
+/** Вырез шире элемента на столько с каждой стороны. */
 export const SPOT_PAD = 6
-/** Зазор между вырезом и пузырём — под стрелку. */
+/** Под стрелку. */
 const GAP = 12
-/** Пузырь не подходит к краю экрана ближе этого. */
 const EDGE = 12
-/** Стрелка не уходит в скруглённый угол пузыря. */
 const ARROW_INSET = 20
 
 export interface Box {
@@ -15,20 +13,15 @@ export interface Box {
 }
 
 export interface CoachPlacementInput {
-  /** Элемент под вырезом, координаты экрана (getBoundingClientRect). */
   target: Box
-  /** Видимая часть экрана. */
   viewport: { width: number; height: number }
-  /** Размер пузыря, уже измеренный при нужной ширине. */
+  /** Уже измеренный при нужной ширине. */
   bubble: { width: number; height: number }
-  /** Сколько сверху и снизу занято шапкой, панелью вкладок и вырезами экрана: туда пузырь не встаёт. */
+  /** Шапка, панель вкладок и вырезы экрана: туда пузырь не встаёт. */
   reserved: { top: number; bottom: number }
 }
 
-/**
- * Где встаёт пузырь: под вырезом, над ним или, если не помещается ни там ни там
- * (узкий экран, крупный шрифт), — карточкой внизу над панелью вкладок.
- */
+/** dock — карточка внизу, когда ни под вырезом, ни над ним пузырь не помещается. */
 export type CoachSide = 'below' | 'above' | 'dock'
 
 export interface CoachPlacement {
@@ -36,13 +29,13 @@ export interface CoachPlacement {
   side: CoachSide
   left: number
   top: number
-  /** Середина стрелки от левого края пузыря; у карточки внизу стрелки нет. */
+  /** От левого края пузыря; у карточки внизу стрелки нет. */
   arrow: number | null
 }
 
 const clamp = (value: number, min: number, max: number) => Math.min(Math.max(value, min), Math.max(min, max))
 
-/** Вырез и место пузыря для окна подсказки. Чистая функция: размеры меряет вызывающий. */
+/** Чистая функция: размеры меряет вызывающий. */
 export function placeCoach({ target, viewport, bubble, reserved }: CoachPlacementInput): CoachPlacement {
   const spot = {
     left: target.left - SPOT_PAD,

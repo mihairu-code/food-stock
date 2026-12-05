@@ -11,11 +11,7 @@ import { CrashBoundary } from '../providers/CrashBoundary'
 import { SheetHost } from '../sheets/SheetHost'
 import { useTabScrollMemory } from './useTabScrollMemory'
 
-/**
- * Вкладки, которые остаются в памяти, пока открыт другой экран: переключение между ними
- * мгновенное, без пересборки списков и без мигания, а прокрутка у каждой своя — как
- * в системной панели вкладок. Вкладка появляется в памяти при первом заходе на неё.
- */
+/** Остаются в памяти, пока открыт другой экран: переключение мгновенное, прокрутка у каждой своя. */
 const KEPT_TABS = [
   { path: '/', Page: HomePage },
   { path: '/shopping', Page: ShoppingPage },
@@ -25,15 +21,13 @@ const KEPT_PATHS: readonly string[] = KEPT_TABS.map((tab) => tab.path)
 
 const scrollToRemember = (path: string) => (path === '/' ? homeScrollToRemember() : window.scrollY)
 
-/** Каркас всех экранов: заголовок, содержимое, вкладки и общее место для шторок и окон подсказок. */
 export function AppLayout() {
   const { pathname } = useLocation()
   const isKeptTab = KEPT_PATHS.includes(pathname)
   const [visitedTabs, setVisitedTabs] = useState<ReadonlySet<string>>(() => new Set([pathname]))
   if (isKeptTab && !visitedTabs.has(pathname)) setVisitedTabs(new Set(visitedTabs).add(pathname))
 
-  // Другой дом — другие списки: поиск по прежнему закрывается до отрисовки, а вкладки
-  // открываются сверху (прокрутку поиск не трогает — её сбрасывает память вкладок).
+  // Другой дом — другие списки: поиск закрывается до отрисовки, вкладки открываются сверху.
   const householdId = useHouseholdId()
   useLayoutEffect(() => closeHomeSearch({ leavingHome: true }), [householdId])
   useTabScrollMemory(pathname, KEPT_PATHS, scrollToRemember, householdId)
@@ -47,14 +41,13 @@ export function AppLayout() {
             visitedTabs.has(path) && (
               // hidden убирает спрятанную вкладку с экрана, из фокуса и от скринридера.
               <div key={path} hidden={pathname !== path}>
-                {/* Упала вкладка — заголовок и меню остаются, можно уйти на другую. */}
                 <CrashBoundary place="tab">
                   <Page />
                 </CrashBoundary>
               </div>
             ),
         )}
-        {/* Остальные экраны (настройки, разделы) строятся при каждом заходе, как обычно. */}
+        {/* Остальные экраны строятся при каждом заходе. */}
         {!isKeptTab && (
           <div key={pathname}>
             <CrashBoundary place="tab">

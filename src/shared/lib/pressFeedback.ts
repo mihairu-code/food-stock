@@ -1,7 +1,4 @@
-/**
- * Включает отклик на нажатие (:active в стилях) на iPhone: Safari показывает его,
- * только если на странице кто-то слушает касания. Сам обработчик ничего не делает.
- */
+/** Safari показывает :active, только если на странице кто-то слушает касания. */
 export function enablePressFeedback(): void {
   document.addEventListener('touchstart', () => {}, { passive: true })
 }

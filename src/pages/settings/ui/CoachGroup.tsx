@@ -4,15 +4,12 @@ import { restartTour } from '@/shared/lib/coach/tour'
 import { notify } from '@/shared/lib/toast'
 import { openSheet, SettingRow, SettingsGroup, SettingToggle } from '@/shared/ui'
 
-/**
- * Обучение и советы. Обучение проходят все, один раз, поэтому переключателя у него нет —
- * только «Пройти обучение заново». Советы (по функциям и по привычкам) можно выключить.
- */
+/** У обучения нет переключателя — только «Пройти заново»; советы можно выключить. */
 export function CoachGroup() {
   const t = useT()
   const tips = useTipsEnabled()
 
-  // Нажать строку легко случайно, а пройденное обучение тогда начнётся с первого окна — переспрашиваем.
+  // Строку легко нажать случайно — переспрашиваем.
   function startAgain() {
     openSheet({
       type: 'confirm',

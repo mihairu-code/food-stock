@@ -1,5 +1,3 @@
-/* SummaryBar: итог экрана и кнопка «Добавить». */
-
 .summary {
   display: flex;
   align-items: center;

@@ -1,17 +1,10 @@
-/* Когда телефону не до карпов: заряд на исходе или включено энергосбережение. Тогда пруда
-   нет совсем — фон однотонный, как при выборе «Однотонный»; сам выбор фона не меняется,
-   и карпы возвращаются, когда заряд вернулся.
+/* Заряд на исходе или энергосбережение — пруда нет, сам выбор фона не меняется.
+   Заряд сообщает только Chrome (getBattery). Энергосбережение iPhone режет кадры браузера
+   до 30 в секунду, поэтому второй признак — кадры долго приходят реже раза в 26 мс. */
 
-   Заряд сообщает только Chrome (Android и компьютер) — navigator.getBattery. Safari его
-   не сообщает, зато в режиме энергосбережения iPhone (и Chrome с Energy Saver) режет кадры
-   браузера до 30 в секунду. Поэтому второй признак — частота кадров браузера: если
-   кадры долго приходят реже, чем раз в 26 мс, значит, устройство экономит. */
-
-/** Заряд, ниже которого без зарядки пруд уходит. */
-export const LOW_BATTERY_LEVEL = 0.2
+const LOW_BATTERY_LEVEL = 0.2
 /** Медиана промежутка между кадрами браузера, с которой устройство считается экономящим. */
-export const POWER_SAVING_FRAME_MS = 26
-/** Сколько кадров браузера мерить за раз. */
+const POWER_SAVING_FRAME_MS = 26
 const SAMPLE_FRAMES = 30
 /** Первое измерение — когда приложение уже загрузилось, дальше раз в полминуты. */
 const FIRST_SAMPLE_MS = 3000
@@ -29,18 +22,14 @@ interface Battery extends BatteryState {
 
 export const isBatteryLow = ({ level, charging }: BatteryState) => !charging && level <= LOW_BATTERY_LEVEL
 
-/** Медиана промежутков между кадрами: пара долгих кадров при загрузке её не сдвигает. */
+/** Медиана: пара долгих кадров при загрузке её не сдвигает. */
 export function isFrameRateThrottled(gapsMs: readonly number[]): boolean {
   if (gapsMs.length === 0) return false
   const sorted = [...gapsMs].sort((a, b) => a - b)
   return sorted[Math.floor(sorted.length / 2)] >= POWER_SAVING_FRAME_MS
 }
 
-/**
- * Следит за зарядом и энергосбережением; onChange(true) — карпам пора уйти,
- * onChange(false) — можно вернуться. Замер кадров не зависит от пруда: он идёт и тогда,
- * когда пруда нет. Возвращает остановку.
- */
+/** onChange(true) — карпам пора уйти. Замер кадров идёт и тогда, когда пруда нет. */
 export function watchLowPower(onChange: (low: boolean) => void): () => void {
   let lowBattery = false
   let throttled = false
@@ -53,7 +42,6 @@ export function watchLowPower(onChange: (low: boolean) => void): () => void {
     onChange(low)
   }
 
-  // Заряд — там, где браузер его сообщает.
   let battery: Battery | undefined
   const readBattery = () => {
     lowBattery = battery ? isBatteryLow(battery) : false
@@ -71,7 +59,6 @@ export function watchLowPower(onChange: (low: boolean) => void): () => void {
     })
     .catch(() => {})
 
-  // Частота кадров браузера — короткий замер раз в полминуты, без рисования.
   let timer = 0
   let frame = 0
   const sample = () => {

@@ -17,15 +17,11 @@ import {
   type DragKind,
 } from './board'
 
-export interface ActiveDrag {
+interface ActiveDrag {
   kind: DragKind
   id: string
 }
 
-/**
- * Перетаскивание на главном экране: продукты внутри раздела и между разделами, разделы
- * между собой. Черновик и его жизнь — в useDragDraft; здесь — правила доски.
- */
 export function useBoardDrag(sections: Section[], products: Product[]) {
   const saved = useMemo(() => buildBoard(sections, products), [sections, products])
   const drag = useDragDraft<Board, ActiveDrag>(saved)
@@ -36,7 +32,7 @@ export function useBoardDrag(sections: Section[], products: Product[]) {
     drag.startDrag({ kind: item.data.current?.kind as DragKind, id: String(item.id) })
   }
 
-  // Продукт оказался над другим разделом — он сразу переезжает туда, и раздел раздвигается.
+  // Продукт над другим разделом сразу переезжает туда, и раздел раздвигается.
   function onDragOver(event: DragOverEvent) {
     drag.noteDragOver(event)
     const { active: item, over } = event
@@ -49,7 +45,7 @@ export function useBoardDrag(sections: Section[], products: Product[]) {
       const target = overSection ? overId : sectionOf(current, overId)
       if (!target || target === sectionOf(current, productId)) return current
       const list = current.products[target] ?? []
-      // Середина перетаскиваемой строки ниже середины той, над которой она оказалась, — встаём после неё.
+      // Середина строки ниже середины той, над которой она, — встаём после неё.
       const dragged = item.rect.current.translated
       const below = dragged ? dragged.top + dragged.height / 2 > over.rect.top + over.rect.height / 2 : false
       const index = overSection ? list.length : list.indexOf(overId) + (below ? 1 : 0)

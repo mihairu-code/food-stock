@@ -1,6 +1,4 @@
-/* Все стили приложения в порядке слоёв FSD: токены и база, затем shared, entities,
-   widgets, pages и каркас app. Порядок важен: при равной специфичности побеждает
-   правило из файла ниже — то есть более высокого слоя. */
+/* Порядок слоёв FSD важен: при равной специфичности побеждает правило из файла ниже. */
 
 @import './tokens.css';
 @import './base.css';
@@ -34,7 +32,6 @@
 @import '../../widgets/tab-bar/ui/tabBar.css';
 @import '../../pages/home/ui/home.css';
 @import '../../pages/settings/ui/settings.css';
-@import '../../pages/merge-choice/ui/mergeChoice.css';
 @import '../../pages/welcome/ui/welcome.css';
 @import '../../pages/no-homes/ui/noHomes.css';
 @import '../layout/appLayout.css';

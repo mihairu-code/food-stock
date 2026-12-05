@@ -4,7 +4,6 @@ interface EmptyStateProps {
   emoji: string
   title: string
   text: string
-  /** Необязательное действие под текстом. */
   children?: ReactNode
 }
 

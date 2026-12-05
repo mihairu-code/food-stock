@@ -1,7 +1,6 @@
 import { backend, placeSections, useHomeMutation, type NewSection, type SectionPatch } from '@/shared/api'
 import { useHouseholdId } from '@/shared/session'
 
-
 export function useCreateSection() {
   const householdId = useHouseholdId()
   return useHomeMutation(
@@ -32,7 +31,6 @@ export function useDeleteSection() {
   )
 }
 
-/** Новый порядок разделов после перетаскивания: идентификаторы сверху вниз. */
 export function useReorderSections() {
   return useHomeMutation(
     (sectionIds: string[]) => backend.reorderSections(sectionIds),

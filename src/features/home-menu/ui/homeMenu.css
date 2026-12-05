@@ -1,19 +1,14 @@
-/* Меню домов из аватарки в шапке: вуаль сверху, дома выезжают влево с пружинкой, «+» и
-   кнопка-ссылка — вниз. Пока дом в руке, аватарка — корзина. */
-
 .home-menu {
-  /* Шаг между кружками: обычно с запасом под подпись, а если домов много — ровно столько,
-     чтобы все поместились в колонку приложения левее аватарки (так же считает useMenuFit). */
+  /* Если домов много — ровно столько, чтобы все поместились левее аватарки (как useMenuFit). */
   --home-menu-step: min(
     4.75rem,
     (min(100vw, 30rem) - 2 * var(--space-6) - var(--tap-size)) / max(var(--count), 1)
   );
-  /* «+» и кнопка-ссылка — через полный шаг: их подписи всегда помещаются рядом. */
+  /* Подписи «+» и кнопки-ссылки всегда помещаются рядом. */
   --home-menu-button-step: 4.75rem;
-  /* Ширина колонки шапки между полями — до неё растягивается поле ссылки. */
+  /* До неё растягивается поле ссылки. */
   --home-menu-content: calc(min(100vw, 30rem) - 2 * var(--space-6));
   --home-menu-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
-  /* Плавное раскрытие вуали: быстро начинается и долго, мягко доезжает. */
   --home-menu-ease: cubic-bezier(0.22, 1, 0.36, 1);
 
   position: relative;
@@ -22,13 +17,11 @@
   height: var(--tap-size);
 }
 
-/* Открытое меню — над содержимым, вкладками и тостом. */
 .home-menu[data-open='true'] {
   z-index: 5;
 }
 
-/* Ловит нажатие мимо меню; прокрутку и свайп ловит useCloseOnOutside. Сама прозрачная:
-   экран прячет вуаль. */
+/* Прокрутку и свайп ловит useCloseOnOutside. */
 .home-menu-backdrop {
   position: fixed;
   inset: 0;
@@ -38,16 +31,13 @@
   cursor: default;
 }
 
-/* Вуаль цвета фона: сверху почти непрозрачная, к списку растворяется. Под ней прячутся
-   заголовок, итог экрана и «Добавить», а кружки и подписи стоят на спокойном фоне — в
-   светлой теме светлом, в тёмной тёмном. */
+/* Под вуалью прячутся заголовок, итог экрана и «Добавить». */
 .home-menu-veil {
   position: fixed;
   top: 0;
   right: 0;
   left: 0;
-  /* Под вуалью — ряд домов, «+» с кнопкой-ссылкой и до трёх строк ошибки под полем ссылки:
-     всё это стоит в её непрозрачной части (первые 70 %). */
+  /* Ряд домов, «+» и до трёх строк ошибки ссылки помещаются в непрозрачную часть (70 %). */
   height: calc(env(safe-area-inset-top) + 20rem);
   background: linear-gradient(
     to bottom,
@@ -75,7 +65,6 @@
     translate 0.6s var(--home-menu-ease);
 }
 
-/* «Другие дома» — на месте строки с числом участников, в колонке приложения. */
 .home-menu-veil .kicker {
   display: block;
   width: min(100%, 30rem);
@@ -106,7 +95,6 @@
   list-style: none;
 }
 
-/* Закрытым кружок сжат в аватарке и прозрачен; открытым — на своём месте. */
 .home-menu-item {
   position: absolute;
   top: 0;
@@ -122,7 +110,7 @@
     opacity 0.15s ease;
 }
 
-/* Дома — влево от аватарки; вуаль успевает начаться, потом выезжают кружки. */
+/* Вуаль успевает начаться, потом выезжают кружки. */
 .home-menu[data-open='true'] .home-menu-item {
   opacity: 1;
   scale: 1;
@@ -134,7 +122,6 @@
     opacity 0.2s ease calc(80ms + var(--i) * 45ms);
 }
 
-/* «+» — под аватарку, ниже подписей домов; кнопка-ссылка — левее «+», а без него — на его месте. */
 .home-menu[data-open='true'] .home-menu-plus,
 .home-menu[data-open='true'] .home-menu-join {
   translate: 0 calc(var(--tap-size) + var(--space-6) + var(--space-0-5));
@@ -165,7 +152,6 @@
   color: var(--accent);
 }
 
-/* Подпись прямо на вуали, без своей подложки. */
 .home-menu-label {
   position: absolute;
   top: calc(100% + var(--space-1-5));
@@ -187,17 +173,16 @@
   font-weight: 600;
 }
 
-/* Кружки стоят тесно — подписи налезли бы друг на друга. Имя дома остаётся в aria-label. */
+/* Подписи налезли бы друг на друга; имя дома остаётся в aria-label. */
 .home-menu[data-labels='false'] .home-menu-item:not(.home-menu-plus) .home-menu-label {
   display: none;
 }
 
-/* Минималистичный вид — без подписей и в меню домов. */
 [data-minimal] .home-menu-label {
   display: none;
 }
 
-/* Кнопка-ссылка растягивается влево в поле, как лупа поиска: правый край стоит на месте. */
+/* Растягивается влево, как лупа поиска: правый край стоит на месте. */
 .home-menu-join {
   --join-width: calc(var(--home-menu-content) - var(--home-menu-button-step));
 
@@ -218,7 +203,6 @@
   width: var(--join-width);
 }
 
-/* Круглая кнопка — у правого края: из неё поле и растёт. */
 .home-menu-join-toggle {
   position: absolute;
   top: 0;
@@ -232,7 +216,7 @@
   pointer-events: none;
 }
 
-/* Поле: строка сразу полной ширины, обёртка открывает её справа налево. */
+/* Строка сразу полной ширины, обёртка открывает её справа налево. */
 .home-menu-join-field {
   position: absolute;
   inset: 0;
@@ -306,7 +290,6 @@
   color: var(--on-accent);
 }
 
-/* Почему ссылка не подошла — под полем, по его ширине; подпись «+» правее и не задета. */
 .home-menu-join-error {
   position: absolute;
   top: calc(100% + var(--space-1-5));
@@ -320,15 +303,14 @@
   text-shadow: var(--halo);
 }
 
-/* Кружки берут удержанием: без выделения текста и системного меню картинки. */
+/* Без выделения текста и системного меню картинки при удержании. */
 .home-menu-item:not(.home-menu-plus, .home-menu-join) .home-menu-home {
   -webkit-touch-callout: none;
   touch-action: manipulation;
   user-select: none;
 }
 
-/* Пока дом в руке: кружки переезжают сразу и с пружинкой, «+» и кнопка-ссылка прячутся,
-   а сам дом в ряду — пустое место, его несёт DragOverlay. */
+/* Сам дом в ряду — пустое место: его несёт DragOverlay. */
 .home-menu[data-dragging='true'] .home-menu-item {
   transition:
     translate 0.42s var(--home-menu-spring),
@@ -348,14 +330,14 @@
   scale: 0.5;
 }
 
-/* Дом в руке — без тени: он не над экраном, а в пальцах. */
+/* Он не над экраном, а в пальцах. */
 .home-menu-lifted {
   box-shadow: none;
   scale: 1.08;
   cursor: grabbing;
 }
 
-/* Аватарка — корзина: красная и изредка вздрагивает, чтобы её заметили. */
+/* Аватарка-корзина изредка вздрагивает, чтобы её заметили. */
 .home-menu[data-dragging='true'] .home-menu-avatar {
   border-color: var(--red);
   background: color-mix(in srgb, var(--red) 12%, var(--paper));
@@ -364,7 +346,6 @@
   animation: home-menu-trash 2.6s ease-in-out infinite;
 }
 
-/* Дом над корзиной: она подаётся навстречу. */
 .home-menu[data-zone='trash'] .home-menu-avatar {
   scale: 1.15;
   box-shadow: 0 0 0 6px color-mix(in srgb, var(--red) 30%, transparent);

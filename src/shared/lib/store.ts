@@ -6,10 +6,7 @@ export interface Store<T> {
   subscribe: (listener: () => void) => () => void
 }
 
-/**
- * Крошечное хранилище вне дерева React. Менять его можно из любого кода (обработчик,
- * мутация, эффект) без провайдера и без хука, а компоненты подписываются через useStore.
- */
+/** Хранилище вне React: менять можно из любого кода без провайдера, компоненты читают через useStore. */
 export function createStore<T>(initial: T): Store<T> {
   let value = initial
   const listeners = new Set<() => void>()

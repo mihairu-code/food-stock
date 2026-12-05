@@ -8,11 +8,7 @@ import { notify } from '@/shared/lib/toast'
 import { useNameWithIcon } from '@/shared/lib/useNameWithIcon'
 import { closeSheet, FormSheet, NameIconFields } from '@/shared/ui'
 
-/**
- * Позиция покупок, добавленная вручную, — то, чего в разделах дома нет. Добавление
- * и правка — одна форма. То, что уже есть в списке, второй строкой не добавляется,
- * а то, что есть дома, ложится в покупки само: одно название — одна вещь.
- */
+/** Уже есть в списке — второй строкой не добавляется; есть дома — продукт сам ложится в покупки. */
 export function ShoppingItemSheet({ item }: { item?: ShoppingItem }) {
   const t = useT()
   const entries = useShoppingList()

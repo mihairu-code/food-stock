@@ -21,7 +21,7 @@ import { useProfileSync } from './useProfileSync'
 import { useVisitMark } from './useVisitMark'
 import { useRealtimeSync } from './useRealtimeSync'
 
-/** Определяет текущий дом пользователя и держит данные свежими через Realtime. */
+/** Текущий дом и свежесть данных через Realtime. */
 export function HouseholdGate({ user, children }: { user: User; children: ReactNode }) {
   const t = useT()
   const memberships = useQuery(membershipsQuery)
@@ -39,26 +39,20 @@ export function HouseholdGate({ user, children }: { user: User; children: ReactN
     if (householdId) prefetchHome(householdId)
   }, [])
 
-  // Открытый дом с названием: когда он пропадёт из списка, назвать его будет уже не по чему.
-  // При запуске это дом из снимка прошлого запуска, поэтому удаление, случившееся, пока
-  // приложение было закрыто, тоже замечается.
+  // Открытый дом с названием: пропадёт из списка — назвать его будет не по чему. При запуске это дом
+  // из снимка, поэтому замечается и удаление, случившееся, пока приложение было закрыто.
   const shownHome = useRef<ShownHome | null>(null)
   useEffect(() => {
     const list = memberships.data
     if (!list) return
     if (memberships.dataUpdatedAt > 0) {
       const removed = removedHome(shownHome.current, list, leftHouseholdSelf)
-      // Дальше, как и раньше, — первый из оставшихся домов (session ниже). Если домов не
-      // осталось, useHomeBootstrap покажет экран «Домов пока нет»: отметка ставится здесь,
-      // в эффекте до него.
+      // Дальше — первый из оставшихся домов; если их нет, useHomeBootstrap покажет «Домов пока нет».
       if (removed) notify('toast.removedFromHome', { name: removed.name })
       if (removed && list.length === 0) markLastHomeLeft()
-      // Дом снова есть — вопрос «создать или вступить» больше не нужен.
       if (list.length > 0) clearLastHomeLeft()
     }
-    // Открыт выбранный на устройстве дом, а если его нет — первый из списка. Первый из
-    // снимка прошлого запуска не в счёт: его человек мог и не видеть (например, после
-    // слияния аккаунтов), а «Вас удалили» о нём было бы неправдой.
+    // Первый дом из снимка не в счёт: человек мог его не видеть (после слияния), и «Вас удалили» было бы неправдой.
     const shown =
       list.find((membership) => membership.household.id === preferred)?.household ??
       (memberships.dataUpdatedAt > 0 ? list[0]?.household : undefined)
@@ -75,7 +69,7 @@ export function HouseholdGate({ user, children }: { user: User; children: ReactN
   const lastHomeLeft = useLastHomeLeft()
   const bootstrap = useHomeBootstrap({
     lastHomeLeft,
-    // Время 0 — данные из снимка прошлого запуска; решать по ним, что дома нет, нельзя.
+    // Время 0 — данные из снимка: решать по ним, что дома нет, нельзя.
     ready: memberships.isSuccess && memberships.dataUpdatedAt > 0,
     hasHome: (memberships.data?.length ?? 0) > 0,
     displayName,
@@ -89,7 +83,7 @@ export function HouseholdGate({ user, children }: { user: User; children: ReactN
     return { user, household: current.household, role: current.role, memberships: list, selectHousehold }
   }, [memberships.data, preferred, user, selectHousehold])
 
-  // Выбрать дом можно и без открытого дома — с экрана «Домов пока нет».
+  // Выбрать дом можно и без открытого — с экрана «Домов пока нет».
   let screen: ReactNode
   if (memberships.isPending) screen = <StatusNote fullscreen loading />
   else if (memberships.isLoadingError) screen = <StatusNote fullscreen>{t('load.reloadError')}</StatusNote>

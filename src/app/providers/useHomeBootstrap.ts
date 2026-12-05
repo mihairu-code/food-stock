@@ -8,21 +8,18 @@ import { notify } from '@/shared/lib/toast'
 type Bootstrap = 'idle' | 'joining' | 'creating' | 'join-failed' | 'create-failed'
 
 interface BootstrapInput {
-  /** Список домов получен с сервера (снимок прошлого запуска не считается). */
+  /** Снимок прошлого запуска не считается. */
   ready: boolean
   hasHome: boolean
   displayName: string
-  /** Дом, в который человек вступил или который для него создан. */
   onHome: (householdId: string) => void
   /** Домов не осталось не по решению владельца: не создавать пустой, а спросить. */
   lastHomeLeft: boolean
 }
 
 /**
- * Первые шаги в приложении: при запуске по ссылке-приглашению вступаем в чужой дом;
- * если домов у пользователя нет вовсе — создаём ему первый. Исключение — человек ушёл
- * из единственного дома или его оттуда убрали (`lastHomeLeft`): тогда дом не создаётся,
- * `askForHome` — и HouseholdGate показывает экран «Домов пока нет».
+ * Вступление по ссылке при запуске или первый дом, если домов нет. Исключение — `lastHomeLeft`:
+ * дом не создаётся, а HouseholdGate показывает «Домов пока нет».
  */
 export function useHomeBootstrap({ ready, hasHome, displayName, onHome, lastHomeLeft }: BootstrapInput) {
   const [inviteToken, setInviteToken] = useState(() =>
@@ -47,8 +44,7 @@ export function useHomeBootstrap({ ready, hasHome, displayName, onHome, lastHome
         await queryClient.invalidateQueries()
         setStatus('idle')
       } catch (error) {
-        // В пятый дом вступить можно, в шестой — нет (0023): человек остаётся в своих домах,
-        // а предел объясняет тост, а не экран «Ссылка не сработала».
+        // Предел домов объясняет тост, а не экран «Ссылка не сработала».
         const limit = step === 'joining' ? limitMessage(error) : null
         if (limit) {
           notify(limit.key, limit.params)
@@ -77,7 +73,6 @@ export function useHomeBootstrap({ ready, hasHome, displayName, onHome, lastHome
     joining: inviteToken !== null || status === 'joining',
     /** Показать экран «Домов пока нет» вместо нового пустого дома. */
     askForHome: ready && !hasHome && lastHomeLeft && status === 'idle',
-    /** После ошибки: попробовать снова или продолжить без вступления. */
     reset: () => setStatus('idle'),
   }
 }

@@ -7,7 +7,6 @@ import {
   type ShoppingItem,
 } from '@/shared/api'
 
-/** Список покупок в новом порядке после перетаскивания: идентификаторы строк сверху вниз. */
 export function useReorderShopping() {
   return useHomeMutation(
     (ids: string[]) => backend.reorderShopping(ids),
@@ -20,20 +19,15 @@ export function useReorderShopping() {
 }
 
 export interface ItemReplacement {
-  /** Ручная позиция, которую заменяет продукт дома с тем же названием. */
   item: ShoppingItem
   productId: string
-  /** Отметки продукта, если его ещё нужно положить в покупки; уже лежащий — не передаётся. */
+  /** Только если продукт ещё не в покупках. */
   state?: ProductState
-  /** Список покупок после замены: идентификаторы сверху вниз, продукт — на месте позиции. */
+  /** Продукт — на месте позиции. */
   order: string[]
 }
 
-/**
- * Продукт дома занимает место ручной позиции с тем же названием: одно название — одна
- * вещь. Продукт ложится в покупки на её место, сама позиция удаляется. Вызывается сразу
- * после создания или переименования продукта — мутации идут строго по очереди.
- */
+/** Продукт занимает место ручной позиции с тем же названием, сама позиция удаляется. */
 export function useReplaceItemWithProduct() {
   return useHomeMutation(
     async ({ item, productId, state, order }: ItemReplacement) => {

@@ -12,8 +12,7 @@ import { MergeGate } from './providers/MergeGate'
 export default function App() {
   return (
     <QueryClientProvider client={queryClient}>
-      {/* Пруд один на все экраны — от приветствия до вкладок — и не перезапускается при
-          переходе между ними. Пока идёт загрузка, его нет: карпы проявляются после неё. */}
+      {/* Пруд один на все экраны и не перезапускается при переходах. */}
       <KoiPond />
       <CrashBoundary place="app">
         <AuthGate>
@@ -23,7 +22,7 @@ export default function App() {
                 <BrowserRouter>
                   <Routes>
                     <Route element={<AppLayout />}>
-                      {/* «Дом» и «Покупки» рисует сам каркас: они остаются в памяти (AppLayout). */}
+                      {/* «Дом» и «Покупки» рисует каркас: они остаются в памяти (AppLayout). */}
                       <Route index element={null} />
                       <Route path="shopping" element={null} />
                       <Route path="settings" element={<SettingsPage />} />

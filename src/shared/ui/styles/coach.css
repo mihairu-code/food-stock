@@ -1,6 +1,4 @@
-/* Окно подсказки или совета: затемнение с вырезом под элемент и пузырь с текстом.
-   Окно во весь экран; его отступы сверху и снизу — вырезы экрана, их же читает
-   useCoachPlacement, чтобы пузырь туда не вставал. */
+/* Отступы окна сверху и снизу — вырезы экрана, их читает useCoachPlacement. */
 
 .coach {
   position: fixed;
@@ -17,7 +15,7 @@
   color: var(--ink);
 }
 
-/* Затемнение рисует вырез своей тенью, поэтому фон под окном прозрачный. */
+/* Затемнение рисует тень выреза. */
 .coach::backdrop {
   background: transparent;
 }
@@ -26,7 +24,6 @@
   animation: coach-in 0.2s ease;
 }
 
-/* Окно без элемента — по центру на сплошном затемнении. */
 .coach[open][data-center] {
   display: grid;
   place-items: center;
@@ -34,7 +31,7 @@
   background: var(--scrim);
 }
 
-/* Вырез: кольцо по краю и огромная тень вокруг — это и есть затемнение. */
+/* Огромная тень вокруг кольца — это и есть затемнение. */
 .coach-spot {
   position: absolute;
   box-shadow: 0 0 0 2px var(--spot-ring),
@@ -57,7 +54,7 @@
   box-shadow: var(--float-shadow);
 }
 
-/* Пока пузырь не измерен, он невидим: иначе мелькнул бы в углу экрана. */
+/* Иначе мелькнул бы в углу экрана. */
 .coach-bubble[data-placed='false'] {
   visibility: hidden;
 }
@@ -139,15 +136,5 @@
 @keyframes coach-in {
   from {
     opacity: 0;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .coach[open] {
-    animation: none;
-  }
-
-  .coach-spot {
-    transition: none;
   }
 }

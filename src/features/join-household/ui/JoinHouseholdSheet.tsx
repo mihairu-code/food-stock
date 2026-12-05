@@ -4,7 +4,7 @@ import { useT } from '@/shared/i18n'
 import { useFieldError } from '@/shared/lib/useFieldError'
 import { closeSheet, FormSheet, TextField } from '@/shared/ui'
 
-/** Вступление в чужой дом по вставленной ссылке — для приложения на экране «Домой», куда ссылку не открыть. */
+/** Для приложения с экрана «Домой», куда ссылку не открыть. */
 export function JoinHouseholdSheet() {
   const t = useT()
   const { joinByLink, joining } = useJoinByLink()

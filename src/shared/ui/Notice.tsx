@@ -8,7 +8,6 @@ interface NoticeProps {
   onAction: () => void
 }
 
-/** Сообщение на весь экран с одним действием: «не получилось — повторить». */
 export function Notice({ title, children, actionLabel, onAction }: NoticeProps) {
   return (
     <AuthScreen title={title} lead={children}>

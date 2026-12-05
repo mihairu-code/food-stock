@@ -16,15 +16,14 @@ interface SectionCardProps {
   section: Section
   products: Product[]
   open: boolean
-  /** В этот раздел сейчас попадёт перетаскиваемый продукт. */
   target: boolean
   onToggle: (sectionId: string) => void
   actions: ProductActions
-  /** Совпадения поиска по продуктам раздела; есть — идёт поиск, и добавлять сюда некуда. */
+  /** Есть — идёт поиск, и добавлять сюда некуда. */
   matches?: ReadonlyMap<string, NameMatch>
 }
 
-/** Массив продуктов раздела собирается заново при любом изменении дома — сравниваем по содержимому. */
+/** Массив продуктов собирается заново при любом изменении дома — сравниваем по содержимому. */
 const sameCard = (prev: SectionCardProps, next: SectionCardProps) =>
   prev.section === next.section &&
   prev.open === next.open &&
@@ -34,10 +33,6 @@ const sameCard = (prev: SectionCardProps, next: SectionCardProps) =>
   prev.matches === next.matches &&
   sameItems(prev.products, next.products)
 
-/**
- * Раздел дома: сворачиваемая карточка со своими продуктами. Раздел переставляют,
- * потянув за шапку; продукты внутри — потянув за строку.
- */
 export const SectionCard = memo(function SectionCard({
   section,
   products,
@@ -94,7 +89,7 @@ export const SectionCard = memo(function SectionCard({
           <Pencil size={16} />
         </button>
       </header>
-      {/* Содержимое не размонтируется: высота плавно сворачивается, а inert убирает его из фокуса. */}
+      {/* Не размонтируется: высота плавно сворачивается, а inert убирает содержимое из фокуса. */}
       <div className="section-body" id={panelId} inert={!open}>
         <div className="section-products">
           <SortableContext id={section.id} items={productIds} strategy={verticalListSortingStrategy}>

@@ -4,10 +4,9 @@ import { currentInstallTarget } from '@/shared/lib/install/install'
 import { Sheet, SheetActions } from '@/shared/ui'
 import { InstallCard } from './InstallCard'
 
-/** Установка приложения из совета: та же карточка, что под входом и в настройках. */
 export function InstallSheet() {
   const t = useT()
-  // Под какое устройство; null — приложение уже установлено, и совет сюда не ведёт.
+  // null — приложение уже установлено, и совет сюда не ведёт.
   const [target] = useState(currentInstallTarget)
 
   return (

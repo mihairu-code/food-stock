@@ -3,16 +3,13 @@ import type { ReactNode } from 'react'
 interface RowTextProps {
   title: ReactNode
   meta?: ReactNode
-  /** id названия — когда строка подписывает соседний элемент (aria-labelledby). */
+  /** Для aria-labelledby соседнего элемента. */
   titleId?: string
-  /** id поля, которое подписывает текст: тогда это <label>, и нажатие на текст переключает поле. */
+  /** Текст становится <label> этого поля. */
   labelFor?: string
 }
 
-/**
- * Название строки и подпись под ним. Внутри span: текст стоит и в кнопках и подписях,
- * где блочные теги недопустимы; блоками их делают стили.
- */
+/** Всё внутри span: текст стоит и в кнопках, и в label, где блочные теги недопустимы. */
 export function RowText({ title, meta, titleId, labelFor }: RowTextProps) {
   const content = (
     <>

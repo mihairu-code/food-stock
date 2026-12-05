@@ -1,28 +1,22 @@
 import { useEffect, useRef, useState, type PointerEvent, type ReactNode } from 'react'
-import { rowActionsOnHover } from '@/shared/lib/device'
+import { prefersReducedMotion, rowActionsOnHover } from '@/shared/lib/device'
 import { isDragActive } from '@/shared/lib/drag/dragState'
 import { haptic } from '@/shared/lib/haptics'
 import { openSwipeRow } from './openSwipeRow'
 import { createSwipeReveal } from './swipeReveal'
 
 export interface SwipeAction {
-  /** Название действия: кнопка показывает только иконку, название читает скринридер. */
   label: string
   icon: ReactNode
-  /**
-   * danger — удаление: красная кнопка, которая растягивается, когда строку тянут дальше
-   * кнопок; длинный свайп вызывает её сам. Перед вызовом строка уезжает и схлопывается.
-   */
+  /** danger растягивается при длинном свайпе и вызывается им сам. */
   tone: 'accent' | 'danger'
   onSelect: () => void
 }
 
 interface SwipeRowProps {
-  /** Кнопки, которые открываются под строкой при свайпе влево, слева направо. */
   actions: SwipeAction[]
-  /** Жест отключён: строка ещё сохраняется. Во время перетаскивания он выключается сам. */
+  /** Во время перетаскивания жест выключается сам. */
   disabled?: boolean
-  /** Метка для окна подсказки (data-coach): окно про свайп подёргивает эту строку. */
   coach?: string
   children: ReactNode
 }
@@ -33,11 +27,7 @@ const LOCK_DISTANCE = 10
 const HOLD_MS = 200
 /** Отпустили дальше этой доли ширины кнопок — они остаются открытыми. */
 const OPEN_RATIO = 0.4
-/**
- * Длинный свайп: строку утянули дальше этой доли её ширины — отпущенная, она удаляется.
- * Порог не ближе FULL_SWIPE_MARGIN за открытыми кнопками, чтобы на узком экране
- * удаление не срабатывало там, где человек хотел только открыть кнопки.
- */
+/** Доля ширины строки для длинного свайпа (удаление); не ближе FULL_SWIPE_MARGIN за открытыми кнопками. */
 const FULL_SWIPE_RATIO = 0.55
 const FULL_SWIPE_MARGIN = 48
 /** Вернуться от порога удаления можно, отведя палец на столько назад: без дрожания на границе. */
@@ -47,14 +37,10 @@ const RUBBER_LIMIT = 96
 /** Быстрый смах (пикселей в миллисекунду) и минимум его пути. */
 const FLING_SPEED = 0.45
 const FLING_DISTANCE = 36
-/** Строка уезжает влево, затем её место схлопывается. Те же длительности — в стилях .swipe. */
+/** Строка уезжает, затем её место схлопывается. Те же длительности — в стилях .swipe. */
 const SLIDE_MS = 170
 const COLLAPSE_MS = 170
-/**
- * Возвращаясь на место, строка чуть проскакивает вправо и встаёт обратно. Отскок
- * пропорционален пути: закрытие открытых кнопок даёт несколько пикселей, короткий
- * неудавшийся свайп — почти ничего.
- */
+/** Отскок при возврате на место; размах пропорционален пути. */
 const BOUNCE_MS = 380
 const BOUNCE_EASING = 'cubic-bezier(0.3, 1.45, 0.5, 1)'
 /** Если после удаления строка всё ещё на экране (запрос не удался), возвращаем ей вид. */
@@ -70,27 +56,18 @@ interface Gesture {
   /** Сдвиг строки в начале жеста: 0 или ширина открытых кнопок. */
   startOffset: number
   offset: number
-  /** Ширина строки — до неё можно утянуть строку при длинном свайпе. */
   rowWidth: number
-  /** Строка дальше порога удаления: отпущенная, она удалится. */
   armed: boolean
   lastX: number
   lastAt: number
   speed: number
 }
 
-/** Сопротивление сверх ширины кнопок: чем дальше тянут, тем меньше строка поддаётся. */
 const resist = (over: number) => over / (1 + over / RUBBER_LIMIT)
 
 /**
- * Строка, у которой свайпом влево открываются кнопки действий (изменить, удалить).
- * Кнопки встают на место, куда сдвинулась строка. Если тянуть дальше, растягивается
- * кнопка удаления, а за порогом она занимает всю полосу: отпущенная строка удаляется.
- * Жест — не единственный способ: вызывающий код даёт те же действия кнопками для мыши,
- * клавиатуры и скринридера.
- *
- * Пока палец ведёт строку, она двигается напрямую, минуя перерисовку React, —
- * так она не отстаёт от пальца.
+ * Свайп влево открывает кнопки, дальше растягивается удаление, за порогом отпущенная строка
+ * удаляется. Пока палец ведёт строку, она двигается напрямую, минуя перерисовку React.
  */
 export function SwipeRow({ actions, disabled = false, coach, children }: SwipeRowProps) {
   const root = useRef<HTMLDivElement>(null)
@@ -101,13 +78,12 @@ export function SwipeRow({ actions, disabled = false, coach, children }: SwipeRo
   const [reveal] = useState(() => createSwipeReveal(setRevealed, BOUNCE_MS))
   const gesture = useRef<Gesture | null>(null)
   const openOffset = useRef(0)
-  /** Ширина открытых кнопок; меряется в начале жеста, пока кнопка удаления ещё не растянута. */
+  /** Меряется в начале жеста, пока удаление не растянуто. */
   const openWidth = useRef(0)
   const suppressClick = useRef(false)
   /** Строка уезжает удаляться: новые жесты и кнопки на ней не работают, пока она не вернётся. */
   const deleting = useRef(false)
   const timers = useRef<number[]>([])
-  // Постоянный маркер этой строки — по нему узнаём, она ли сейчас открыта.
   const [owner] = useState(() => ({}))
   const deleteAction = actions.find((action) => action.tone === 'danger')
 
@@ -132,7 +108,6 @@ export function SwipeRow({ actions, disabled = false, coach, children }: SwipeRo
 
   const scheduleTimer = (run: () => void, ms: number) => timers.current.push(window.setTimeout(run, ms))
 
-  /** Сдвигает строку и растягивает под ней кнопки на ту же ширину. */
   function moveRow(offset: number, motion: Motion) {
     const row = content.current
     const buttons = tray.current
@@ -146,7 +121,6 @@ export function SwipeRow({ actions, disabled = false, coach, children }: SwipeRo
     buttons.style.width = `${offset}px`
   }
 
-  /** За порогом удаления кнопка удаления занимает всю полосу, остальные уходят. */
   function setArmed(armed: boolean) {
     const element = root.current
     if (!element) return
@@ -154,7 +128,6 @@ export function SwipeRow({ actions, disabled = false, coach, children }: SwipeRo
     else delete element.dataset.armed
   }
 
-  /** Ширина кнопок в открытом состоянии — по их ширине из стилей, с полями и промежутками. */
   function measureButtons(): number {
     const buttons = tray.current
     if (!buttons) return 0
@@ -183,7 +156,6 @@ export function SwipeRow({ actions, disabled = false, coach, children }: SwipeRo
     reveal.hideAfterSettle()
   }
 
-  /** Возвращает строке обычный вид — если она пережила удаление. */
   function restoreAfterFailedDelete() {
     const element = root.current
     if (!element) return
@@ -197,12 +169,11 @@ export function SwipeRow({ actions, disabled = false, coach, children }: SwipeRo
     reveal.hide()
   }
 
-  /** Строка уезжает влево целиком, её место схлопывается, и только потом она удаляется. */
   function slideAwayAndDelete(onDelete: () => void) {
     deleting.current = true
     openSwipeRow.release(owner)
     const width = root.current?.offsetWidth ?? 0
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || width === 0) {
+    if (prefersReducedMotion() || width === 0) {
       onDelete()
       scheduleTimer(restoreAfterFailedDelete, RESTORE_MS)
       return

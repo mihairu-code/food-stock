@@ -1,12 +1,12 @@
 import type { NewFeedback } from '@/shared/api'
 
-/** Всё, из чего складывается снимок. Названий, имён и почты здесь нет — только сведения и числа. */
+/** Названий, имён и почты здесь нет. */
 export interface FeedbackEnvironment {
   version: string
   lang: string
   langSetting: string
   theme: string
-  /** Тёмная ли тема на устройстве: при теме «Как на устройстве» видно, какую рисовали. */
+  /** При теме «Как на устройстве» видно, какую рисовали. */
   systemDark: boolean
   accent: string
   colorSafe: boolean
@@ -21,7 +21,7 @@ export interface FeedbackEnvironment {
   standalone: boolean
   viewport: { width: number; height: number }
   pixelRatio: number
-  /** Размер шрифта страницы в px: крупный текст в системе ломает вёрстку чаще всего. */
+  /** Крупный текст ломает вёрстку чаще всего. */
   fontSize: number
   online: boolean
   anonymous: boolean
@@ -32,10 +32,7 @@ export interface FeedbackEnvironment {
   members: number | null
 }
 
-/**
- * Снимок служебных сведений для отзыва (решение 0024): по нему автор воспроизводит ошибку.
- * Плоский объект с понятными ключами — в дашборде Supabase он читается как есть.
- */
+/** Плоский объект с понятными ключами: в дашборде Supabase читается как есть. */
 export function buildFeedbackContext(env: FeedbackEnvironment): NewFeedback['context'] {
   return {
     version: env.version,

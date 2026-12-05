@@ -8,17 +8,13 @@ interface SectionPickerProps {
   onChange: (sectionId: string) => void
 }
 
-/**
- * Выбор раздела, в который попадёт продукт: ряд плиток, который листается вбок.
- * Не системный выпадающий список — тот на телефоне прячет клавиатуру и сдвигает шторку.
- */
+/** Ряд плиток, а не системный выпадающий список: тот на телефоне прячет клавиатуру и сдвигает шторку. */
 export function SectionPicker({ sections, value, onChange }: SectionPickerProps) {
   const t = useT()
   const labelId = useId()
   const row = useRef<HTMLDivElement>(null)
   const chosen = useRef<HTMLButtonElement>(null)
 
-  // Выбранный раздел сразу на виду, даже если он далеко в ряду.
   useEffect(() => {
     const list = row.current
     const chip = chosen.current

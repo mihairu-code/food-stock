@@ -5,11 +5,9 @@ import { useT } from '@/shared/i18n'
 interface SummaryBarProps {
   children: ReactNode
   onAdd: () => void
-  /** Метка кнопки «Добавить» для окна обучения (data-coach). */
   coach?: string
 }
 
-/** Итог экрана одной фразой и кнопка «Добавить» справа. */
 export function SummaryBar({ children, onAdd, coach }: SummaryBarProps) {
   const t = useT()
   return (
