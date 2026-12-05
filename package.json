@@ -1,7 +1,15 @@
 {
-  "name": "home-stock",
+  "name": "stockki",
   "private": true,
   "version": "1.11.0",
+  "description": "A shared home pantry and shopping list, as a PWA for phones",
+  "homepage": "https://stockki.vercel.app",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/mihairu-code/food-stock.git"
+  },
+  "license": "MIT",
+  "author": "mihairu-code",
   "type": "module",
   "scripts": {
     "dev": "vite",
